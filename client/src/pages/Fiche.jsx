@@ -10,6 +10,7 @@ import DossierNote from '../components/Dossier/DossierNote.jsx'
 import { witnessesOf } from '../story/characters.js'
 import { getParcours, MINUTES_PER_STEP, parcoursLink } from '../lib/parcours.js'
 import { hasWebGL } from '../components/Vitrine3D/webgl.js'
+import { setEraYear } from '../lib/era.js'
 
 // Three.js n'est téléchargé que sur les fiches (morceau séparé du site).
 const Vitrine3D = lazy(() => import('../components/Vitrine3D/Vitrine3D.jsx'))
@@ -28,6 +29,7 @@ export default function Fiche() {
       .then(({ exhibit }) => {
         if (!alive) return
         setState({ id, exhibit })
+        setEraYear(exhibit.year) // la fiche ouverte règle la machine temporelle sur son année
         // Écouté par Chrono (salle courante) et la roulette (jeton gagné)
         window.dispatchEvent(new CustomEvent('musee:visit', { detail: { exhibitId: exhibit.id, room: exhibit.room } }))
       })

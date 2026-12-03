@@ -10,6 +10,7 @@ const KEYS = [
   { key: 'musee.chrono', what: 'Vos réglages de Chrono : réduit, muet, fréquence, mode Clippy', who: 'Chrono' },
   { key: 'musee.bluff', what: 'Votre série de victoires ou de défaites à « Vrai ou Bluff » (règle la fréquence des bluffs)', who: 'Casino Chronos' },
   { key: 'musee.sound', what: 'Votre choix d’activer les sons du casino (absent = sons coupés)', who: 'Casino Chronos' },
+  { key: 'musee.era', what: 'L’année choisie sur la machine temporelle (elle règle le style du musée)', who: 'Machine temporelle' },
   { key: 'musee.konami', what: 'La date de votre dernier jackpot secret (une fois par jour)', who: 'Casino Chronos' },
 ]
 

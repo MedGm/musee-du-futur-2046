@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useContent, roomName } from '../hooks/useContent.js'
 import { Loading, ErrorMsg } from '../components/Status.jsx'
 import { witnessesOf } from '../story/characters.js'
+import { setEraYear } from '../lib/era.js'
 
 const NOW = 2026
 
@@ -26,6 +27,26 @@ export default function Frise() {
   useEffect(() => {
     const el = scroller.current
     if (el) el.style.setProperty('--track', `${el.scrollWidth}px`)
+  }, [data])
+
+  // Machine temporelle : en faisant défiler la frise, le design suit l'année de la fiche au centre de l'écran.
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    let raf = 0
+    let last = 0
+    const onScroll = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const mid = el.scrollLeft + el.clientWidth / 2
+        const nodes = [...el.querySelectorAll('[data-year]')]
+        const node = nodes.find((n) => n.offsetLeft + n.offsetWidth >= mid) ?? nodes.at(-1)
+        const y = Number(node?.dataset.year)
+        if (y && y !== last) { last = y; setEraYear(y) }
+      })
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
   }, [data])
 
   // Molette verticale → défilement horizontal (souris classique)
@@ -55,7 +76,7 @@ export default function Frise() {
   const node = (e, k) => {
     const witnesses = witnessesOf(e)
     return (
-      <li key={e.id} className={`timeline-node card-bristol room-${e.room} ${e.real ? 'is-real' : 'is-imagined'}`} style={{ '--tilt': `${[-1.5, 1, -.5, 1.5][k % 4]}deg` }}>
+      <li key={e.id} data-year={e.year} className={`timeline-node card-bristol room-${e.room} ${e.real ? 'is-real' : 'is-imagined'}`} style={{ '--tilt': `${[-1.5, 1, -.5, 1.5][k % 4]}deg` }}>
         <span className="year">{e.year}</span>
         <Link to={`/fiche/${e.id}`}>{e.title}</Link>
         <span className="timeline-room">{roomName(data.rooms, e.room)} · {e.real ? 'réel' : 'souvenir du futur'}</span>

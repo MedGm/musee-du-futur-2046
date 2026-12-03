@@ -10,8 +10,22 @@ import '@fontsource/fraunces/latin-700-italic.css'
 import '@fontsource/fraunces/latin-900-italic.css'
 import '@fontsource/special-elite/latin-400.css'
 import '@fontsource/archivo-black/latin-400.css'
+// Polices des époques (téléchargées seulement quand l'époque est affichée)
+import '@fontsource/im-fell-english/latin-400.css'
+import '@fontsource/im-fell-english/latin-400-italic.css'
+import '@fontsource/cinzel/latin-700.css'
+import '@fontsource/cinzel/latin-900.css'
+import '@fontsource/space-grotesk/latin-700.css'
+import '@fontsource/unbounded/latin-700.css'
+import '@fontsource/unbounded/latin-900.css'
+import '@fontsource/space-mono/latin-400.css'
+import '@fontsource/space-mono/latin-700.css'
 import './index.css'
 import App from './App.jsx'
+import { applyEra, getEraYear } from './lib/era.js'
+
+// Machine temporelle : l'époque mémorisée s'applique avant le premier affichage (pas de flash).
+applyEra(getEraYear())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
