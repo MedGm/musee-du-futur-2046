@@ -83,10 +83,12 @@ export default function Confidentialite() {
       <ul>
         <li>Aucun cookie, aucun identifiant stocké dans votre navigateur pour vous suivre.</li>
         <li>Aucune ressource tierce chargée par vos pages : police, images et scripts sont hébergés sur ce site.</li>
-        <li>Boutons de partage = simples liens : le réseau social n'est contacté que si vous cliquez.</li>
+        <li>Le partage affiche un aperçu local avant de transmettre le lien public à LinkedIn, à Bluesky ou à Mastodon Share. Le QR code est généré dans votre navigateur.</li>
         <li>Les identifiants pseudonymes changent quotidiennement. Les statistiques publiques sont agrégées.</li>
       </ul>
 
+      <h2>Mode Fantôme et assistant local</h2>
+      <p>Après activation dans le passeport, cet onglet suspend les envois d’audience et les appels IA du musée. Les demandes de contenu, les publications volontaires et les journaux techniques de l’hébergeur restent possibles. Le journal et le reçu de visite restent en mémoire dans la page. Les réponses locales de Chrono utilisent des règles de reconnaissance de mots.</p>
       <h2>Assistant MCP</h2>
       <p>Un client MCP peut consulter les fiches et publier au livre d’or après confirmation. Le client utilisé par le visiteur traite aussi les échanges selon sa propre politique. La progression du quiz et le journal fictif restent liés à la session de l’assistant.</p>
       <p><Link to="/mes-donnees">Gérer les données enregistrées dans le navigateur</Link></p>

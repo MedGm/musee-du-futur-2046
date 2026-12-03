@@ -22,11 +22,15 @@ Ouvrir les [statistiques publiques](https://nuit-info.univ-brest.fr/~team4/#/sta
 
 Le musée publie les entrées confirmées du livre d’or provenant du web ou d’un client MCP. Les échanges avec un assistant sont aussi soumis à la politique du client choisi par le visiteur.
 
+## Parcours dans le passeport
+
+Le [passeport numérique](https://nuit-info.univ-brest.fr/~team4/#/mes-donnees) présente les 80 dernières opérations suivies et les compteurs de la page en mémoire. Le reçu est téléchargé localement. Le mode Fantôme mémorise uniquement son activation dans le stockage de session de cet onglet (musee.ghost). Il suspend les nouvelles mesures et les appels IA. Le casino et Chrono utilisent alors des règles locales. Les demandes de contenu et les publications volontaires restent possibles.
+
 ## Mesure et partage
 
 Le compteur n’utilise aucun stockage du navigateur. Les identifiants nécessaires à la déduplication restent dans la base. Les décisions Data Detective s’appuient sur les totaux et doublons agrégés par fiche et par jour. Décrire séparément le traitement du pseudonyme au titre du RGPD.
 
-Les liens Mastodon, Bluesky et LinkedIn ne chargent pas de composant du réseau avant le clic. Mastodon ouvre Mastodon Share au clic. Le réseau choisi reçoit ensuite l’URL proposée au partage et applique ses propres règles.
+Les liens Mastodon, Bluesky et LinkedIn ne chargent pas de composant du réseau avant le clic. Mastodon ouvre Mastodon Share au clic. Après confirmation, la destination reçoit le lien public sans les paramètres du parcours. Le QR code est généré localement.
 
 ## Preuves à ajouter après déploiement
 

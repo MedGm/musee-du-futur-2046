@@ -39,9 +39,13 @@ export default function Traceurs() {
       </table>
       <p><Link to="/mes-donnees">Gérer et effacer mes données locales</Link></p>
 
-      <h2>Mesure d'audience</h2>
+      <h2>Mode Fantôme et journal de visite</h2>
+      <p>À votre demande, <code>musee.ghost</code> conserve le choix du mode dans le stockage de session de cet onglet.
+        En mode Fantôme, les nouvelles préférences et les gains restent en mémoire jusqu’à la sortie du mode ou au rechargement.
+        Le journal du passeport retient les 80 dernières opérations et les compteurs de la visite en mémoire, jusqu’à leur effacement ou au rechargement.</p>
+      <h2>Mesure d’audience</h2>
       <p>
-        La mesure d'audience se fait sur notre serveur, sans rien lire ni écrire sur votre appareil. Détails dans la{' '}
+        Le compteur du serveur ne dépose aucun identifiant sur votre appareil. Le mode Fantôme suspend les envois de mesure dans cet onglet. Détails dans la{' '}
         <a href="#/legal/confidentialite">politique de confidentialité</a>.
       </p>
     </section>

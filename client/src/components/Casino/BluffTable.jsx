@@ -1,3 +1,6 @@
+import { isGhost, note } from '../../lib/visitPrivacy.js'
+import { loadContent } from '../../hooks/useContent.js'
+import { localDeal, resolveLocal } from '../../lib/privateGames.js'
 import { privacyStorage } from '../../lib/privacyStorage.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -23,7 +26,11 @@ export default function BluffTable({ tokens }) {
   async function deal() {
     setBusy(true); setError(''); setResult(null)
     try {
-      setRound(await bluffDeal(streak))
+      if (isGhost()) {
+        const { exhibits } = await loadContent()
+        setRound(localDeal(exhibits, streak))
+        note('offlineGame')
+      } else setRound(await bluffDeal(streak))
       play('card')
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
@@ -33,7 +40,7 @@ export default function BluffTable({ tokens }) {
     play('chip')
     setBusy(true); setError('')
     try {
-      const r = await bluffResolve(round.deal, guess)
+      const r = isGhost() ? resolveLocal(round.deal, guess) : await bluffResolve(round.deal, guess)
       if (r.win) addTokens(stake * 2)
       const next = r.win ? Math.max(1, streak + 1) : Math.min(-1, streak - 1)
       privacyStorage.setItem(STREAK_KEY, String(next))

@@ -1,3 +1,5 @@
+import { isGhost, note } from '../../lib/visitPrivacy.js'
+import { localNewspaper } from '../../lib/privateGames.js'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getExhibits, writeFuture } from '../../api.js'
@@ -62,7 +64,10 @@ export default function FutureHand({ tokens }) {
   async function write() {
     setBusy(true)
     try {
-      setPage(await writeFuture(shown.cards.map((c) => c.id), shown.hand.name))
+      if (isGhost()) {
+        setPage(localNewspaper(shown.cards, shown.hand.name))
+        note('offlineGame')
+      } else setPage(await writeFuture(shown.cards.map((c) => c.id), shown.hand.name))
     } catch (e) { setMsg(e.message) } finally { setBusy(false) }
   }
 
@@ -70,7 +75,7 @@ export default function FutureHand({ tokens }) {
     <section className="casino-table glass" aria-labelledby="hand-title">
       <header className="table-head">
         <h2 id="hand-title">♥ Main du Futur</h2>
-        <p className="hint">Chaque fiche visitée devient une carte : la salle est la couleur, la décennie est le rang. Abattez 5 cartes (mise : {ENTRY} jeton), puis laissez l’IA écrire la Une de votre 2046.</p>
+        <p className="hint">Chaque fiche visitée devient une carte : la salle est la couleur, la décennie est le rang. Abattez 5 cartes (mise : {ENTRY} jeton), puis créez la Une de votre 2046.</p>
       </header>
 
       <details className="hand-rules">

@@ -1,3 +1,4 @@
+import { useGhost } from '../../lib/visitPrivacy.js'
 import { privacyStorage } from '../../lib/privacyStorage.js'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { askChrono } from '../../api.js'
@@ -19,6 +20,7 @@ function loadPrefs() {
 }
 
 export default function Chrono() {
+  const ghost = useGhost()
   const [prefs, setPrefs] = useState(loadPrefs)
   const [bubble, setBubble] = useState(null)
   const [room, setRoom] = useState(null)
@@ -81,7 +83,7 @@ export default function Chrono() {
     setAiNoticeSeen(true)
     try {
       const { reply, source } = await askChrono({ room: room || '_default', question })
-      setBubble({ text: reply, kind: source === 'ai' ? 'answer' : 'fallback' })
+      setBubble({ text: reply, kind: source === 'local' ? 'local' : source === 'ai' ? 'answer' : 'fallback' })
       setQuestion('')
     } catch (err) {
       setBubble({ text: `Ma connexion temporelle a sauté (${err.message}). Réessaie dans un instant !`, kind: 'fallback' })
@@ -92,7 +94,7 @@ export default function Chrono() {
 
   if (prefs.minimized) {
     const open = () => updatePrefs({ minimized: false })
-    const peekText = prefs.muted && !prefs.clippy ? null : bubble?.text ?? GREETING
+    const peekText = ghost ? null : prefs.muted && !prefs.clippy ? null : bubble?.text ?? GREETING
     return (
       <div className="chrono chrono-min">
         <button type="button" className="chrono-fab" onClick={open} aria-label="Ouvrir Chrono, le guide">
@@ -118,7 +120,7 @@ export default function Chrono() {
       </div>
 
       <div className="chrono-bubble" aria-live="polite">
-        {prefs.muted && !prefs.clippy ? <p className="hint">Chrono se tait. Il répond seulement si vous lui posez une question.</p>
+        {prefs.muted && !prefs.clippy && !bubble ? <p className="hint">Chrono se tait. Il répond seulement si vous lui posez une question.</p>
           : bubble ? <p>{bubble.text}{bubble.kind === 'fallback' && <span className="hint"> (réponse hors ligne)</span>}</p>
           : <p>Bonjour ! Je suis Chrono, je viens de 2046. Pose-moi une question sur la salle où tu es.</p>}
       </div>
@@ -129,7 +131,9 @@ export default function Chrono() {
           placeholder={room ? 'Une question sur cette salle ?' : 'Une question sur le musée ?'} />
         <button type="submit" className="button" disabled={thinking || !question.trim()}>{thinking ? '…' : 'Demander'}</button>
       </form>
-      {!aiNoticeSeen && <p className="hint chrono-notice">Les questions sont envoyées à l'IA {LEGAL.AI_PROCESSOR} ({LEGAL.AI_COUNTRY}) et ne sont pas conservées par le musée. N'y mettez pas d'informations personnelles.</p>}
+      {ghost ? <p className="hint">Mode Fantôme · Toutes les réponses restent locales.</p> :
+        !aiNoticeSeen && <p className="hint chrono-notice">Je réponds ici aux questions de confidentialité reconnues. Les autres questions peuvent partir vers {LEGAL.AI_PROCESSOR || 'le service IA du musée'}. Évitez les données personnelles.</p>}
+      <button className="linklike" type="button" onClick={() => setQuestion('Qui reçoit mes questions ?')}>Qui reçoit mes questions ?</button>
 
       <details className="chrono-settings">
         <summary>Réglages de Chrono</summary>

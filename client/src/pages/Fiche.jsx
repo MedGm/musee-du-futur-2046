@@ -1,3 +1,4 @@
+import { note } from '../lib/visitPrivacy.js'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
 import { getExhibit } from '../api.js'
@@ -29,7 +30,8 @@ export default function Fiche() {
       .then(({ exhibit }) => {
         if (!alive) return
         setState({ id, exhibit })
-        setEraYear(exhibit.year) // la fiche ouverte règle la machine temporelle sur son année
+        note('visit')
+        setEraYear(exhibit.year, false) // la fiche ouverte règle la machine temporelle sur son année
         // Écouté par Chrono (salle courante) et la roulette (jeton gagné)
         window.dispatchEvent(new CustomEvent('musee:visit', { detail: { exhibitId: exhibit.id, room: exhibit.room } }))
       })
@@ -124,7 +126,7 @@ export default function Fiche() {
           {next ? <Link className="button button-ghost" to={`/fiche/${next.id}`}>{next.year} · {next.title} →</Link> : <Link className="button button-ghost" to="/livre-or">Livre d'or →</Link>}
         </nav>
       )}
-      <ShareButtons title={`${e.title} — Musée du Futur`} />
+      {!e.secret && <ShareButtons title={e.title + ' — Musée du Futur'} />}
     </article>
   )
 }

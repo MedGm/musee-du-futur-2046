@@ -1,3 +1,4 @@
+import { useGhost } from '../lib/visitPrivacy.js'
 import VisiteTemoin from './VisiteTemoin.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,7 @@ import TrustCheck from '../components/TrustCheck/TrustCheck.jsx'
 import StaffBox from '../components/Dossier/StaffBox.jsx'
 
 export default function Stats() {
+  const ghost = useGhost()
   const [stats, setStats] = useState(null)
   const [error, setError] = useState(null)
   const { data } = useContent()
@@ -44,7 +46,7 @@ export default function Stats() {
       </ol>
       <TrustCheck officialTop={stats.top} titleOf={title} />
 
-      <VisiteTemoin stats={stats} />
+      {ghost ? <p>La visite témoin est suspendue en mode Fantôme. <Link to="/mes-donnees">Gérer ce mode</Link></p> : <VisiteTemoin stats={stats} />}
 
       <h2>Visites par jour et par page</h2>
       <div className="table-wrap glass"><table>

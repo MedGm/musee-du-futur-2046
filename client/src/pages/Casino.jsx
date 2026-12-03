@@ -1,3 +1,4 @@
+import { useGhost } from '../lib/visitPrivacy.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getTokens } from '../lib/roulette.js'
@@ -10,6 +11,7 @@ import '../components/Casino/casino.css'
 // Casino Chronos (défi CGI « All in sur l'expérience utilisateur ») :
 // on ne mise pas d'argent, on mise sur le futur. Jetons gagnés en visitant le musée.
 export default function Casino() {
+  const ghost = useGhost()
   const [tokens, setTokens] = useState(() => getTokens().count)
   const [sound, setSoundState] = useState(isSoundOn)
 
@@ -34,7 +36,7 @@ export default function Casino() {
           <h1>Casino <span className="holo-text">Chronos</span></h1>
           <p className="lead">
             Ici, on ne mise pas d’argent : <strong>on mise sur le futur</strong>. Démasquez les bluffs d'Agent Banane pour aiguiser
-            votre esprit critique, abattez vos cartes-inventions et laissez l’IA écrire la Une de votre 2046.
+            votre esprit critique, abattez vos cartes-inventions et créez la Une de votre 2046.
           </p>
         </div>
         <div className="casino-bank" aria-live="polite">
@@ -48,7 +50,7 @@ export default function Casino() {
 
       <p className="hint casino-rules">
         Jetons gagnés en visitant des fiches (1 par fiche nouvelle) et aux tables. Aucun argent réel, rien à acheter.
-        Le croupier, Agent Banane, est une IA : il peut bluffer au jeu, jamais sur vos données.
+        {ghost ? 'Mode Fantôme · La donne et la Une sont créées sur cet appareil.' : 'Le croupier utilise les fiches tirées et le résultat des manches pour ses interventions IA.'}
       </p>
 
       <div className="casino-tables">

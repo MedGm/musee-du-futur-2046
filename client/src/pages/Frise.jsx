@@ -42,7 +42,7 @@ export default function Frise() {
         const nodes = [...el.querySelectorAll('[data-year]')]
         const node = nodes.find((n) => n.offsetLeft + n.offsetWidth >= mid) ?? nodes.at(-1)
         const y = Number(node?.dataset.year)
-        if (y && y !== last) { last = y; setEraYear(y) }
+        if (y && y !== last) { last = y; setEraYear(y, false) }
       })
     }
     el.addEventListener('scroll', onScroll, { passive: true })

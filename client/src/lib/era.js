@@ -74,13 +74,14 @@ export function applyEra(year) {
   s.setProperty('--radius', `${t.radius}px`)
   s.setProperty('--f-title', t.title)
   s.setProperty('--f-type', t.type)
+  document.documentElement.dataset.year = String(t.year)
   document.documentElement.dataset.era = String(t.era)
   return t
 }
 
-export function setEraYear(year) {
+export function setEraYear(year, remember = true) {
   const y = clampYear(year)
-  try { privacyStorage.setItem(ERA_KEY, String(y)) } catch { /* stockage indisponible : l'époque vaut pour cette page */ }
+  if (remember) privacyStorage.setItem(ERA_KEY, String(y))
   const t = applyEra(y)
   window.dispatchEvent(new CustomEvent('musee:era', { detail: t }))
   return t
