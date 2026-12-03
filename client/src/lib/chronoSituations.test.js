@@ -41,3 +41,10 @@ describe('Chrono mène au casino', () => {
     expect(nextChronoLine('first-roulette', {}, { seenRooms: [], said: [] }).text).toMatch(/Casino/)
   })
 })
+
+describe('Chrono ne masque pas le contenu', () => {
+  it('démarre réduit par défaut (bulle courte à côté de l’icône)', async () => {
+    const { DEFAULT_PREFS } = await import('./chronoSituations.js')
+    expect(DEFAULT_PREFS.minimized).toBe(true)
+  })
+})

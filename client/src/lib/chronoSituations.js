@@ -21,7 +21,8 @@ export const ROOM_NAMES = {
   sante: 'Santé', climat: 'Climat & Énergie', espace: 'Espace', numerique: 'Numérique & IA', societe: 'Société & Solidarité', secrete: 'VIP',
 }
 
-export const DEFAULT_PREFS = { muted: false, minimized: false, frequency: 'normal', clippy: false }
+// Réduit par défaut : le panneau ouvert masquait les boutons des pages ; Chrono parle dans une bulle courte.
+export const DEFAULT_PREFS = { muted: false, minimized: true, frequency: 'normal', clippy: false }
 
 export function nextChronoLine(event, prefs, state, room) {
   const p = { ...DEFAULT_PREFS, ...prefs }

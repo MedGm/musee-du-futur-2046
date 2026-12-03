@@ -88,6 +88,8 @@ h2 { font-size: clamp(1.25rem, 2.5vw, 1.6rem); margin-top: 2.5rem; }
   padding: 1.25rem max(1rem, (100% - 76rem) / 2); font-size: .9rem; color: var(--muted);
   border-top: 1px solid var(--glass-border); background: rgba(5, 4, 15, .7); position: relative; z-index: 1;
 }
+/* Laisse la place aux boutons fixes (Chrono à gauche, roulette à droite) sous le pied de page. */
+.site-footer { padding-bottom: 6rem; }
 
 /* ---------- Boutons, formulaires ---------- */
 .button {
@@ -267,4 +269,4 @@ code { font-size: .85em; word-break: break-all; color: var(--accent-2); }
 .tapis-vert { font: inherit; font-family: var(--font-display); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
   color: #3dffa8; background: rgba(15, 81, 50, .35); border: 1px solid rgba(61, 255, 168, .5); border-radius: 999px; padding: .3rem .8rem; }
 .tapis-vert:hover { box-shadow: 0 0 14px rgba(61, 255, 168, .5); }
-.not-found { text-align: center; padding: 3rem 0; } .not-found .cta { justify-content: center; }
+.not-found { text-align: center; padding: 3rem 0; } .not-found .cta { justify-content: center; } .not-found .lead { margin-inline: auto; }
