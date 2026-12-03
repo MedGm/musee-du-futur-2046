@@ -1,0 +1,13 @@
+/* Vitrine 3D : une boîte de musée posée sur la fiche (papier, encre, ombre franche). */
+.vitrine { margin: 0; position: relative; }
+.vitrine-stage {
+  position: relative; width: 100%; aspect-ratio: 4 / 4.2; max-height: 34rem; cursor: grab; outline-offset: 4px;
+  background: radial-gradient(ellipse at 50% 35%, #fffaf0 0 45%, #efe6d2 80%); border: 3px solid var(--ink); box-shadow: var(--shadow-b);
+}
+.vitrine-stage:active { cursor: grabbing; }
+.vitrine-stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+.vitrine figcaption { font-size: .75rem; color: var(--ink-2); padding-top: .7rem; }
+.vitrine::after { /* étiquette de vitrine */
+  content: 'VITRINE'; position: absolute; top: .7rem; left: .7rem; font-family: var(--f-type); font-size: .7rem; letter-spacing: .14em;
+  background: var(--banana); color: var(--ink); border: 2px solid var(--ink); padding: .1rem .45rem; pointer-events: none;
+}

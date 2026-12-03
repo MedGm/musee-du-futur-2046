@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useParams, useLocation, Link } from 'react-router-dom'
 import { getExhibit } from '../api.js'
 import { useContent, roomName } from '../hooks/useContent.js'
@@ -9,6 +9,10 @@ import Stamp from '../components/Dossier/Stamp.jsx'
 import DossierNote from '../components/Dossier/DossierNote.jsx'
 import { witnessesOf } from '../story/characters.js'
 import { getParcours, MINUTES_PER_STEP, parcoursLink } from '../lib/parcours.js'
+import { hasWebGL } from '../components/Vitrine3D/webgl.js'
+
+// Three.js n'est téléchargé que sur les fiches (morceau séparé du site).
+const Vitrine3D = lazy(() => import('../components/Vitrine3D/Vitrine3D.jsx'))
 
 // Une fiche = une pièce à conviction du Dossier 2046 : cote, tampon, illustration, résumé,
 // « Note du dossier » (l'humour) et témoins (les personnages) pour les fiches de l'histoire.
@@ -46,6 +50,13 @@ export default function Fiche() {
   const room = e.room === 'secrete' ? 'Salon VIP' : roomName(data?.rooms, e.room)
   const witnesses = witnessesOf(e)
   const portrait = e.image.includes('characters/') ? witnesses[0] : null
+  // Repli sans WebGL (et pendant le chargement de la 3D) : l'illustration ou le portrait du témoin.
+  const illustration = portrait ? <Polaroid character={portrait} size="lg" tilt={-3} /> : (
+    <figure className="evidence-photo">
+      <img src={e.image} alt={e.alt} width="800" height="480" />
+      <figcaption className="type">{e.credit}</figcaption>
+    </figure>
+  )
 
   return (
     <article className={`evidence room-${e.room}`}>
@@ -67,14 +78,11 @@ export default function Fiche() {
       </header>
 
       <div className="evidence-grid">
-        {portrait ? (
-          <Polaroid character={portrait} size="lg" tilt={-3} />
-        ) : (
-          <figure className="evidence-photo">
-            <img src={e.image} alt={e.alt} width="800" height="480" />
-            <figcaption className="type">{e.credit}</figcaption>
-          </figure>
-        )}
+        {hasWebGL() ? (
+          <Suspense fallback={illustration}>
+            <Vitrine3D exhibit={e} />
+          </Suspense>
+        ) : illustration}
 
         <div className="evidence-text card-bristol">
           <p className="lead">{e.summary}</p>
