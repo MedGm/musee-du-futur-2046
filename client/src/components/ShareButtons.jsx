@@ -28,7 +28,7 @@ export default function ShareButtons({ title }) {
   }
 
   return (
-    <aside className="share" aria-label="Partager cette page">
+    <aside className="share glass" aria-label="Partager cette page">
       <p>Partager :</p>
       <ul>
         {links.map((l) => (
