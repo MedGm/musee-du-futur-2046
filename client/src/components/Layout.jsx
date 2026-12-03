@@ -3,12 +3,11 @@ import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-do
 import { useHit } from '../hooks/useHit.js'
 import Chrono from './Chrono/Chrono.jsx'
 import Roulette from './Roulette/Roulette.jsx'
-import Starfield from './Starfield.jsx'
 import KonamiJackpot from './Casino/KonamiJackpot.jsx'
 import { loadContent } from '../hooks/useContent.js'
 
 // Squelette commun : lien d'évitement, navigation, <main id="contenu">, pied de page légal,
-// fond étoilé, transitions de page, mesure d'audience (useHit), Chrono et Roulette sur toutes les pages.
+// transitions de page, mesure d'audience (useHit), Chrono et Roulette sur toutes les pages.
 export default function Layout() {
   useHit()
   const { pathname } = useLocation()
@@ -30,12 +29,14 @@ export default function Layout() {
 
   return (
     <>
-      <Starfield />
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu')?.focus() }}>
         Aller au contenu
       </a>
       <header className="site-header">
-        <Link to="/" className="brand"><span className="brand-dot" aria-hidden="true" />Musée du Futur <span>2006–2046</span></Link>
+        <Link to="/" className="brand">
+          <small>DOSSIER N° 2046 · ARCHIVES</small>
+          <strong>Musée du Futur <em>2006–2046</em></strong>
+        </Link>
         <nav aria-label="Navigation principale">
           <ul>
             <li><NavLink to="/frise">Frise</NavLink></li>
@@ -43,7 +44,7 @@ export default function Layout() {
             <li><NavLink to="/casino">Casino</NavLink></li>
             <li><NavLink to="/livre-or">Livre d'or</NavLink></li>
             <li><NavLink to="/stats">Statistiques</NavLink></li>
-            <li><button type="button" className="tapis-vert" onClick={tapisVert} title="Mode aléatoire : une fiche au hasard">🎲 Tapis vert</button></li>
+            <li><button type="button" className="tapis-vert" onClick={tapisVert} title="Mode aléatoire : une fiche au hasard">Tapis vert</button></li>
           </ul>
         </nav>
       </header>
