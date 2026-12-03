@@ -23,7 +23,7 @@ Tapis vert néon, 3 tables : **Vrai ou Bluff**, **Main du Futur**, **Roulette du
 - Il **bluffe** (affirme le contraire de la vérité) avec une probabilité qui **s'adapte** : 1/3 de base, 1/2 si le visiteur a gagné ses 3 dernières mains, 1/4 s'il a perdu ses 3 dernières.
 - Le visiteur mise 1 à 3 jetons : « Je te crois » ou « Bluff ! ». Gain = mise × 2.
 - Après la mise : révélation + **explication IA « comment repérer le vrai du faux »** (indices : date, plausibilité, source), lien vers la fiche.
-- Anti-triche : le serveur renvoie la donne dans un jeton signé HMAC (fiche + bluff + expiration 10 min) ; la vérité n'est révélée qu'à la résolution. Secret HMAC : `APP_SECRET` dans la config serveur (repli : dérivé de la config existante).
+- Anti-triche : le serveur renvoie la donne chiffrée AES-256-GCM (fiche + bluff + expiration 10 min) ; la vérité n'est révélée qu'à la résolution. Clé : `APP_SECRET` dans la config serveur (repli : dérivé de la config existante).
 - IA : génère la réplique du croupier (convaincante, taquine, sans mentir sur autre chose que le statut) et l'explication. Repli scripté sans IA.
 - API : `POST api/bluff.php` `{action:'deal', streak}` → `{deal, exhibit:{id,title,year,room}, claim:'real'|'future', line, source}` ; `{action:'resolve', deal, guess:'believe'|'bluff'}` → `{bluffed, truth, win, explanation, source}`.
 
