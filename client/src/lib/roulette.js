@@ -33,6 +33,21 @@ export function earnToken(exhibitId) {
   return true
 }
 
+/** Gains du casino (Vrai ou Bluff, Main du Futur, Konami). */
+export function addTokens(n) {
+  if (!Number.isInteger(n) || n <= 0) return
+  const t = getTokens()
+  save({ ...t, count: t.count + n })
+}
+
+/** Dépense n jetons d'un coup (mise). Renvoie false sans rien dépenser si le solde est insuffisant. */
+export function spendTokens(n) {
+  const t = getTokens()
+  if (!Number.isInteger(n) || n <= 0 || t.count < n) return false
+  save({ ...t, count: t.count - n })
+  return true
+}
+
 export function spendToken() {
   const t = getTokens()
   if (t.count <= 0) return false
