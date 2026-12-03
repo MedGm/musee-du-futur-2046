@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { spin, JACKPOT_P, getTokens, earnToken, spendToken, resetTokens } from './roulette.js'
+import { spin, JACKPOT_P, getTokens, earnToken, spendToken, resetTokens, sectorFor, wheelAngle } from './roulette.js'
 
 // localStorage minimal pour l'environnement node
 globalThis.localStorage = (() => {
@@ -37,3 +37,25 @@ describe('roulette', () => {
   })
 })
 
+
+describe('wheel landing', () => {
+  it('jackpot lands on star sector (index 5)', () => {
+    expect(sectorFor({ kind: 'jackpot' })).toBe(5)
+  })
+  it('exhibit lands on its decade', () => {
+    expect(sectorFor({ kind: 'exhibit' }, 2007)).toBe(0)
+    expect(sectorFor({ kind: 'exhibit' }, 2015)).toBe(1)
+    expect(sectorFor({ kind: 'exhibit' }, 2023)).toBe(2)
+    expect(sectorFor({ kind: 'exhibit' }, 2036)).toBe(3)
+    expect(sectorFor({ kind: 'exhibit' }, 2046)).toBe(4)
+  })
+  it('final angle puts sector center under the top pointer, after full turns, always increasing', () => {
+    for (const k of [0, 1, 2, 3, 4, 5]) {
+      const a = wheelAngle(0, k)
+      expect(((a % 360) + k * 60 + 30) % 360).toBe(0)
+      expect(a).toBeGreaterThanOrEqual(4 * 360)
+    }
+    const a1 = wheelAngle(0, 2)
+    expect(wheelAngle(a1, 2)).toBeGreaterThan(a1 + 4 * 360 - 1)
+  })
+})

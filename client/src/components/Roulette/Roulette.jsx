@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { askCroupier } from '../../api.js'
 import { loadContent } from '../../hooks/useContent.js'
-import { spin, JACKPOT_P, getTokens, earnToken, spendToken, unlockSecret } from '../../lib/roulette.js'
+import { spin, JACKPOT_P, getTokens, earnToken, spendToken, unlockSecret, sectorFor, wheelAngle, WHEEL_LABELS } from '../../lib/roulette.js'
 import './roulette.css'
 
 // Défi « All in sur l'expérience utilisateur » : la Roulette du temps.
@@ -17,6 +17,7 @@ export default function Roulette() {
   const [result, setResult] = useState(null)
   const [exhibits, setExhibits] = useState([])
   const [earned, setEarned] = useState('')
+  const [angle, setAngle] = useState(0)
 
   useEffect(() => {
     loadContent().then((d) => setExhibits(d.exhibits)).catch(() => {})
@@ -34,12 +35,14 @@ export default function Roulette() {
     setResult(null)
     window.dispatchEvent(new CustomEvent('musee:roulette'))
     const r = spin(exhibits.map((e) => e.id))
+    const drawn = r.kind === 'exhibit' ? exhibits.find((e) => e.id === r.id) : null
+    setAngle((a) => wheelAngle(a, sectorFor(r, drawn?.year)))
     await new Promise((res) => setTimeout(res, reducedMotion() ? 0 : SPIN_MS))
     if (r.kind === 'jackpot') {
       unlockSecret()
       setResult({ kind: 'jackpot', line: 'JACKPOT ! Faites vos jeux… la salle secrète vous est ouverte.' })
     } else {
-      const ex = exhibits.find((e) => e.id === r.id)
+      const ex = drawn
       setResult({ kind: 'exhibit', exhibit: ex, line: '« Rien ne va plus… » Le croupier réfléchit…' })
       try {
         const { line } = await askCroupier({ exhibit_id: ex.id, seen: getTokens().earnedFrom })
@@ -64,8 +67,10 @@ export default function Roulette() {
             Chaque fiche visitée rapporte 1 jeton. Misez-en un : la roue vous envoie vers une invention au hasard.
             Chance de jackpot : 1 sur {Math.round(1 / JACKPOT_P)} ({Math.round(JACKPOT_P * 100)} %). Aucun argent réel.
           </p>
-          <div className={`wheel ${spinning ? 'is-spinning' : ''}`} aria-hidden="true">
-            <div className="wheel-inner">{['2006', '2016', '2026', '2036', '2046', '★'].map((y, i) => <span key={y} style={{ '--i': i }}>{y}</span>)}</div>
+          <div className="wheel-stage" aria-hidden="true">
+            <div className="wheel" style={{ '--angle': `${angle}deg`, '--spin-ms': `${SPIN_MS}ms` }}>
+              <div className="wheel-inner">{WHEEL_LABELS.map((y, i) => <span key={y} style={{ '--i': i }}><b>{y}</b></span>)}</div>
+            </div>
             <div className="wheel-ball" />
           </div>
           <button type="button" className="button" onClick={play} disabled={spinning || tokens.count < 1}>

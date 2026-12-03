@@ -46,3 +46,20 @@ export function resetTokens() {
 
 export const isSecretUnlocked = () => localStorage.getItem(UNLOCK_KEY) === '1'
 export const unlockSecret = () => localStorage.setItem(UNLOCK_KEY, '1')
+
+// ---- Roue : 6 cases de 60° (2006, 2016, 2026, 2036, 2046, ★), case k centrée à k*60+30°. ----
+export const WHEEL_LABELS = ['2006', '2016', '2026', '2036', '2046', '★']
+const FULL_TURNS = 4
+
+/** Case sur laquelle la roue doit s'arrêter : ★ pour le jackpot, sinon la décennie de l'invention tirée. */
+export function sectorFor(result, year) {
+  if (result.kind === 'jackpot') return 5
+  return Math.min(4, Math.max(0, Math.round((year - 2006) / 10)))
+}
+
+/** Angle final (toujours croissant) qui amène le centre de la case k sous la bille, en haut. */
+export function wheelAngle(current, k) {
+  const target = (360 - (k * 60 + 30)) % 360
+  const base = current + FULL_TURNS * 360
+  return base + ((target - (base % 360)) + 360) % 360
+}
