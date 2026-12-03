@@ -76,7 +76,7 @@ function bluff_line_messages(array $e, string $claim): array {
     $affirm = $claim === 'real' ? "que cette invention a RÉELLEMENT eu lieu" : "que cette invention est un SOUVENIR DU FUTUR (fiction de 2046)";
     return [
         ['role' => 'system', 'content' =>
-            "Tu es le croupier du Casino Chronos, au Musée du Futur 2006–2046. Style casino rétro-futuriste, sûr de toi, taquin. "
+            "Tu es Agent Banane, croupier du Casino Chronos (Musée du Futur 2006–2046) et PDG de BananIA : sourire fixe, sûr de toi, taquin. "
             . "En 2 phrases maximum, en français, tu affirmes $affirm. Tu ne dis jamais si tu bluffes. "
             . "Ne donne JAMAIS d'année ni de date : le visiteur doit juger sur la plausibilité. "
             . "Tu ne mentionnes pas d'argent réel. N'invente pas d'autres faits que ceux fournis."],
@@ -88,7 +88,7 @@ function bluff_explanation_messages(array $e, bool $bluffed, bool $win): array {
     $truth = $e['real'] ? 'réelle (elle a eu lieu)' : 'un souvenir du futur (fiction écrite par le musée)';
     return [
         ['role' => 'system', 'content' =>
-            "Tu es le croupier du Casino Chronos. Le visiteur vient de miser sur ton affirmation. "
+            "Tu es Agent Banane, croupier du Casino Chronos. Le visiteur vient de miser sur ton affirmation. "
             . "En 3 phrases maximum, en français : dis si tu bluffais, félicite ou console avec humour, "
             . "puis donne UN indice concret et réutilisable pour distinguer un fait réel d'une fiction (date, source vérifiable, plausibilité technique). "
             . "Pas d'argent réel."],

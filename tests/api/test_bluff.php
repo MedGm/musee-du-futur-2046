@@ -37,3 +37,9 @@ check('deal card hides year and id', !isset($pub['year']) && !isset($pub['id']) 
 check('deal card keeps title and room', $pub['title'] === 'Le vaccin universel' && $pub['room'] === 'sante');
 check('bluff fallback line hides year', !str_contains(bluff_line_fallback($fict, 'real'), '2031') && !str_contains(bluff_line_fallback($fict, 'future'), '2031'));
 check('bluff AI prompt hides year', !str_contains(json_encode(bluff_line_messages($fict, 'real'), JSON_UNESCAPED_UNICODE), '2031'));
+
+$withNote = ['title' => 'La convention de stage refusée', 'year' => 2040, 'room' => 'societe', 'real' => false,
+    'summary' => 'Une demande de stage hors de la Terre est refusée.', 'note' => 'La Lune n\'a pas de numéro SIRET.'];
+$bl = json_encode(bluff_line_messages($withNote, 'real'), JSON_UNESCAPED_UNICODE);
+check('bluff prompt is Agent Banane', str_contains($bl, 'Agent Banane'));
+check('bluff prompt hides note', !str_contains($bl, 'SIRET'));

@@ -21,3 +21,11 @@ check('chrono prompt has system + user', count($p) === 2 && $p[0]['role'] === 's
 check('chrono prompt scoped to room', str_contains($p[0]['content'], 'Artemis Village') && !str_contains($p[0]['content'], 'CRISPR'));
 check('chrono prompt excludes secret', !str_contains($p[0]['content'], 'Le prompt qui vous a envoyé'));
 check('chrono question truncated', mb_strlen(chrono_messages('espace', str_repeat('a', 1000))[1]['content']) <= 300);
+
+// Le Dossier 2046 : Agent Banane tient les cartes, Chrono connaît le personnel… mais pas le twist.
+$crSys = croupier_messages(get_exhibit('fusion-2039'), [])[0]['content'];
+check('croupier prompt is Agent Banane', str_contains($crSys, 'Agent Banane'));
+$chSys = chrono_messages('societe', 'Qui est le stagiaire ?')[0]['content'];
+check('chrono knows characters', str_contains($chSys, 'Mokhismail') && str_contains($chSys, 'Caramel'));
+check('chrono sees dossier notes', str_contains($chSys, 'SIRET'));
+check('chrono prompt has no twist', preg_match('/jamais existé|costume de banane/iu', chrono_messages('secrete', 'x')[0]['content'] . $chSys) === 0);
