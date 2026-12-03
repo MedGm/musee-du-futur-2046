@@ -16,7 +16,7 @@ export default function SalleSecrete() {
   if (!unlocked) {
     return (
       <section>
-        <h1>🔒 Salle secrète</h1>
+        <h1>🔒 Salon VIP</h1>
         <p>Cette porte ne s'ouvre qu'avec le jackpot de la <strong>roulette du temps</strong> (en bas à droite).</p>
         <p>Visitez des fiches pour gagner des jetons, puis tentez votre chance. <Link to="/frise">Aller à la frise</Link></p>
       </section>
@@ -24,8 +24,8 @@ export default function SalleSecrete() {
   }
   return (
     <section>
-      <h1>🗝️ Salle secrète</h1>
-      <p className="lead">Bravo, joueur du futur. Peu de visiteurs voient ces pièces.</p>
+      <h1>🥂 Salon <span className="holo-text">VIP</span></h1>
+      <p className="lead">Bravo, grand gagnant du futur. Le Salon VIP du Casino Chronos expose des pièces que peu de visiteurs verront.</p>
       {!exhibits ? <Loading /> : <div className="cards">{exhibits.map((e) => <ExhibitCard key={e.id} exhibit={e} />)}</div>}
     </section>
   )

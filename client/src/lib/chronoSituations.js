@@ -6,7 +6,7 @@ const LINES = {
   'enter-room': (room) => `Bienvenue dans la salle ${ROOM_NAMES[room] || ''} ! Pose-moi une question sur ce que tu vois, je connais chaque fiche.`,
   idle: () => 'Tu hésites ? Essaie la roulette du temps en bas à droite : chaque fiche visitée te rapporte un jeton.',
   'timeline-end': () => "Tu es arrivé en 2046, là d'où je viens. Laisse un souvenir dans le livre d'or pour les visiteurs suivants !",
-  'first-roulette': () => 'Première mise ! Le croupier présente l’invention tirée, et le jackpot ouvre la salle secrète.',
+  'first-roulette': () => 'Première mise ! Le croupier présente l’invention tirée, et le jackpot ouvre le Salon VIP.',
   guestbook: () => 'Ton message restera dans le musée. Évite d’y mettre des informations personnelles.',
 }
 
@@ -18,7 +18,7 @@ const CLIPPY = [
 ]
 
 export const ROOM_NAMES = {
-  sante: 'Santé', climat: 'Climat & Énergie', espace: 'Espace', numerique: 'Numérique & IA', societe: 'Société & Solidarité', secrete: 'secrète',
+  sante: 'Santé', climat: 'Climat & Énergie', espace: 'Espace', numerique: 'Numérique & IA', societe: 'Société & Solidarité', secrete: 'VIP',
 }
 
 export const DEFAULT_PREFS = { muted: false, minimized: false, frequency: 'normal', clippy: false }

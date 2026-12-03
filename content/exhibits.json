@@ -5,7 +5,7 @@
     { "id": "espace", "name": "Espace", "intro": "De l'orbite basse aux premières bases lunaires." },
     { "id": "numerique", "name": "Numérique & IA", "intro": "Des machines qui calculent à celles qui aident." },
     { "id": "societe", "name": "Société & Solidarité", "intro": "Les inventions qui ont changé la façon de vivre ensemble." },
-    { "id": "secrete", "name": "Salle secrète", "intro": "Réservée aux visiteurs chanceux de la roulette du temps." }
+    { "id": "secrete", "name": "Salon VIP", "intro": "Réservé aux grands gagnants de la roulette du temps." }
   ],
   "exhibits": [
     { "id": "smartphone-2007", "title": "Le smartphone tactile", "year": 2007, "room": "numerique", "real": true,
