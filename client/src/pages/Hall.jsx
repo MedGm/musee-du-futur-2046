@@ -1,8 +1,17 @@
 import { Link } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
 import ShareButtons from '../components/ShareButtons.jsx'
-import YearCounter from '../components/YearCounter.jsx'
-import HoloRing from '../components/HoloRing.jsx'
+import Polaroid from '../components/Dossier/Polaroid.jsx'
+import Stamp from '../components/Dossier/Stamp.jsx'
+import { CHARACTERS } from '../story/characters.js'
+
+// Accueil = couverture du « Dossier 2046 » : la prémisse, le personnel (douteux) du musée, les salles en intercalaires.
+const STAFF = [
+  { id: 'mokhismail', tilt: -3, line: 'Arrivé pour six mois en 2029. Toujours là. Toujours pas payé.' },
+  { id: 'uoilas', tilt: 2, line: 'A annoncé l’AGI au monde en 2032. Refuse même les cookies au chocolat.' },
+  { id: 'caramel', tilt: -2, line: 'Ne croit aucun chiffre sans source. Pas même les siens.' },
+  { id: 'banane', tilt: 3, line: 'Corps officiel de l’AGI depuis 2033. Sourit. Beaucoup trop.' },
+]
 
 export default function Hall() {
   const { data } = useContent()
@@ -11,60 +20,76 @@ export default function Hall() {
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="kicker">Nuit de l'Info 2026 · 20ᵉ édition</p>
-          <h1>
-            Le Musée du Futur
-            <span className="holo-text">2006 — 2046</span>
-          </h1>
-          <p className="lead">
-            Vous avez tapé n'importe quoi dans le prompt d'une IA obscure… et vous voilà de retour de 2046.
-            Vos souvenirs du futur s'effacent déjà : ce musée les garde pour vous. Quarante ans de réussites
-            de l'Humanité, celles qu'on a vécues et celles qui nous attendent.
-          </p>
-          <p className="cta">
-            <Link className="button" to="/frise">Lancer le voyage ▸</Link>
-            <Link className="button button-ghost" to="/casino">🎰 Casino Chronos</Link>
-            <Link className="button button-ghost" to="/livre-or">Livre d'or</Link>
-          </p>
+      <section className="cover card-bristol" aria-labelledby="cover-title">
+        <p className="cote">Musée du Futur · Dossier n° 2046 · Archives — ne pas plier</p>
+        <div className="cover-grid">
+          <div>
+            <p className="kicker">Nuit de l'Info 2026 · 20ᵉ édition</p>
+            <h1 id="cover-title" className="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
+            <p className="lead">
+              Vous avez tapé n'importe quoi dans le prompt de « l'AGI » d'Uoilas Eppiliph… et vous voilà le 4 décembre 2046.
+              Vos souvenirs du futur s'effacent déjà : ce dossier les garde pour vous. Quarante ans de réussites de l'Humanité,
+              celles qu'on a vécues, celles qui nous attendent, et les gens un peu bizarres qui étaient là.
+            </p>
+            <p className="cta">
+              <Link className="button" to="/frise">Ouvrir le dossier →</Link>
+              <Link className="button button-blue" to="/casino">Casino Chronos</Link>
+              <Link className="button button-ghost" to="/livre-or">Livre d'or</Link>
+            </p>
+          </div>
+          <div className="cover-pins" aria-hidden="true">
+            <Polaroid character={CHARACTERS.uoilas} size="md" tilt={-6} caption="U. EPPILIPH, 2032" />
+            <Polaroid character={CHARACTERS.banane} size="md" tilt={7} caption="« L'AGI », 2033 ?" />
+            <Stamp className="cover-stamp" tilt={-12}>Classé 2046</Stamp>
+          </div>
         </div>
-        <HoloRing>
-          <YearCounter />
-          <small>Destination atteinte</small>
-        </HoloRing>
+      </section>
+
+      <section aria-labelledby="staff-title">
+        <h2 id="staff-title">Le personnel du dossier</h2>
+        <p className="hint">Personnages fictifs, portraits générés par IA. Toute ressemblance avec une banane existante serait fortuite.</p>
+        <ul className="staff">
+          {STAFF.map(({ id, tilt, line }) => (
+            <li key={id}>
+              <Polaroid character={CHARACTERS[id]} size="md" tilt={tilt} caption={id === 'banane' ? '?' : undefined} />
+              <h3>{CHARACTERS[id].name}</h3>
+              <p className="type">{CHARACTERS[id].role}</p>
+              <p>{line}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="salles-titre">
-        <h2 id="salles-titre"><span className="holo-text">Les salles</span></h2>
-        <ul className="rooms">
+        <h2 id="salles-titre">Les intercalaires</h2>
+        <ul className="binder">
           {rooms.map((r) => (
             <li key={r.id}>
-              <Link to={`/salle/${r.id}`} className={`room-tile glass room-${r.id}`}>
-                <strong>{r.name}</strong>
-                <span>{r.intro}</span>
-                <span className="room-count">{count(r.id)} pièces exposées</span>
+              <Link to={`/salle/${r.id}`} className={`binder-tab room-${r.id}`}>
+                <span className="binder-label">{r.name}</span>
+                <span className="binder-intro">{r.intro}</span>
+                <span className="binder-count type">{count(r.id)} pièces</span>
               </Link>
             </li>
           ))}
           <li>
-            <Link to="/salle-secrete" className="room-tile glass" style={{ '--c': '#ff4fd8' }}>
-              <strong>🔒 Salon VIP</strong>
-              <span>Ouvert uniquement par le jackpot de la roulette du temps.</span>
-              <span className="room-count">accès restreint</span>
+            <Link to="/salle-secrete" className="binder-tab room-secrete">
+              <span className="binder-label">Salon VIP</span>
+              <span className="binder-intro">Dossier scellé. Ouvert uniquement par le jackpot de la roulette du temps.</span>
+              <span className="binder-count type">accès restreint</span>
             </Link>
           </li>
         </ul>
       </section>
 
-      <section aria-labelledby="visite-titre" className="howto glass">
-        <h2 id="visite-titre">Comment visiter</h2>
+      <section aria-labelledby="visite-titre" className="howto card-bristol">
+        <h2 id="visite-titre">Comment lire ce dossier</h2>
         <ul>
-          <li><strong>Chrono</strong>, votre guide venu de 2046 (en bas à gauche), répond à vos questions sur chaque salle. Vous pouvez le faire taire à tout moment.</li>
-          <li>Chaque fiche visitée vous rapporte un <strong>jeton</strong> et devient une <strong>carte</strong> de votre collection.</li>
-          <li>Misez vos jetons au <Link to="/casino"><strong>Casino Chronos</strong></Link> : démasquez les bluffs du croupier IA, abattez une main de cartes-inventions et recevez la Une de votre 2046. Aucun argent réel.</li>
-          <li>La <strong>roulette du temps</strong> (en bas à droite) tire une invention au hasard ; son jackpot ouvre le Salon VIP.</li>
-          <li>Ce musée ne dépose aucun cookie et ne vous piste pas : <Link to="/stats">ses statistiques sont publiques</Link>.</li>
+          <li><strong>Chrono</strong>, votre guide venu de 2046 (en bas à gauche), répond à vos questions sur chaque salle. Il connaît tout le personnel. Vous pouvez le faire taire à tout moment.</li>
+          <li>Chaque fiche visitée est une <strong>pièce à conviction</strong> : elle vous rapporte un <strong>jeton</strong> et devient une <strong>carte</strong> de votre collection.</li>
+          <li>Misez vos jetons au <Link to="/casino"><strong>Casino Chronos</strong></Link>, tenu par Agent Banane : démasquez ses bluffs, abattez une main de cartes-inventions et recevez la Une de votre 2046. Aucun argent réel.</li>
+          <li>La <strong>roulette du temps</strong> (en bas à droite) tire une invention au hasard ; son jackpot ouvre le Salon VIP… et le dossier final.</li>
+          <li>Ce musée ne dépose aucun cookie et ne vous piste pas : <Link to="/stats">ses statistiques sont publiques</Link>, vérifiées par Caramel Kinnay.</li>
         </ul>
       </section>
 
