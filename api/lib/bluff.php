@@ -50,7 +50,7 @@ function deal_verify(string $token, string $secret, int $now): ?array {
  * la réponse — réussites réelles ≤ 2023, souvenirs du futur ≥ 2030. Le visiteur juge sur la plausibilité.
  */
 function bluff_public_card(array $e): array {
-    return ['title' => $e['title'], 'room' => $e['room']];
+    return ['title' => bluff_hide_years($e['title']), 'room' => $e['room']];
 }
 
 /** Retire les années 2000–2049 d'un texte envoyé à l'IA avant la mise. */
@@ -61,9 +61,10 @@ function bluff_hide_years(string $s): string {
 /* ---------- Textes : prompts IA et replis ---------- */
 
 function bluff_line_fallback(array $e, string $claim): string {
+    $title = bluff_hide_years($e['title']);
     return $claim === 'real'
-        ? "Faites vos jeux… « {$e['title']} » ? C'est arrivé, je vous le garantis. Parole de croupier."
-        : "Faites vos jeux… « {$e['title']} » ? Un pur souvenir de 2046. Personne en 2026 n'a encore vu ça.";
+        ? "« $title » ? C'est arrivé, je vous le garantis. Parole de croupier."
+        : "« $title » ? Un souvenir du futur, tout droit sorti de l’imagination du musée.";
 }
 
 function bluff_explanation_fallback(array $e): string {
@@ -80,7 +81,7 @@ function bluff_line_messages(array $e, string $claim): array {
             . "En 2 phrases maximum, en français, tu affirmes $affirm. Tu ne dis jamais si tu bluffes. "
             . "Ne donne JAMAIS d'année ni de date : le visiteur doit juger sur la plausibilité. "
             . "Tu ne mentionnes pas d'argent réel. N'invente pas d'autres faits que ceux fournis."],
-        ['role' => 'user', 'content' => "Carte : {$e['title']} — " . bluff_hide_years((string) $e['summary'])],
+        ['role' => 'user', 'content' => "Carte : " . bluff_hide_years($e['title']) . " — " . bluff_hide_years((string) $e['summary'])],
     ];
 }
 

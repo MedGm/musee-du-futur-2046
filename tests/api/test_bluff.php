@@ -43,3 +43,11 @@ $withNote = ['title' => 'La convention de stage refusée', 'year' => 2040, 'room
 $bl = json_encode(bluff_line_messages($withNote, 'real'), JSON_UNESCAPED_UNICODE);
 check('bluff prompt is Agent Banane', str_contains($bl, 'Agent Banane'));
 check('bluff prompt hides note', !str_contains($bl, 'SIRET'));
+check('targeted card is public', get_public_exhibit('crispr-2012')['room'] === 'sante');
+check('targeted card rejects secret', get_public_exhibit(find_exhibits(null, 'secrete')[0]['id']) === null);
+check('targeted card rejects unknown or malformed id', get_public_exhibit('inconnue') === null && get_public_exhibit([]) === null);
+$dated = array_replace($fict, ['title' => 'Le vaccin universel en 2031']);
+check('targeted title hides year', bluff_public_card($dated)['title'] === 'Le vaccin universel');
+check('targeted croupier hides dates for either claim', all(['real', 'future'], fn($claim) =>
+    !preg_match('/20\d\d/', bluff_line_fallback($dated, $claim))));
+check('targeted prompt strips year in title and summary', !str_contains(bluff_line_messages($dated, 'real')[1]['content'], '2031'));

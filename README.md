@@ -44,6 +44,12 @@ php tests/api/run.php          # logique PHP (ajouter vos tests dans tests/api/t
 cd client && npm test          # vitest (fichiers *.test.js à côté du code)
 ```
 
+## Défi Cyberg — Une visite personnalisée par IA
+
+Demandez à votre assistant de préparer une visite du musée selon votre temps et vos envies. Ouvrez le lien **Démarrer ma visite** pour suivre les fiches dans l’ordre proposé, jouez à **Vrai ou Bluff ?** sur votre parcours et créez une Une fictive du **Chronos**. Le client MCP démarre le serveur localement. Le serveur interroge l’API du musée hébergée à l’UBO.
+
+Le [guide MCP](mcp/README.md) fournit la configuration du client et la commande `npm run demo` pour vérifier une visite de neuf minutes.
+
 ## Déployer sur le serveur UBO
 
 1. Sur le serveur : créer `~/config.php` (HORS `public_html`) à partir de `api/config.example.php`, identifiants dans `~/sqlinfo.txt`.

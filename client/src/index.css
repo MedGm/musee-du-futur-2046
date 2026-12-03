@@ -372,3 +372,9 @@ code { font-size: .85em; word-break: break-all; color: var(--ink); background: v
 .final-line { font-family: var(--f-title); font-style: italic; font-weight: 700; font-size: 1.35rem; margin: 1.5rem 0 0; }
 @media (max-width: 52rem) { .reveal { grid-template-columns: 1fr; padding: 1.25rem; } .sealed .stamp { position: static; display: inline-block; margin-bottom: 1rem; } }
 .not-found .polaroid { margin-bottom: 1.5rem; }
+
+/* ---------- Visite personnalisée (parcours MCP) sur la fiche ---------- */
+.fiche-parcours { padding: .9rem 1.25rem; margin: 0 0 1.5rem; border: 3px solid var(--ink); border-left: 10px solid var(--blue); box-shadow: var(--shadow-b-sm); }
+.fiche-parcours strong { font-family: var(--f-pop); text-transform: uppercase; }
+.fiche-parcours p { margin: .25rem 0; font-family: var(--f-type); }
+.fiche-parcours progress { display: block; width: min(100%, 24rem); accent-color: var(--blue); margin: .5rem 0; }
