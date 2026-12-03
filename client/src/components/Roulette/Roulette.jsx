@@ -1,0 +1,83 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { askCroupier } from '../../api.js'
+import { loadContent } from '../../hooks/useContent.js'
+import { spin, JACKPOT_P, getTokens, earnToken, spendToken, unlockSecret } from '../../lib/roulette.js'
+import './roulette.css'
+
+// Défi « All in sur l'expérience utilisateur » : la Roulette du temps.
+// Mécanique casino (jetons, mise, roue, jackpot), composante IA (croupier qui présente la fiche tirée), aucun argent réel.
+const SPIN_MS = 1800
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+export default function Roulette() {
+  const [open, setOpen] = useState(false)
+  const [tokens, setTokens] = useState(getTokens)
+  const [spinning, setSpinning] = useState(false)
+  const [result, setResult] = useState(null)
+  const [exhibits, setExhibits] = useState([])
+  const [earned, setEarned] = useState('')
+
+  useEffect(() => {
+    loadContent().then((d) => setExhibits(d.exhibits)).catch(() => {})
+    const onTokens = (e) => setTokens(e.detail)
+    const onVisit = (e) => { if (earnToken(e.detail.exhibitId)) setEarned('+1 jeton !') }
+    window.addEventListener('musee:tokens', onTokens)
+    window.addEventListener('musee:visit', onVisit)
+    return () => { window.removeEventListener('musee:tokens', onTokens); window.removeEventListener('musee:visit', onVisit) }
+  }, [])
+  useEffect(() => { if (earned) { const t = setTimeout(() => setEarned(''), 2500); return () => clearTimeout(t) } }, [earned])
+
+  async function play() {
+    if (spinning || !spendToken()) return
+    setSpinning(true)
+    setResult(null)
+    window.dispatchEvent(new CustomEvent('musee:roulette'))
+    const r = spin(exhibits.map((e) => e.id))
+    await new Promise((res) => setTimeout(res, reducedMotion() ? 0 : SPIN_MS))
+    if (r.kind === 'jackpot') {
+      unlockSecret()
+      setResult({ kind: 'jackpot', line: 'JACKPOT ! Faites vos jeux… la salle secrète vous est ouverte.' })
+    } else {
+      const ex = exhibits.find((e) => e.id === r.id)
+      setResult({ kind: 'exhibit', exhibit: ex, line: '« Rien ne va plus… » Le croupier réfléchit…' })
+      try {
+        const { line } = await askCroupier({ exhibit_id: ex.id, seen: getTokens().earnedFrom })
+        setResult({ kind: 'exhibit', exhibit: ex, line })
+      } catch {
+        setResult({ kind: 'exhibit', exhibit: ex, line: `La bille s'arrête sur « ${ex.title} » !` })
+      }
+    }
+    setSpinning(false)
+  }
+
+  return (
+    <div className="roulette">
+      <button type="button" className="roulette-toggle" aria-expanded={open} aria-controls="roulette-panel" onClick={() => setOpen(!open)}>
+        🎰 Roulette du temps <span className="chip" aria-label={`${tokens.count} jetons`}>{tokens.count}</span>
+        {earned && <span className="roulette-earned" role="status">{earned}</span>}
+      </button>
+      {open && (
+        <section id="roulette-panel" className="roulette-panel" aria-labelledby="roulette-title">
+          <h2 id="roulette-title">Roulette du temps</h2>
+          <p className="hint">
+            Chaque fiche visitée rapporte 1 jeton. Misez-en un : la roue vous envoie vers une invention au hasard.
+            Chance de jackpot : 1 sur {Math.round(1 / JACKPOT_P)} ({Math.round(JACKPOT_P * 100)} %). Aucun argent réel.
+          </p>
+          <div className={`wheel ${spinning ? 'is-spinning' : ''}`} aria-hidden="true">
+            <div className="wheel-inner">{['2006', '2016', '2026', '2036', '2046', '★'].map((y, i) => <span key={y} style={{ '--i': i }}>{y}</span>)}</div>
+            <div className="wheel-ball" />
+          </div>
+          <button type="button" className="button" onClick={play} disabled={spinning || tokens.count < 1}>
+            {spinning ? 'La roue tourne…' : tokens.count < 1 ? 'Visitez une fiche pour gagner un jeton' : 'Miser 1 jeton'}
+          </button>
+          <div aria-live="polite" className="roulette-result">
+            {result && <p className="croupier">🎩 {result.line}</p>}
+            {result?.kind === 'exhibit' && <p><Link to={`/fiche/${result.exhibit.id}`} onClick={() => setOpen(false)}>Voir la fiche : {result.exhibit.title} ({result.exhibit.year})</Link></p>}
+            {result?.kind === 'jackpot' && <p><Link to="/salle-secrete" onClick={() => setOpen(false)}>Entrer dans la salle secrète</Link></p>}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
