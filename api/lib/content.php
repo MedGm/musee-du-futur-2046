@@ -40,3 +40,10 @@ function get_exhibit(string $id): ?array {
     foreach (load_content()['exhibits'] as $e) if ($e['id'] === $id) return $e;
     return null;
 }
+
+/** Les outils de visite n'ont accès qu'aux fiches publiques. */
+function get_public_exhibit(mixed $id): ?array {
+    if (!is_string($id)) return null;
+    $exhibit = get_exhibit($id);
+    return $exhibit !== null && !$exhibit['secret'] ? $exhibit : null;
+}

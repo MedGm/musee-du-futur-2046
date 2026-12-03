@@ -12,6 +12,9 @@ Ce serveur [MCP](https://modelcontextprotocol.io) permet à un assistant IA (Cla
 | `get_room` | Présentation d'une salle + détail de toutes ses fiches | lit |
 | `plan_visit` | Parcours chronologique selon le temps et les centres d’intérêt, avec un lien qui démarre la visite sur le site | lit |
 | `leave_memory` | Publie un message dans le livre d'or public (visible sur le site, badge « écrit via une IA ») | **agit** |
+| `start_quiz` | Lance Vrai ou Bluff sur les fiches du parcours | joue |
+| `answer_quiz` | Enregistre le choix du visiteur, explique la réponse et avance le score | joue |
+| `generate_newspaper` | Crée une Une fictive de 2046 à partir de une à cinq fiches publiques | crée |
 
 ## Installation (2 minutes)
 
@@ -69,11 +72,15 @@ Même bloc que Claude Desktop, dans `.cursor/mcp.json` (Cursor) ou `.vscode/mcp.
 
 ## Vérifier la démo
 
-Depuis `mcp/`, lancez `npm run demo`. La commande compile et lance le MCP, vérifie les quatre outils et affiche le lien du parcours. Elle teste le livre d’or en mode aperçu. Elle utilise l’API publique de l’UBO par défaut.
+Depuis `mcp/`, lancez `npm run demo`. La commande vérifie les sept outils, joue les trois manches de la visite de neuf minutes, génère la Une et affiche un aperçu du livre d’or. Elle utilise l’API publique de l’UBO par défaut. Les outils du quiz et du journal requièrent le déploiement des versions de `bluff.php` et `future.php` de cette branche.
+
+Pour voir les cartes sans compte IA, lancez `npm run demo:apps`, connectez le serveur stdio dans MCP Inspector et ouvrez l’onglet Apps. Appelez `start_quiz` et `generate_newspaper` avec les identifiants renvoyés dans `structuredContent.exhibit_ids` par `plan_visit`. Pour un parcours de plus de cinq étapes, choisissez jusqu’à cinq fiches pour la Une. Les clients MCP classiques peuvent utiliser les mêmes outils en texte.
+
+Pour une démo de 2 min 30, demandez un parcours de neuf minutes sur l’espace, ouvrez le lien, jouez les trois manches, créez la Une et terminez sur l’aperçu du livre d’or.
 
 ### Démo locale
 
-À la racine du dépôt, lancez PHP avec l’extension `mbstring` dans un terminal.
+À la racine du dépôt, lancez PHP avec les extensions `mbstring` et `openssl` dans un terminal. Le quiz et le journal utilisent des textes de secours en l’absence de clé d’IA.
 
 ```bash
 php -S localhost:8000 -t .

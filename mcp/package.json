@@ -5,9 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
-    "build": "tsc",
+    "build": "tsc && node scripts/build-ui.mjs",
     "start": "node dist/index.js",
-    "demo": "npm run build && node scripts/demo.mjs"
+    "demo": "npm run build && node scripts/demo.mjs",
+    "demo:apps": "npm run build && npx --yes @modelcontextprotocol/inspector node dist/index.js"
   },
   "keywords": [],
   "author": "",
@@ -17,11 +18,13 @@
     "musee-futur-mcp": "dist/index.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.1.2",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

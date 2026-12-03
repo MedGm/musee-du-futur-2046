@@ -11,20 +11,20 @@ const transport = new StdioClientTransport({
   stderr: 'inherit',
 })
 
-async function call(name, args) {
+async function call(name, args, structured = false) {
   const result = await client.callTool({ name, arguments: args })
   const text = result.content.filter((item) => item.type === 'text').map((item) => item.text).join('\n')
   assert.ok(!result.isError && text, `${name} — ${text || 'réponse vide'}`)
-  return text
+  return structured ? result.structuredContent : text
 }
 
 async function demo() {
   await client.connect(transport)
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-    'get_room', 'leave_memory', 'plan_visit', 'search_exhibits',
+    'answer_quiz', 'generate_newspaper', 'get_room', 'leave_memory', 'plan_visit', 'search_exhibits', 'start_quiz',
   ])
-  console.log('Quatre outils MCP disponibles.')
+  console.log('Sept outils MCP disponibles.')
 
   const search = await call('search_exhibits', { query: 'CRISPR' })
   assert.match(search, /#\/fiche\/crispr-2012\b/)
@@ -51,6 +51,31 @@ async function demo() {
   assert.equal(first, steps[0][2], 'Le lien doit ouvrir la première fiche.')
   assert.deepEqual(new URLSearchParams(query).get('parcours')?.split(','), ids)
   console.log(`Parcours de neuf minutes vérifié.\n${start}`)
+
+  let quiz = await call('start_quiz', { exhibit_ids: ids }, true)
+  assert.equal(quiz.total, 3)
+  for (let round = 1; round <= ids.length; round++) {
+    assert.equal(quiz.round, round)
+    assert.equal(quiz.question.year, undefined)
+    assert.equal(quiz.question.id, undefined)
+    const answer = { quiz_id: quiz.quiz_id, round, guess: 'believe' }
+    quiz = await call('answer_quiz', answer, true)
+    assert.equal(quiz.feedback.round, round)
+    assert.ok(quiz.feedback.explanation)
+    if (round === 1) assert.deepEqual(await call('answer_quiz', answer, true), quiz)
+  }
+  assert.equal(quiz.finished, true)
+  console.log(`Quiz terminé · Score ${quiz.score}/${quiz.total}`)
+
+  const edition = await call('generate_newspaper', { exhibit_ids: ids }, true)
+  assert.ok(edition.headline && edition.body)
+  assert.deepEqual(edition.exhibits.map((exhibit) => exhibit.id), ids)
+  console.log(`Le Chronos · ${edition.headline}`)
+
+  for (const uri of ['ui://musee/quiz.html', 'ui://musee/newspaper.html']) {
+    const resource = await client.readResource({ uri })
+    assert.match(resource.contents[0].text, /<script>/)
+  }
 
   const preview = await call('leave_memory', { message: 'Depuis la Lune, salut au Musée du Futur !' })
   assert.match(preview, /^Aperçu \(rien n'est publié\)/)

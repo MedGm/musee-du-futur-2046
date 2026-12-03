@@ -5,6 +5,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
+import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server'
+import { readFile } from 'node:fs/promises'
+import { answerQuizSchema, createVisitTools, generateNewspaperSchema, quizResultSchema, newspaperResultSchema, startQuizSchema } from './visit.js'
 import { MINUTES_PER_EXHIBIT, planVisit, type Exhibit } from './plan.js'
 
 const API = (process.env.MUSEE_API || 'https://nuit-info.univ-brest.fr/~team4/api').replace(/\/+$/, '')
@@ -21,7 +24,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     signal: AbortSignal.timeout(10000),
   })
   const data = (await res.json().catch(() => ({}))) as T & { error?: string }
-  if (!res.ok) throw new Error(data.error || `Erreur HTTP ${res.status}`)
+  if (!res.ok) throw Object.assign(new Error(data.error || `Erreur HTTP ${res.status}`), { status: res.status })
   return data
 }
 
@@ -98,7 +101,10 @@ server.registerTool(
       const params = new URLSearchParams({ parcours: plan.map((e) => e.id).join(',') })
       const start = `${url(plan[0])}?${params}`
       const estimate = plan.length * MINUTES_PER_EXHIBIT
-      return text(`${DATA_NOTICE}\nParcours de ${estimate} min environ (${plan.length} étape(s))\n${steps}\n\n[Démarrer ma visite](${start})\n\nPour finir la visite, ouvrez le livre d'or ${SITE}#/livre-or`)
+      return {
+        ...text(`${DATA_NOTICE}\nParcours de ${estimate} min environ (${plan.length} étape(s))\n${steps}\n\n[Démarrer ma visite](${start})\n\nPour finir la visite, ouvrez le livre d'or ${SITE}#/livre-or`),
+        structuredContent: { exhibit_ids: plan.map((e) => e.id), start_url: start, estimated_minutes: estimate },
+      }
     } catch (e) { return fail(e) }
   },
 )
@@ -134,6 +140,58 @@ server.registerTool(
     } catch (e) { return fail(e) }
   },
 )
+
+const visit = createVisitTools(api, SITE)
+const quizUri = 'ui://musee/quiz.html'
+const newspaperUri = 'ui://musee/newspaper.html'
+for (const [name, uri] of [['quiz', quizUri], ['newspaper', newspaperUri]]) {
+  registerAppResource(server, name, uri, { mimeType: RESOURCE_MIME_TYPE }, async () => ({
+    contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: await readFile(new URL(`./ui/${name}.html`, import.meta.url), 'utf8') }],
+  }))
+}
+
+const quizMetadata = { ui: { resourceUri: quizUri } }
+function quizResponse(result: z.infer<typeof quizResultSchema>) {
+  const { question, feedback, mistakes, quiz_id, round, score, total, finished, notice } = result
+  const lines = [
+    notice,
+    feedback && `${feedback.win ? 'Bonne réponse' : 'Réponse incorrecte'} · ${feedback.title} (${feedback.year}) · ${feedback.truth === 'real' ? 'Réalité' : 'Fiction'}\n${feedback.explanation}\n${feedback.url}`,
+    finished ? `Score final ${score}/${total}` : `Question ${round}/${total} · Score ${score}/${total}`,
+    finished && mistakes.length > 0 && `À revoir\n${mistakes.map((item) => `- ${item.title} — ${item.explanation}`).join('\n')}`,
+    question && `${question.title} · ${question.room}\n${question.claim === 'real' ? 'Le croupier affirme que cette invention est réelle.' : 'Le croupier affirme que cette invention est fictive.'}\n${question.line}\nJe te crois ou Bluff ? Attendez le choix du visiteur. Partie ${quiz_id}, manche ${round}.`,
+  ].filter(Boolean)
+  return { ...text(lines.join('\n\n')), structuredContent: result }
+}
+
+registerAppTool(server, 'start_quiz', {
+  title: 'Vrai ou Bluff ?',
+  description: 'Démarre une partie sur les fiches ordonnées renvoyées par plan_visit. Le visiteur choisit lui-même chaque réponse.',
+  inputSchema: startQuizSchema.shape, outputSchema: quizResultSchema, _meta: quizMetadata,
+}, async (args) => {
+  try { return quizResponse(await visit.startQuiz(args)) } catch (error) { return fail(error) }
+})
+
+registerAppTool(server, 'answer_quiz', {
+  title: 'Répondre au quiz',
+  description: 'Enregistre le choix du visiteur et révèle la réponse. Utilisez uniquement le choix donné par le visiteur.',
+  inputSchema: answerQuizSchema.shape,
+  outputSchema: quizResultSchema, _meta: quizMetadata,
+}, async (args) => {
+  try { return quizResponse(await visit.answerQuiz(args)) } catch (error) { return fail(error) }
+})
+
+registerAppTool(server, 'generate_newspaper', {
+  title: 'Écrire la Une du Chronos',
+  description: 'Crée la Une fictive du 4 décembre 2046 à partir de 1 à 5 fiches publiques du parcours. Pour un parcours plus long, proposez une sélection de cinq fiches au visiteur.',
+  inputSchema: generateNewspaperSchema.shape, outputSchema: newspaperResultSchema,
+  _meta: { ui: { resourceUri: newspaperUri } },
+}, async (args) => {
+  try {
+    const result = await visit.generateNewspaper(args)
+    const exhibits = result.exhibits.map((e) => `- ${e.title} (${e.year}) · ${e.real ? 'Réalité' : 'Fiction'} — ${e.url}`)
+    return { ...text(['Le Chronos · 4 décembre 2046 · édition fictive', result.headline, result.subhead, result.body, result.quote, ...exhibits].filter(Boolean).join('\n\n')), structuredContent: result }
+  } catch (error) { return fail(error) }
+})
 
 await server.connect(new StdioServerTransport())
 console.error(`[musee-du-futur] serveur MCP prêt — API ${API}`)

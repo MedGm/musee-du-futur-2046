@@ -37,3 +37,12 @@ check('deal card hides year and id', !isset($pub['year']) && !isset($pub['id']) 
 check('deal card keeps title and room', $pub['title'] === 'Le vaccin universel' && $pub['room'] === 'sante');
 check('bluff fallback line hides year', !str_contains(bluff_line_fallback($fict, 'real'), '2031') && !str_contains(bluff_line_fallback($fict, 'future'), '2031'));
 check('bluff AI prompt hides year', !str_contains(json_encode(bluff_line_messages($fict, 'real'), JSON_UNESCAPED_UNICODE), '2031'));
+
+check('targeted card is public', get_public_exhibit('crispr-2012')['room'] === 'sante');
+check('targeted card rejects secret', get_public_exhibit(find_exhibits(null, 'secrete')[0]['id']) === null);
+check('targeted card rejects unknown or malformed id', get_public_exhibit('inconnue') === null && get_public_exhibit([]) === null);
+$dated = array_replace($fict, ['title' => 'Le vaccin universel en 2031']);
+check('targeted title hides year', bluff_public_card($dated)['title'] === 'Le vaccin universel');
+check('targeted croupier hides dates for either claim', all(['real', 'future'], fn($claim) =>
+    !preg_match('/20\d\d/', bluff_line_fallback($dated, $claim))));
+check('targeted prompt strips year in title and summary', !str_contains(bluff_line_messages($dated, 'real')[1]['content'], '2031'));
