@@ -20,10 +20,18 @@ export default function Salle() {
   const exhibits = data.exhibits.filter((e) => e.room === id).sort((a, b) => a.year - b.year)
 
   return (
-    <section>
-      <p className="breadcrumb"><Link to="/">Hall</Link> › {room.name}</p>
-      <h1>Salle <span className="holo-text">{room.name}</span></h1>
-      <p className="lead">{room.intro} <span className="hint">· {exhibits.length} pièces exposées</span></p>
+    <section className={`room-${id}`}>
+      <p className="breadcrumb"><Link to="/">Dossier</Link> › {room.name}</p>
+      <nav className="room-tabs" aria-label="Autres intercalaires">
+        {data.rooms.filter((r) => r.id !== 'secrete').map((r) => (
+          <Link key={r.id} to={`/salle/${r.id}`} className={`room-${r.id}`} aria-current={r.id === id ? 'page' : undefined}>{r.name}</Link>
+        ))}
+      </nav>
+      <header className="room-divider">
+        <p className="cote">Intercalaire · {exhibits.length} pièces</p>
+        <h1>{room.name}</h1>
+        <p className="lead">{room.intro}</p>
+      </header>
       <div className="cards">
         {exhibits.map((e) => <ExhibitCard key={e.id} exhibit={e} />)}
       </div>

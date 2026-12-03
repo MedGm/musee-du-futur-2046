@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useContent, roomName } from '../hooks/useContent.js'
 import { Loading, ErrorMsg } from '../components/Status.jsx'
+import { witnessesOf } from '../story/characters.js'
 
 const NOW = 2026
 
@@ -21,7 +22,7 @@ export default function Frise() {
     return () => io.disconnect()
   }, [data])
 
-  // Longueur de la ligne lumineuse = toute la largeur défilable
+  // Longueur du fil rouge = toute la largeur défilable
   useEffect(() => {
     const el = scroller.current
     if (el) el.style.setProperty('--track', `${el.scrollWidth}px`)
@@ -50,19 +51,28 @@ export default function Frise() {
 
   const scrollBy = (dir) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * .8, behavior: 'smooth' })
 
-  const node = (e) => (
-    <li key={e.id} className={`timeline-node glass ${e.real ? 'is-real' : 'is-imagined'}`}>
-      <span className="year">{e.year}</span>
-      <Link to={`/fiche/${e.id}`}>{e.title}</Link>
-      <span className="timeline-room">{roomName(data.rooms, e.room)} · {e.real ? 'réel' : 'souvenir du futur'}</span>
-    </li>
-  )
+  // Chaque fiche est épinglée sur le fil rouge ; les fiches de l'histoire montrent leurs témoins.
+  const node = (e, k) => {
+    const witnesses = witnessesOf(e)
+    return (
+      <li key={e.id} className={`timeline-node card-bristol room-${e.room} ${e.real ? 'is-real' : 'is-imagined'}`} style={{ '--tilt': `${[-1.5, 1, -.5, 1.5][k % 4]}deg` }}>
+        <span className="year">{e.year}</span>
+        <Link to={`/fiche/${e.id}`}>{e.title}</Link>
+        <span className="timeline-room">{roomName(data.rooms, e.room)} · {e.real ? 'réel' : 'souvenir du futur'}</span>
+        {witnesses.length > 0 && (
+          <span className="witness-dots" aria-label={`Témoins : ${witnesses.map((w) => w.name).join(', ')}`}>
+            {witnesses.map((w) => <img key={w.id} className={`ph-${w.photo}`} src={w.img} alt="" title={w.name} loading="lazy" />)}
+          </span>
+        )}
+      </li>
+    )
+  }
 
   return (
     <section>
-      <p className="kicker">Voyage temporel</p>
-      <h1>Frise <span className="holo-text">2006 → 2046</span></h1>
-      <p className="lead">Quarante ans de réussites. Avant 2026 : l'Histoire. Après : vos souvenirs du futur. Faites défiler vers la droite.</p>
+      <p className="kicker">Pièces du dossier, dans l'ordre</p>
+      <h1>La frise <span className="holo-text">2006 → 2046</span></h1>
+      <p className="lead">Quarante ans de réussites, épinglées sur un fil rouge. Avant 2026 : l'Histoire, sources à l'appui. Après : vos souvenirs du futur… et le personnel du musée qui y traîne. Faites défiler vers la droite.</p>
 
       <div className="timeline-bar">
         <p className="timeline-legend"><span className="l-real">Réel</span><span className="l-imag">Souvenir du futur</span></p>
@@ -74,18 +84,18 @@ export default function Frise() {
 
       <div className="timeline-wrap">
         <ol className="timeline-scroll" ref={scroller} aria-label="Frise chronologique de 2006 à 2046" tabIndex={0}>
-          {items.slice(0, nowIndex === -1 ? items.length : nowIndex).map(node)}
+          {items.slice(0, nowIndex === -1 ? items.length : nowIndex).map((e, k) => node(e, k))}
           <li className="timeline-now" aria-label="Aujourd'hui, 2026">
-            <div>Aujourd'hui<br /><strong>2026</strong><br /><small>vous êtes ici</small></div>
+            <div><small>Aujourd'hui</small><strong>2026</strong><small>vous êtes ici</small></div>
           </li>
-          {nowIndex !== -1 && items.slice(nowIndex).map(node)}
-          <li id="frise-fin" className="timeline-now" style={{ color: 'var(--magenta)', borderColor: 'var(--magenta)' }}>
-            <div>2046<br /><small>fin du voyage</small></div>
+          {nowIndex !== -1 && items.slice(nowIndex).map((e, k) => node(e, k + nowIndex))}
+          <li id="frise-fin" className="timeline-now is-end">
+            <div><strong>2046</strong><small>fin du voyage</small></div>
           </li>
         </ol>
       </div>
 
-      <p className="timeline-end glass">
+      <p className="timeline-end card-bristol">
         Arrivé en 2046 ? <Link to="/livre-or">Laissez un souvenir dans le livre d'or</Link> pour les prochains visiteurs.
       </p>
     </section>
