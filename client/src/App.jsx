@@ -13,6 +13,7 @@ import NotFound from './pages/NotFound.jsx'
 import Mentions from './pages/legal/Mentions.jsx'
 import Confidentialite from './pages/legal/Confidentialite.jsx'
 import Traceurs from './pages/legal/Traceurs.jsx'
+import Casino from './pages/Casino.jsx'
 
 // HashRouter : URLs en #/..., aucune réécriture Apache nécessaire sur le serveur UBO.
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="fiche/:id" element={<Fiche />} />
           <Route path="livre-or" element={<LivreOr />} />
           <Route path="salle-secrete" element={<SalleSecrete />} />
+          <Route path="casino" element={<Casino />} />
           <Route path="stats" element={<Stats />} />
           <Route path="confiance" element={<Confiance />} />
           <Route path="credits" element={<Credits />} />
