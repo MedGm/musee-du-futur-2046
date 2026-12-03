@@ -33,7 +33,7 @@ export default function Casino() {
           <p className="kicker">Faites vos jeux</p>
           <h1>Casino <span className="holo-text">Chronos</span></h1>
           <p className="lead">
-            Ici, on ne mise pas d’argent : <strong>on mise sur le futur</strong>. Démasquez les bluffs du croupier pour aiguiser
+            Ici, on ne mise pas d’argent : <strong>on mise sur le futur</strong>. Démasquez les bluffs d'Agent Banane pour aiguiser
             votre esprit critique, abattez vos cartes-inventions et laissez l’IA écrire la Une de votre 2046.
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function Casino() {
 
       <p className="hint casino-rules">
         Jetons gagnés en visitant des fiches (1 par fiche nouvelle) et aux tables. Aucun argent réel, rien à acheter.
-        Le croupier est une IA : il peut bluffer au jeu, jamais sur vos données.
+        Le croupier, Agent Banane, est une IA : il peut bluffer au jeu, jamais sur vos données.
       </p>
 
       <div className="casino-tables">
@@ -57,7 +57,7 @@ export default function Casino() {
         <section className="casino-table glass" aria-labelledby="roulette-table-title">
           <header className="table-head">
             <h2 id="roulette-table-title">♦ Roulette du temps</h2>
-            <p className="hint">Misez un jeton : la roue s’arrête sur une décennie et le croupier vous présente une invention. Le jackpot ★ ouvre le Salon VIP.</p>
+            <p className="hint">Misez un jeton : la roue s’arrête sur une décennie et Agent Banane vous présente une invention. Le jackpot ★ ouvre le Salon VIP.</p>
           </header>
           <button type="button" className="button" onClick={() => window.dispatchEvent(new CustomEvent('musee:open-roulette'))}>Approcher de la roulette</button>
           <p className="hint">Astuce de vieux joueur : ↑ ↑ ↓ ↓ ← → ← → B A…</p>

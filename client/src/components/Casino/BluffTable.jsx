@@ -52,12 +52,12 @@ export default function BluffTable({ tokens }) {
     <section className="casino-table glass" aria-labelledby="bluff-title">
       <header className="table-head">
         <h2 id="bluff-title">♠ Vrai ou Bluff ?</h2>
-        <p className="hint">Le croupier affirme qu’une invention est réelle… ou un souvenir de 2046. Parfois il bluffe. Plus vous gagnez, plus il ment. L’année reste cachée jusqu’à votre mise : fiez-vous à votre jugement.</p>
+        <p className="hint">Agent Banane affirme qu’une invention est réelle… ou un souvenir de 2046. Parfois il bluffe. Plus vous gagnez, plus il ment. L’année reste cachée jusqu’à votre mise : fiez-vous à votre jugement.</p>
       </header>
 
       {!round && (
         <button type="button" className="button" onClick={deal} disabled={busy}>
-          {busy ? 'Le croupier mélange…' : result ? 'Nouvelle donne' : 'Distribuer une carte'}
+          {busy ? 'Agent Banane mélange…' : result ? 'Nouvelle donne' : 'Distribuer une carte'}
         </button>
       )}
 
@@ -94,8 +94,8 @@ export default function BluffTable({ tokens }) {
         {result && (
           <div className={`bluff-result ${result.win ? 'is-win' : 'is-lose'}`}>
             <p className="result-title">{result.win ? `Gagné ! +${result.bet * 2} jetons` : `Perdu… −${result.bet} jeton${result.bet > 1 ? 's' : ''}`}</p>
-            <p>{result.bluffed ? 'Le croupier bluffait.' : 'Le croupier disait vrai.'} « {result.exhibit.title} » ({result.exhibit.year}) est {result.truth === 'real' ? 'une réussite réelle' : 'un souvenir du futur (fiction)'}.</p>
-            <p className="croupier-line">🎩 {result.explanation}</p>
+            <p>{result.bluffed ? 'Agent Banane bluffait.' : 'Agent Banane disait vrai.'} « {result.exhibit.title} » ({result.exhibit.year}) est {result.truth === 'real' ? 'une réussite réelle' : 'un souvenir du futur (fiction)'}.</p>
+            <p className="croupier-line">🍌 {result.explanation}</p>
             <Link to={`/fiche/${result.exhibit.id}`}>Voir la fiche</Link>
           </div>
         )}
