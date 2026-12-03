@@ -4,9 +4,9 @@
 
 const LINES = {
   'enter-room': (room) => `Bienvenue dans la salle ${ROOM_NAMES[room] || ''} ! Pose-moi une question sur ce que tu vois, je connais chaque fiche.`,
-  idle: () => 'Tu hésites ? Essaie la roulette du temps en bas à droite : chaque fiche visitée te rapporte un jeton.',
+  idle: () => 'Tu hésites ? Chaque fiche visitée te rapporte un jeton : va les miser au Casino Chronos (menu Casino) et démasque les bluffs du croupier.',
   'timeline-end': () => "Tu es arrivé en 2046, là d'où je viens. Laisse un souvenir dans le livre d'or pour les visiteurs suivants !",
-  'first-roulette': () => 'Première mise ! Le croupier présente l’invention tirée, et le jackpot ouvre le Salon VIP.',
+  'first-roulette': () => 'Première mise ! Le jackpot ouvre le Salon VIP… et au Casino Chronos, deux autres tables t’attendent.',
   guestbook: () => 'Ton message restera dans le musée. Évite d’y mettre des informations personnelles.',
 }
 
