@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 import {
-  ACESFilmicToneMapping, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshStandardMaterial,
+  ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshStandardMaterial,
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { getEraYear } from '../../lib/era.js'
 import { makeHall, piecesFor, skyOf } from './scene.js'
 import { fitHeight, loadModel, loadSky } from './assets.js'
-import { HALL, clampToHall, stepPlayer } from './roam.js'
+import { HALL, clampToHall, lockPose, stepPlayer } from './roam.js'
+import ExhibitPanel from './ExhibitPanel.jsx'
 import './rotonde.css'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -35,16 +35,45 @@ function plaque(exhibit) {
 }
 
 // Le musée en 3D, en promenade libre : ZQSD/flèches pour marcher, glisser pour regarder, clic au sol pour y aller,
-// clic sur un tableau pour s'en approcher et ouvrir sa fiche. Pièces exposées et lumière suivent la machine temporelle.
-export default function Rotonde3D({ exhibits }) {
+// clic sur un tableau pour s'en approcher : la caméra se verrouille face à lui et ses infos s'affichent sur le côté
+// (sans changer de page).
+// Pièces exposées et lumière suivent la machine temporelle.
+// request : { exhibit, countHit, parcours } pour ouvrir une pièce depuis un lien (#/fiche/…) ; onClose prévient le hall.
+export default function Rotonde3D({ exhibits, request = null, onClose }) {
   const host = useRef(null)
-  const navigate = useNavigate()
+  const [opened, setOpened] = useState(null) // { exhibit, countHit, parcours } : pièce regardée, infos sur le côté
+  const locked = useRef(false)
+  const lockId = useRef(null) // tableau à cadrer : la scène le lit quand ses tableaux sont accrochés
   const [year, setYear] = useState(getEraYear)
   const [hover, setHover] = useState(null)
   const [status, setStatus] = useState('Ouverture du musée…')
   const pieces = piecesFor(exhibits, year)
   const api = useRef({})
   const input = useRef({ forward: 0, strafe: 0, turn: 0 })
+
+  function openExhibit(e, meta = {}) {
+    locked.current = true
+    input.current = { forward: 0, strafe: 0, turn: 0 }
+    setHover(null)
+    lockId.current = e.id
+    api.current.lock?.(e.id)
+    setOpened({ exhibit: e, countHit: true, parcours: null, ...meta })
+    host.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }) // tableau et panneau entiers à l'écran
+  }
+  function closeExhibit() {
+    api.current.unlock?.()
+    lockId.current = null
+    locked.current = false
+    setOpened(null)
+    host.current?.focus({ preventScroll: true })
+    onClose?.()
+  }
+  const openRef = useRef(openExhibit) // lu par la boucle 3D (créée une seule fois)
+  useEffect(() => { openRef.current = openExhibit })
+  // Pièce demandée par un lien : ouverte tout de suite ; la caméra se verrouille dès que son tableau est accroché.
+  useEffect(() => {
+    if (request) openRef.current(request.exhibit, { countHit: request.countHit, parcours: request.parcours })
+  }, [request])
 
   useEffect(() => {
     const onEra = (e) => setYear(e.detail.year)
@@ -88,6 +117,9 @@ export default function Rotonde3D({ exhibits }) {
     const player = { pos: { x: 0, z: 5.2 }, yaw: 0, pitch: .1 }
     let walkTo = null
     let approach = null
+    let lock = null // pose verrouillée face au tableau regardé
+    let blend = 0 // 0 = regard du visiteur, 1 = verrouillé sur le tableau
+    const narrow = () => el.clientWidth < 720 // panneau en bas sur petit écran, sur le côté sinon
 
     // Ciel HDRI + modèles (Poly Haven, CC0). En cas d'échec, la rotonde reste visitable sans eux.
     loadSky(renderer).then(({ background, env }) => {
@@ -139,8 +171,9 @@ export default function Rotonde3D({ exhibits }) {
       while (o && !o.userData.exhibit) o = o.parent
       return o
     }
-    const onDown = (ev) => { drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
+    const onDown = (ev) => { if (locked.current) return; drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
     const onMove = (ev) => {
+      if (locked.current) { renderer.domElement.style.cursor = 'default'; return }
       if (drag) {
         const dx = ev.clientX - drag.x
         const dy = ev.clientY - drag.y
@@ -164,10 +197,10 @@ export default function Rotonde3D({ exhibits }) {
       const hit = frameHit()
       if (hit) {
         const e = hit.userData.exhibit
-        if (still) { navigate(`/fiche/${e.id}`); return }
+        if (still) { openRef.current(e); return }
         const fp = hit.position
         const d = Math.hypot(fp.x, fp.z)
-        approach = { id: e.id, to: clampToHall({ x: fp.x - (fp.x / d) * 1.9, z: fp.z - (fp.z / d) * 1.9 }), look: fp }
+        approach = { exhibit: e, to: clampToHall({ x: fp.x - (fp.x / d) * 1.9, z: fp.z - (fp.z / d) * 1.9 }), look: fp }
         return
       }
       const floorHit = ray.intersectObject(hall, true).find((h) => h.point.y > -.05 && h.point.y < .1)
@@ -183,7 +216,7 @@ export default function Rotonde3D({ exhibits }) {
       arrowup: ['forward', 1], arrowdown: ['forward', -1], arrowleft: ['turn', -1], arrowright: ['turn', 1] }
     const onKey = (down) => (e) => {
       const k = KEYS[e.key.toLowerCase()]
-      if (!k) return
+      if (!k || locked.current) return
       e.preventDefault()
       input.current[k[0]] = down ? k[1] : 0
       walkTo = null
@@ -217,16 +250,18 @@ export default function Rotonde3D({ exhibits }) {
       }
       const t = (now - t0) / 1000
       const inp = input.current
-      player.yaw += inp.turn * dt * 1.6
-      player.pos = stepPlayer(player.pos, player.yaw, inp, dt)
-      const goal = approach?.to ?? walkTo
+      if (!locked.current) {
+        player.yaw += inp.turn * dt * 1.6
+        player.pos = stepPlayer(player.pos, player.yaw, inp, dt)
+      }
+      const goal = locked.current ? null : approach?.to ?? walkTo
       if (goal) {
         const dx = goal.x - player.pos.x
         const dz = goal.z - player.pos.z
         const d = Math.hypot(dx, dz)
         if (d < .08) {
           walkTo = null
-          if (approach) { const id = approach.id; approach = null; navigate(`/fiche/${id}`) }
+          if (approach) { const e = approach.exhibit; approach = null; openRef.current(e) }
         } else {
           const v = Math.min(d, HALL.speed * 1.4 * dt)
           player.pos = clampToHall({ x: player.pos.x + (dx / d) * v, z: player.pos.z + (dz / d) * v })
@@ -241,13 +276,25 @@ export default function Rotonde3D({ exhibits }) {
       }
       camera.position.set(player.pos.x, HALL.eye, player.pos.z)
       look.set(player.pos.x - Math.sin(player.yaw) * Math.cos(player.pitch), HALL.eye + Math.sin(player.pitch), player.pos.z - Math.cos(player.yaw) * Math.cos(player.pitch))
+      // Verrouillage : glissement en douceur vers la pose face au tableau (et retour à la fermeture).
+      const target = locked.current && lock ? 1 : 0
+      blend = still ? target : Math.max(0, Math.min(1, blend + Math.sign(target - blend) * dt * 1.8))
+      if (blend > 0 && lock) {
+        const k = blend * blend * (3 - 2 * blend)
+        camera.position.lerp(lock.posV, k)
+        look.lerp(lock.lookV, k)
+        // Décale l'image pour garder le tableau au centre de la partie que le panneau ne couvre pas.
+        const [w, h] = [el.clientWidth, el.clientHeight]
+        if (narrow()) camera.setViewOffset(w, h, 0, h * .29 * k, w, h)
+        else camera.setViewOffset(w, h, w * .2 * k, 0, w, h)
+      } else if (camera.view?.enabled) camera.clearViewOffset()
       camera.lookAt(look)
       if (!still) {
         floating.children.forEach((o, i) => {
           if (o.userData.baseY !== undefined) { o.position.y = o.userData.baseY + Math.sin(t * .8 + i) * .25; o.rotation.y += dt * .3 }
           else o.rotation.y = t * .08
         })
-        frames.children.forEach((f, i) => { f.position.y = f.userData.baseY + Math.sin(t * .7 + i * 1.3) * .06 })
+        frames.children.forEach((f, i) => { if (!(blend > 0 && f.userData.exhibit?.id === lock?.id)) f.position.y = f.userData.baseY + Math.sin(t * .7 + i * 1.3) * .06 })
       }
       frames.children.forEach((f) => {
         const s = f.userData.hot ? 1.06 : 1
@@ -259,6 +306,18 @@ export default function Rotonde3D({ exhibits }) {
 
     const texLoader = new TextureLoader()
     api.current = {
+      lock(id) {
+        const holder = frames.children.find((f) => f.userData.exhibit?.id === id)
+        if (!holder) return // pas encore accroché (changement d'époque) : repris à la fin de setPieces
+        approach = null
+        walkTo = null
+        holder.position.y = holder.userData.baseY // le cadre cesse de flotter pendant qu'on le regarde
+        const box = new Box3().setFromObject(holder)
+        const c = box.getCenter(new Vector3())
+        const p = lockPose(c, box.getSize(new Vector3()).y, camera.fov, narrow() ? .36 : .78)
+        lock = { id, posV: new Vector3(p.pos.x, p.pos.y, p.pos.z), lookV: new Vector3(p.look.x, p.look.y, p.look.z) }
+      },
+      unlock() { /* la pose reste connue le temps du retour en douceur */ },
       setYear(y) {
         const s = skyOf(y)
         hall.userData.recolor(s)
@@ -299,6 +358,7 @@ export default function Rotonde3D({ exhibits }) {
           frames.add(holder)
         })
         refreshShadows()
+        if (lockId.current) api.current.lock(lockId.current)
       },
     }
 
@@ -318,7 +378,7 @@ export default function Rotonde3D({ exhibits }) {
       renderer.domElement.remove()
       api.current = {}
     }
-  }, [navigate])
+  }, [])
 
   const ids = pieces.map((p) => p.id).join(',')
   useEffect(() => { api.current.setYear?.(year) }, [year])
@@ -333,7 +393,7 @@ export default function Rotonde3D({ exhibits }) {
   })
 
   return (
-    <div className="rotonde">
+    <div className={opened ? 'rotonde is-locked' : 'rotonde'}>
       <div ref={host} className="rotonde-stage" tabIndex={0} role="application"
         aria-label={`Musée en 3D, année ${year}. Cliquez dans la scène puis marchez avec Z Q S D ou les flèches ; glissez pour regarder ; les pièces sont aussi listées sous la scène.`} />
       {status && <p className="rotonde-status type" role="status">{status}</p>}
@@ -348,10 +408,13 @@ export default function Rotonde3D({ exhibits }) {
         <button type="button" tabIndex={-1} {...hold('turn', 1)}>↻</button>
         <button type="button" tabIndex={-1} className="pad-back" {...hold('forward', -1)}>▼</button>
       </div>
-      <p className="rotonde-hint type" aria-hidden="true">Z Q S D / flèches pour marcher · glisser pour regarder · clic au sol pour y aller · clic sur un tableau pour l'ouvrir</p>
+      <p className="rotonde-hint type" aria-hidden="true">Z Q S D / flèches pour marcher · glisser pour regarder · clic au sol pour y aller · clic sur un tableau pour le découvrir</p>
       <nav className="rotonde-list" aria-label={`Pièces exposées dans la rotonde (autour de ${year})`}>
-        {pieces.map((p) => <Link key={p.id} to={`/fiche/${p.id}`}><span className="type">{p.year}</span> {p.title}</Link>)}
+        {pieces.map((p) => (
+          <button key={p.id} type="button" onClick={() => openExhibit(p)}><span className="type">{p.year}</span> {p.title}</button>
+        ))}
       </nav>
+      {opened && <ExhibitPanel exhibit={opened.exhibit} countHit={opened.countHit} parcours={opened.parcours} onClose={closeExhibit} />}
     </div>
   )
 }

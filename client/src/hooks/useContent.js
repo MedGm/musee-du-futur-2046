@@ -14,7 +14,8 @@ export function loadContent() {
 export function useContent() {
   const [state, setState] = useState({ data: cache, error: null, loading: !cache })
   useEffect(() => {
-    if (cache) return
+    // Le contenu a pu finir de charger (demandé par un autre composant) entre le rendu et cet effet.
+    if (cache) { setState((s) => (s.data === cache ? s : { data: cache, error: null, loading: false })); return }
     let alive = true
     loadContent()
       .then((data) => alive && setState({ data, error: null, loading: false }))

@@ -24,3 +24,18 @@ export function stepPlayer(pos, yaw, input, dt) {
   const dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) * v
   return clampToHall({ x: pos.x + dx, z: pos.z + dz })
 }
+
+/**
+ * Pose de caméra « verrouillée » face à un tableau accroché sur le cercle de la rotonde.
+ * center : centre du tableau (avec son cartel), height : sa hauteur, fovDeg : champ vertical de la caméra,
+ * fill : part de la hauteur d'écran qu'il doit occuper. La caméra se place côté centre de la rotonde, à hauteur du tableau.
+ */
+export function lockPose(center, height, fovDeg, fill = .8) {
+  const d = (height / fill) / (2 * Math.tan((fovDeg * Math.PI) / 360))
+  const r = Math.hypot(center.x, center.z) || 1
+  return {
+    pos: { x: center.x - (center.x / r) * d, y: center.y, z: center.z - (center.z / r) * d },
+    look: { x: center.x, y: center.y, z: center.z },
+    distance: d,
+  }
+}

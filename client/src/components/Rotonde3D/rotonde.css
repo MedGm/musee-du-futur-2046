@@ -13,9 +13,9 @@
   color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: .25rem .8rem; pointer-events: none; white-space: nowrap; }
 .rotonde-list { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem max(1rem, (100% - 74rem) / 2); background: var(--paper-2);
   border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); scrollbar-width: thin; }
-.rotonde-list a { flex: 0 0 auto; text-decoration: none; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius);
+.rotonde-list a, .rotonde-list button { flex: 0 0 auto; font: inherit; cursor: pointer; text-decoration: none; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius);
   padding: .3rem .7rem; font-size: .85rem; }
-.rotonde-list a:hover, .rotonde-list a:focus-visible { background: var(--banana); }
+.rotonde-list a:hover, .rotonde-list a:focus-visible, .rotonde-list button:hover, .rotonde-list button:focus-visible { background: var(--banana); }
 .rotonde-card {
   position: absolute; z-index: 2; top: 1.5rem; left: max(1rem, (100% - 74rem) / 2); width: min(30rem, calc(100% - 2rem)); padding: 1.25rem 1.5rem;
   background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-b);
@@ -42,3 +42,41 @@ html, body { overflow-x: clip; } /* la rotonde pleine largeur ne crée pas de d�
 .rotonde-card .card-close { position: absolute; top: .6rem; right: .6rem; }
 .rotonde-enter { position: absolute; z-index: 2; top: 1rem; left: max(1rem, (100% - 74rem) / 2); }
 .rotonde-fallback { background: linear-gradient(180deg, #9ec4e8, #f6d3a2 60%, #e9e2d6); }
+
+/* Tableau regardé : caméra verrouillée face à lui, infos dans un panneau sur le côté (en bas sur petit écran). */
+.rotonde-panel {
+  position: absolute; z-index: 4; top: 0; right: 0; width: 40%; height: min(78vh, 46rem); min-height: 26rem;
+  display: flex; flex-direction: column; background: color-mix(in srgb, var(--paper-2) 94%, transparent); color: var(--ink);
+  border-left: 2px solid var(--ink); box-shadow: -8px 0 24px rgba(0, 0, 0, .18); animation: panel-in .35s ease-out;
+}
+@keyframes panel-in { from { transform: translateX(100%); } to { transform: none; } }
+.rotonde-panel-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.25rem;
+  border-bottom: 2px solid var(--ink); background: var(--paper-2); }
+.rotonde-panel-bar .cote { margin: 0; }
+.rotonde-panel-bar .button { padding: .4rem .8rem; font-size: .8rem; }
+.rotonde-panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem 2rem; scrollbar-width: thin; }
+.rotonde-panel-body h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.05; margin: 0 0 .75rem; outline: none; }
+.rotonde-panel-body h3 { font-size: 1.05rem; margin: 1.1rem 0 .3rem; }
+.rotonde-panel-body .lead { margin-top: 1rem; }
+.rotonde.is-locked .rotonde-hint, .rotonde.is-locked .rotonde-pad, .rotonde.is-locked .rotonde-tip { display: none; }
+.rotonde.is-locked .rotonde-stage { cursor: default; }
+@media (max-width: 45rem) {
+  /* La scène fait 62vh ici : le panneau en occupe le bas (36vh), le tableau reste visible en haut. */
+  .rotonde-panel { top: 26vh; width: 100%; height: 36vh; min-height: 0; background: var(--paper-2); border-left: 0; border-top: 2px solid var(--ink); animation-name: panel-up; }
+  @keyframes panel-up { from { transform: translateY(100%); } to { transform: none; } }
+}
+@media (max-width: 52rem) and (min-width: 45.01rem) { .rotonde-panel { height: 62vh; } }
+@media (prefers-reduced-motion: reduce) { .rotonde-panel { animation: none; } }
+
+/* Visite guidée (assistant MCP) et témoins dans le panneau. */
+.rotonde-parcours { margin: 0 0 1rem; padding: .6rem .8rem; border: 1.5px dashed var(--ink); border-radius: var(--radius); }
+.rotonde-parcours p { margin: 0 0 .4rem; }
+.rotonde-parcours progress { width: 100%; }
+.rotonde-parcours-nav { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
+/* Sans WebGL : le même panneau, dans le flux de la page. */
+.rotonde-panel.is-static { position: relative; width: auto; height: auto; min-height: 0; margin: 0 0 2rem; border: 2px solid var(--ink); animation: none; box-shadow: var(--shadow-b); }
+.rotonde-panel.is-static .rotonde-panel-body { overflow: visible; }
+.rotonde-panel-img { display: block; width: 100%; max-width: 40rem; height: auto; margin: 1rem 0; border: 2px solid var(--ink); border-radius: var(--radius); }
+
+/* Les pastilles commencent après Chrono (en bas à gauche) et finissent avant la roulette (en bas à droite). */
+@media (min-width: 52.01rem) { .rotonde-list { padding-left: max(7rem, (100% - 74rem) / 2); padding-right: 17rem; } }

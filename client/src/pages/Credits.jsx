@@ -28,7 +28,7 @@ export default function Credits() {
       <p>
         Buste en marbre (marble_bust_01), cadre doré (fancy_picture_frame_01), chandelier (Chandelier_01) et ciel de coucher de soleil
         (qwantani_sunset_puresky) : <strong>Poly Haven</strong>, licence CC0 (domaine public), hébergés sur ce site. Les autres objets 3D
-        (colonnes, vitrines, objets des fiches) sont construits par le code de l'équipe avec three.js (licence MIT).
+        (rotonde, colonnes, socles) sont construits par le code de l'équipe avec three.js (licence MIT).
       </p>
       <h2>Polices</h2>
       <p>

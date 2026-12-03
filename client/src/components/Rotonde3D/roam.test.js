@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { stepPlayer, clampToHall, HALL } from './roam.js'
+import { stepPlayer, clampToHall, lockPose, HALL } from './roam.js'
 
 const dist = (p) => Math.hypot(p.x, p.z)
 
@@ -25,5 +25,21 @@ describe('promenade libre dans la rotonde', () => {
 
   it('reste immobile sans commande', () => {
     expect(stepPlayer({ x: 1, z: 5 }, 1.2, {}, 1)).toEqual({ x: 1, z: 5 })
+  })
+})
+
+describe('lockPose', () => {
+  it('se place face au tableau, côté centre, à la bonne distance', () => {
+    const p = lockPose({ x: 6.4, y: 1.6, z: 0 }, 2, 62, .8)
+    expect(p.look).toEqual({ x: 6.4, y: 1.6, z: 0 })
+    expect(p.pos.y).toBe(1.6)
+    expect(p.pos.z).toBeCloseTo(0)
+    expect(p.pos.x).toBeLessThan(6.4)
+    // 2 m de tableau remplissent 80 % des 2·d·tan(31°) visibles
+    expect(2 / (2 * p.distance * Math.tan((31 * Math.PI) / 180))).toBeCloseTo(.8)
+  })
+  it('reste dans la rotonde', () => {
+    const p = lockPose({ x: 0, y: 1.6, z: -6.4 }, 2, 62)
+    expect(Math.hypot(p.pos.x, p.pos.z)).toBeGreaterThan(HALL.inner)
   })
 })

@@ -1,9 +1,8 @@
-import { HashRouter, Routes, Route } from 'react-router-dom'
+import { HashRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Hall from './pages/Hall.jsx'
 import Frise from './pages/Frise.jsx'
 import Salle from './pages/Salle.jsx'
-import Fiche from './pages/Fiche.jsx'
 import LivreOr from './pages/LivreOr.jsx'
 import SalleSecrete from './pages/SalleSecrete.jsx'
 import Stats from './pages/Stats.jsx'
@@ -24,7 +23,7 @@ export default function App() {
           <Route index element={<Hall />} />
           <Route path="frise" element={<Frise />} />
           <Route path="salle/:id" element={<Salle />} />
-          <Route path="fiche/:id" element={<Fiche />} />
+          <Route path="fiche/:id" element={<FicheToHall />} />
           <Route path="livre-or" element={<LivreOr />} />
           <Route path="salle-secrete" element={<SalleSecrete />} />
           <Route path="casino" element={<Casino />} />
@@ -39,4 +38,14 @@ export default function App() {
       </Routes>
     </HashRouter>
   )
+}
+
+// Plus de page fiche : #/fiche/X (frise, salles, roulette, liens de l'assistant MCP, visite témoin…) ouvre la pièce
+// dans le hall 3D. La visite de #/fiche/X est comptée avant la redirection (useHit dans Layout).
+function FicheToHall() {
+  const { id } = useParams()
+  const { search } = useLocation()
+  const p = new URLSearchParams(search)
+  p.set('piece', id)
+  return <Navigate replace to={`/?${p}`} />
 }

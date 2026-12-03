@@ -1,10 +1,14 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
+import { getExhibit } from '../api.js'
+import { setEraYear } from '../lib/era.js'
+import { getParcours } from '../lib/parcours.js'
+import ExhibitPanel from '../components/Rotonde3D/ExhibitPanel.jsx'
 import ShareButtons from '../components/ShareButtons.jsx'
 import Polaroid from '../components/Dossier/Polaroid.jsx'
 import Stamp from '../components/Dossier/Stamp.jsx'
 import { CHARACTERS } from '../story/characters.js'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { hasWebGL } from '../components/Vitrine3D/webgl.js'
 import Safe3D from '../components/Safe3D.jsx'
 
@@ -26,6 +30,28 @@ export default function Hall() {
 
   const webgl = hasWebGL()
   const [inside, setInside] = useState(false) // carte de titre repliée : on se promène dans le musée
+
+  // Lien vers une pièce (#/fiche/X redirige ici avec ?piece=X) : la machine temporelle se règle sur son année,
+  // on entre dans le musée et la caméra se verrouille sur son tableau, infos sur le côté.
+  const [params, setParams] = useSearchParams()
+  const qs = params.toString()
+  const pieceId = params.get('piece')
+  const [request, setRequest] = useState(null)
+  useEffect(() => {
+    if (!pieceId || !data) return
+    let alive = true
+    const known = data.exhibits.find((e) => e.id === pieceId)
+    const load = known ? Promise.resolve(known) : getExhibit(pieceId).then((r) => r.exhibit) // Salon VIP : hors du contenu public
+    load.then((e) => {
+      if (!alive) return
+      if (!e.secret) setEraYear(e.year)
+      setInside(true)
+      // La visite est déjà comptée par la page #/fiche/X qui a redirigé ici.
+      setRequest({ exhibit: e, countHit: false, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
+    }).catch(() => setParams({}, { replace: true }))
+    return () => { alive = false }
+  }, [pieceId, qs, data, setParams])
+  const closePiece = () => { setRequest(null); if (pieceId) setParams({}, { replace: true }) }
   return (
     <>
       {webgl && (
@@ -49,10 +75,13 @@ export default function Hall() {
           )}
           <Safe3D fallback={<div className="rotonde-stage rotonde-fallback" />}>
             <Suspense fallback={<div className="rotonde-stage" />}>
-              <Rotonde3D exhibits={data?.exhibits} />
+              <Rotonde3D exhibits={data?.exhibits} request={request} onClose={closePiece} />
             </Suspense>
           </Safe3D>
         </section>
+      )}
+      {!webgl && request && (
+        <ExhibitPanel variant="static" exhibit={request.exhibit} countHit={false} parcours={request.parcours} onClose={closePiece} />
       )}
       {!webgl && (
       <section className="cover card-bristol" aria-labelledby="cover-title">
