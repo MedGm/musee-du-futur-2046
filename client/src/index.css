@@ -121,3 +121,4 @@ code { font-size: .85em; word-break: break-all; }
 @media (max-width: 40rem) {
   main { padding-bottom: 18rem; }
 }
+.legal { max-width: 62rem; } .legal table td { vertical-align: top; }

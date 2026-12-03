@@ -1,8 +1,49 @@
+import { useState } from 'react'
+import { LEGAL } from '../../legal.js'
+
+// Page traceurs — article 82 de la loi Informatique et Libertés.
+// Liste exhaustive des clés localStorage utilisées par le code (grep "localStorage" client/src).
+const KEYS = [
+  { key: 'musee.tokens', what: 'Vos jetons de la roulette du temps et les fiches qui vous les ont rapportés', who: 'Roulette du temps' },
+  { key: 'musee.secret', what: 'Le fait que vous avez gagné l’accès à la salle secrète', who: 'Roulette du temps' },
+  { key: 'musee.chrono', what: 'Vos réglages de Chrono : réduit, muet, fréquence, mode Clippy', who: 'Chrono' },
+]
+
 export default function Traceurs() {
+  const [done, setDone] = useState('')
+  function clearAll() {
+    KEYS.forEach((k) => localStorage.removeItem(k.key))
+    setDone('Données locales effacées. Rechargez la page pour repartir de zéro.')
+  }
   return (
-    <section>
+    <section className="legal">
       <h1>Traceurs et stockage local</h1>
-      <p>À construire (C — Task 9).</p>
+      <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
+      <p className="lead">
+        Ce site ne dépose <strong>aucun cookie</strong> et ne charge aucun service tiers. Il n'y a donc pas de bandeau de consentement :
+        il n'y a rien à accepter ni à refuser.
+      </p>
+
+      <h2>Stockage local de votre navigateur</h2>
+      <p>
+        Trois informations sont gardées dans le stockage local de votre navigateur (<code>localStorage</code>), uniquement pour faire
+        fonctionner des services que vous utilisez. Elles restent sur votre appareil : elles ne sont jamais envoyées au serveur.
+        Elles relèvent de l'exemption de consentement de l'article 82 (strictement nécessaires à un service que vous demandez).
+      </p>
+      <table>
+        <thead><tr><th scope="col">Clé</th><th scope="col">Contenu</th><th scope="col">Service</th><th scope="col">Durée</th></tr></thead>
+        <tbody>
+          {KEYS.map((k) => <tr key={k.key}><td><code>{k.key}</code></td><td>{k.what}</td><td>{k.who}</td><td>Jusqu'à ce que vous l'effaciez</td></tr>)}
+        </tbody>
+      </table>
+      <p><button type="button" className="button button-ghost" onClick={clearAll}>Effacer ces données maintenant</button></p>
+      <p role="status" className="hint">{done}</p>
+
+      <h2>Mesure d'audience</h2>
+      <p>
+        La mesure d'audience se fait sur notre serveur, sans rien lire ni écrire sur votre appareil. Détails dans la{' '}
+        <a href="#/legal/confidentialite">politique de confidentialité</a>.
+      </p>
     </section>
   )
 }

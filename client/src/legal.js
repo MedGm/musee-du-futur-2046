@@ -1,0 +1,14 @@
+// Coordonnées utilisées par toutes les pages légales — à tenir à jour ici, une seule fois.
+// TODO(C) : remplacer CONTACT_EMAIL par l'adresse d'équipe créée pour l'occasion, et SITE_URL par l'URL ~teamX.
+export const LEGAL = {
+  SITE_NAME: 'Musée du Futur 2006–2046',
+  SITE_URL: 'https://nuit-info.univ-brest.fr/~teamX/',
+  TEAM: 'TryCatch',
+  MEMBERS: 'EL GORRIM Mohamed, ELAMRI Abderrafea, KCHIBAL Ismail, LYAMANI Ismail',
+  DIRECTOR: 'EL GORRIM Mohamed',
+  CONTACT_EMAIL: 'trycatch.ndi@example.org',
+  HOST: 'Université de Bretagne Occidentale (UBO)',
+  HOST_ADDRESS: '3 rue des Archives, CS 93837, 29238 Brest Cedex 3, France',
+  HOST_PHONE: '02 98 01 60 00',
+  UPDATED: '4 décembre 2026',
+}

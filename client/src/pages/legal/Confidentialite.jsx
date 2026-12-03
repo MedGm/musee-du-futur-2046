@@ -1,8 +1,95 @@
+import { Link } from 'react-router-dom'
+import { LEGAL } from '../../legal.js'
+
+// Politique de confidentialité — RGPD art. 5, 6, 13, 25 et 30. Doit décrire EXACTEMENT ce que fait le code :
+// api/hit.php, api/stats.php, api/guestbook.php, api/decisions.php, api/chrono.php, api/croupier.php, api/lib/visit.php.
+// Toute évolution du code qui touche aux données doit être reportée ici (règle d'équipe).
 export default function Confidentialite() {
   return (
-    <section>
+    <section className="legal">
       <h1>Politique de confidentialité</h1>
-      <p>À construire (C — Task 9).</p>
+      <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
+
+      <p className="lead">
+        En bref : pas de cookie, pas de publicité, pas d'outil de suivi tiers, pas de compte. Le musée collecte le minimum
+        pour fonctionner, et vous montre <Link to="/stats">publiquement</Link> ce qu'il mesure.
+      </p>
+
+      <h2>Responsable de traitement</h2>
+      <p>Équipe {LEGAL.TEAM} ({LEGAL.MEMBERS}), contact : <a href={`mailto:${LEGAL.CONTACT_EMAIL}`}>{LEGAL.CONTACT_EMAIL}</a>.</p>
+
+      <h2>Ce que nous traitons, pourquoi, et combien de temps</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Traitement</th><th scope="col">Données</th><th scope="col">Finalité</th><th scope="col">Base légale</th><th scope="col">Durée</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mesure d'audience</td>
+            <td>Page visitée, date et heure, identifiant de visite pseudonyme du jour (empreinte calculée à partir de l'adresse IP, du navigateur et d'un sel aléatoire détruit chaque jour). L'adresse IP n'est jamais enregistrée.</td>
+            <td>Compter les visites et les fiches les plus vues (page <Link to="/stats">Statistiques</Link>)</td>
+            <td>Intérêt légitime (art. 6.1.f RGPD)</td>
+            <td>30 jours, puis suppression automatique</td>
+          </tr>
+          <tr>
+            <td>Livre d'or</td>
+            <td>Nom ou pseudo (facultatif), message, date</td>
+            <td>Exposer les souvenirs des visiteurs</td>
+            <td>Consentement (vous choisissez de publier, art. 6.1.a)</td>
+            <td>12 mois au plus, ou jusqu'à votre demande de suppression</td>
+          </tr>
+          <tr>
+            <td>Journal des décisions (Data Detective)</td>
+            <td>Décision, motif saisi, classements avant/après, date</td>
+            <td>Tracer les corrections du classement (page <Link to="/confiance">Journal</Link>)</td>
+            <td>Intérêt légitime (art. 6.1.f)</td>
+            <td>12 mois au plus</td>
+          </tr>
+          <tr>
+            <td>Questions à Chrono et au croupier de la roulette</td>
+            <td>Texte de la question, salle ou fiche concernée</td>
+            <td>Générer une réponse avec une IA</td>
+            <td>Intérêt légitime (vous demandez la réponse, art. 6.1.f)</td>
+            <td>Non conservé par le musée</td>
+          </tr>
+          <tr>
+            <td>Protection contre les abus</td>
+            <td>Compteur de requêtes lié à l'identifiant de visite du jour</td>
+            <td>Limiter le spam et l'abus des services d'IA</td>
+            <td>Intérêt légitime (art. 6.1.f)</td>
+            <td>10 minutes au plus</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Destinataires</h2>
+      <ul>
+        <li><strong>L'équipe {LEGAL.TEAM}</strong> et, pour l'évaluation du concours, les jurys de la Nuit de l'Info (statistiques et journal publics).</li>
+        <li><strong>{LEGAL.HOST}</strong>, hébergeur, en France. Comme tout serveur web, il peut conserver des journaux techniques (dont l'adresse IP) selon sa propre politique ; le musée ne les exploite pas.</li>
+        <li>
+          <strong>Groq, Inc.</strong> (États-Unis), sous-traitant : uniquement le texte des questions posées à Chrono ou au croupier,
+          envoyé depuis notre serveur (votre navigateur ne contacte jamais Groq directement). Il s'agit d'un transfert hors de l'Union européenne.
+          {/* TODO(C) : vérifier et nommer la garantie du transfert (Data Privacy Framework ou clauses contractuelles types) dans les conditions de Groq. */}
+          {' '}N'y saisissez aucune information personnelle.
+        </li>
+      </ul>
+      <p>Aucune donnée n'est vendue, ni utilisée à des fins publicitaires.</p>
+
+      <h2>Protection dès la conception (art. 25)</h2>
+      <ul>
+        <li>Aucun cookie, aucun identifiant stocké dans votre navigateur pour vous suivre.</li>
+        <li>Aucune ressource tierce chargée par vos pages : police, images et scripts sont hébergés sur ce site.</li>
+        <li>Boutons de partage = simples liens : le réseau social n'est contacté que si vous cliquez.</li>
+        <li>Les identifiants de visite changent chaque jour et ne permettent pas de retrouver une adresse IP.</li>
+      </ul>
+
+      <h2>Vos droits</h2>
+      <p>
+        Vous disposez des droits d'accès, de rectification, d'effacement, de limitation et d'opposition, et pouvez retirer
+        votre consentement (par exemple, faire supprimer un message du livre d'or) en écrivant à{' '}
+        <a href={`mailto:${LEGAL.CONTACT_EMAIL}`}>{LEGAL.CONTACT_EMAIL}</a>. Les statistiques étant pseudonymes et quotidiennes,
+        nous ne pouvons pas relier une visite passée à une personne. Vous pouvez aussi saisir la CNIL (cnil.fr).
+      </p>
     </section>
   )
 }
