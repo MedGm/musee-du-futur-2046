@@ -5,7 +5,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { planVisit, type Exhibit } from './plan.js'
+import { MINUTES_PER_EXHIBIT, planVisit, type Exhibit } from './plan.js'
 
 const API = (process.env.MUSEE_API || 'https://nuit-info.univ-brest.fr/~team4/api').replace(/\/+$/, '')
 const SITE = API.replace(/\/api$/, '/')
@@ -26,7 +26,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 const fetchAll = () => api<{ rooms: Room[]; exhibits: Exhibit[] }>('exhibits.php')
-const url = (e: Exhibit) => `${SITE}#/fiche/${e.id}`
+const url = (e: Exhibit) => `${SITE}#/fiche/${encodeURIComponent(e.id)}`
 const line = (e: Exhibit) => `- ${e.year} · ${e.title} [${e.real ? 'réel' : 'souvenir du futur'}] (salle ${e.room}) — ${url(e)}`
 const text = (t: string) => ({ content: [{ type: 'text' as const, text: t }] })
 const fail = (e: unknown) => ({ ...text(`Le musée ne répond pas : ${e instanceof Error ? e.message : String(e)}`), isError: true })
@@ -82,7 +82,8 @@ server.registerTool(
     title: 'Planifier une visite',
     description:
       'Propose un parcours chronologique dans le Musée du Futur qui tient dans le temps disponible (environ 3 minutes par fiche), ' +
-      'centré sur les centres d’intérêt du visiteur (ex. « espace », « santé », « IA », « climat »).',
+      'centré sur les centres d’intérêt du visiteur (ex. « espace », « santé », « IA », « climat »). ' +
+      'Renvoie les étapes et un lien « Démarrer ma visite » à transmettre au visiteur.',
     inputSchema: {
       minutes: z.number().int().min(3).max(120).describe('Temps disponible en minutes (3 à 120)'),
       interests: z.array(z.string().max(40)).max(5).default([]).describe('Centres d’intérêt, ex. ["espace", "IA"]'),
@@ -92,8 +93,12 @@ server.registerTool(
     try {
       const { exhibits } = await fetchAll()
       const plan = planVisit(exhibits, minutes, interests)
+      if (plan.length === 0) return text('Aucune fiche publique disponible pour préparer une visite.')
       const steps = plan.map((e, i) => `${i + 1}. ${e.year} · ${e.title} — ${url(e)}`).join('\n')
-      return text(`${DATA_NOTICE}\nParcours de ${minutes} min (${plan.length} étape(s)) :\n${steps}\n\nPour finir la visite : le livre d'or ${SITE}#/livre-or`)
+      const params = new URLSearchParams({ parcours: plan.map((e) => e.id).join(',') })
+      const start = `${url(plan[0])}?${params}`
+      const estimate = plan.length * MINUTES_PER_EXHIBIT
+      return text(`${DATA_NOTICE}\nParcours de ${estimate} min environ (${plan.length} étape(s))\n${steps}\n\n[Démarrer ma visite](${start})\n\nPour finir la visite, ouvrez le livre d'or ${SITE}#/livre-or`)
     } catch (e) { return fail(e) }
   },
 )

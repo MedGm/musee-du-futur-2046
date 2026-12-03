@@ -1,32 +1,36 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, useLocation, Link } from 'react-router-dom'
 import { getExhibit } from '../api.js'
 import { useContent, roomName } from '../hooks/useContent.js'
 import { Loading, ErrorMsg } from '../components/Status.jsx'
 import ShareButtons from '../components/ShareButtons.jsx'
+import { getParcours, MINUTES_PER_STEP, parcoursLink } from '../lib/parcours.js'
 
 export default function Fiche() {
   const { id } = useParams()
-  const { data } = useContent()
-  const [state, setState] = useState({ exhibit: null, error: null })
+  const { search } = useLocation()
+  const { data, loading } = useContent()
+  const [state, setState] = useState(null)
 
   useEffect(() => {
     let alive = true
-    setState({ exhibit: null, error: null })
     getExhibit(id)
       .then(({ exhibit }) => {
         if (!alive) return
-        setState({ exhibit, error: null })
+        setState({ id, exhibit })
         // Écouté par Chrono (salle courante) et la roulette (jeton gagné)
         window.dispatchEvent(new CustomEvent('musee:visit', { detail: { exhibitId: exhibit.id, room: exhibit.room } }))
       })
-      .catch((e) => alive && setState({ exhibit: null, error: e.message }))
+      .catch((e) => alive && setState({ id, error: e.message }))
     return () => { alive = false }
   }, [id])
 
+  const wantsParcours = new URLSearchParams(search).has('parcours')
+  if (state?.id !== id) return <Loading />
   if (state.error) return <ErrorMsg message={state.error} />
+  if (wantsParcours && loading) return <Loading label="Chargement du parcours…" />
   const e = state.exhibit
-  if (!e) return <Loading />
+  const parcours = getParcours(search, data?.exhibits, e.id)
 
   const list = data?.exhibits.slice().sort((a, b) => a.year - b.year) ?? []
   const i = list.findIndex((x) => x.id === e.id)
@@ -38,6 +42,14 @@ export default function Fiche() {
       <p className="breadcrumb">
         <Link to="/">Hall</Link> › {e.room === 'secrete' ? <Link to="/salle-secrete">Salle secrète</Link> : <Link to={`/salle/${e.room}`}>{roomName(data?.rooms, e.room)}</Link>}
       </p>
+      {parcours && (
+        <section className="fiche-parcours glass" aria-label="Votre visite personnalisée">
+          <strong>Votre visite personnalisée</strong>
+          <p>Étape {parcours.index + 1} sur {parcours.steps.length} · {parcours.steps.length * MINUTES_PER_STEP} min environ</p>
+          <progress aria-label="Progression de la visite" value={parcours.index + 1} max={parcours.steps.length} />
+          <Link to={`/fiche/${encodeURIComponent(e.id)}`}>Quitter la visite</Link>
+        </section>
+      )}
       <header>
         <p className="card-meta">
           <span className="year">{e.year}</span>
@@ -56,10 +68,21 @@ export default function Fiche() {
         <h2>Cartel</h2>
         <p className="hint">{e.year} · {roomName(data?.rooms, e.room)} · {e.real ? 'Événement réel' : 'Souvenir rapporté de 2046 (fiction)'}</p>
       </div>
-      <nav className="fiche-nav" aria-label="Fiches voisines sur la frise">
-        {prev ? <Link className="glass" to={`/fiche/${prev.id}`}>← {prev.year} · {prev.title}</Link> : <span />}
-        {next ? <Link className="glass" to={`/fiche/${next.id}`}>{next.year} · {next.title} →</Link> : <Link className="glass" to="/livre-or">Livre d'or →</Link>}
-      </nav>
+      {parcours ? (
+        <nav className="fiche-nav" aria-label="Étapes de la visite personnalisée">
+          {parcours.index > 0
+            ? <Link className="glass" to={parcoursLink(parcours.steps[parcours.index - 1], parcours.steps)}>← Étape précédente</Link>
+            : <span />}
+          {parcours.index < parcours.steps.length - 1
+            ? <Link className="glass" to={parcoursLink(parcours.steps[parcours.index + 1], parcours.steps)}>Étape suivante →</Link>
+            : <Link className="glass" to="/livre-or">Terminer au livre d’or →</Link>}
+        </nav>
+      ) : (
+        <nav className="fiche-nav" aria-label="Fiches voisines sur la frise">
+          {prev ? <Link className="glass" to={`/fiche/${prev.id}`}>← {prev.year} · {prev.title}</Link> : <span />}
+          {next ? <Link className="glass" to={`/fiche/${next.id}`}>{next.year} · {next.title} →</Link> : <Link className="glass" to="/livre-or">Livre d'or →</Link>}
+        </nav>
+      )}
       <ShareButtons title={`${e.title} — Musée du Futur`} />
     </article>
   )

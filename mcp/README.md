@@ -10,17 +10,17 @@ Ce serveur [MCP](https://modelcontextprotocol.io) permet à un assistant IA (Cla
 |---|---|---|
 | `search_exhibits` | Cherche des fiches par mot-clé et/ou salle | lit |
 | `get_room` | Présentation d'une salle + détail de toutes ses fiches | lit |
-| `plan_visit` | Parcours chronologique qui tient dans N minutes, selon vos centres d'intérêt | lit |
+| `plan_visit` | Parcours chronologique selon le temps et les centres d’intérêt, avec un lien qui démarre la visite sur le site | lit |
 | `leave_memory` | Publie un message dans le livre d'or public (visible sur le site, badge « écrit via une IA ») | **agit** |
 
 ## Installation (2 minutes)
 
-Prérequis : Node.js 20 ou plus.
+Utilisez Node.js 24.
 
 ```bash
 git clone https://github.com/MedGm/musee-du-futur-2046.git
 cd musee-du-futur-2046/mcp
-npm install
+npm ci
 npm run build
 ```
 
@@ -54,7 +54,7 @@ Même bloc que Claude Desktop, dans `.cursor/mcp.json` (Cursor) ou `.vscode/mcp.
 
 ## Essayez ces demandes
 
-- « Fais-moi visiter le Musée du Futur en 10 minutes, je m'intéresse à l'espace. »
+- « J’ai 9 minutes et je suis passionné par l’espace. Organise-moi une visite du musée et donne-moi le lien pour la démarrer. » → ouvrez **Démarrer ma visite** pour voir la première des trois fiches, puis suivez **Étape suivante** jusqu’au livre d’or.
 - « Qu'est-ce que le musée raconte sur la santé ? Résume-moi la salle. »
 - « Y a-t-il une invention sur l'eau potable ? En quelle année ? »
 - « Termine la visite en signant le livre d'or avec un souvenir de 2046. » → l'IA montre l'aperçu, vous confirmez, le message apparaît en direct sur la page Livre d'or du site.
@@ -67,9 +67,26 @@ Même bloc que Claude Desktop, dans `.cursor/mcp.json` (Cursor) ou `.vscode/mcp.
 - **Aucun secret** : le serveur MCP n'a besoin d'aucune clé ; il n'utilise que l'API publique du musée.
 - **Lecture seule par défaut** : 3 outils sur 4 ne modifient rien.
 
-## Développement
+## Vérifier la démo
+
+Depuis `mcp/`, lancez `npm run demo`. La commande compile et lance le MCP, vérifie les quatre outils et affiche le lien du parcours. Elle teste le livre d’or en mode aperçu. Elle utilise l’API publique de l’UBO par défaut.
+
+### Démo locale
+
+À la racine du dépôt, lancez PHP avec l’extension `mbstring` dans un terminal.
 
 ```bash
-npm test             # tests du planificateur de visite (vitest)
-MUSEE_API=http://localhost:8000/api npm start   # contre l'API locale (php -S localhost:8000 -t .. à la racine du repo)
+php -S localhost:8000 -t .
 ```
+
+Dans un deuxième terminal, depuis `client/`, lancez `npm ci` puis `npm run dev`. Dans un troisième terminal, depuis `mcp/`, lancez la démo avec l’adresse du proxy Vite.
+
+```bash
+MUSEE_API=http://localhost:5173/api npm run demo
+```
+
+Sous PowerShell, définissez la variable avec `$env:MUSEE_API = 'http://localhost:5173/api'`, puis lancez `npm.cmd run demo` dans le même terminal. Utilisez aussi cette URL dans la configuration de votre client MCP pour tester avec un assistant. MySQL est nécessaire si vous souhaitez publier un message.
+
+## Développement
+
+Depuis `mcp/`, `npm test` lance les tests du planificateur.
