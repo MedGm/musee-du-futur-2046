@@ -1,0 +1,7 @@
+.trust { margin: 1rem 0 2rem; }
+.trust-panel { margin-top: 1rem; padding: 1rem 1.25rem; border: 2px solid var(--accent-2); border-radius: 12px; background: var(--surface); }
+.trust-panel h3 { margin-top: 1.25rem; color: var(--accent); }
+.trust-panel textarea { width: 100%; }
+tr.is-dup td { background: rgba(245, 197, 66, .15); }
+tr.is-changed td { background: rgba(127, 209, 199, .15); font-weight: 700; }
+.badge-warn { background: var(--accent); color: #000; }
