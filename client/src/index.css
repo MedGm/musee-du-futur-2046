@@ -264,3 +264,7 @@ code { font-size: .85em; word-break: break-all; color: var(--accent-2); }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .card { transform: none !important; }
 }
+.tapis-vert { font: inherit; font-family: var(--font-display); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  color: #3dffa8; background: rgba(15, 81, 50, .35); border: 1px solid rgba(61, 255, 168, .5); border-radius: 999px; padding: .3rem .8rem; }
+.tapis-vert:hover { box-shadow: 0 0 14px rgba(61, 255, 168, .5); }
+.not-found { text-align: center; padding: 3rem 0; } .not-found .cta { justify-content: center; }
