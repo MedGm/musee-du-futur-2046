@@ -9,8 +9,11 @@ function config(string $key, mixed $default = null): mixed {
     static $cfg = null;
     if ($cfg === null) {
         $cfg = [];
-        $home = getenv('HOME') ?: (function_exists('posix_getpwuid') ? (posix_getpwuid(posix_geteuid())['dir'] ?? '') : '');
-        foreach ([__DIR__ . '/../config.local.php', $home . '/config.php'] as $path) {
+        // Sur le serveur UBO, PHP tourne en www-data sans HOME : on remonte depuis
+        // ~/public_html/api/lib jusqu'au dossier de l'équipe (3 niveaux) pour trouver ~/config.php.
+        $teamHome = dirname(__DIR__, 3);
+        $home = getenv('HOME') ?: '';
+        foreach ([__DIR__ . '/../config.local.php', $teamHome . '/config.php', $home . '/config.php'] as $path) {
             if ($path && is_file($path)) { $cfg = require $path; break; }
         }
     }
