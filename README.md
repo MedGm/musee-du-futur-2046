@@ -7,11 +7,14 @@ Design : `docs/superpowers/specs/2026-12-03-musee-2046-design.md` — Plan : `do
 
 ```bash
 # 1. Base MySQL (une seule fois)
-sudo mysql -e "CREATE DATABASE musee CHARACTER SET utf8mb4; CREATE USER 'musee'@'localhost' IDENTIFIED BY 'musee'; GRANT ALL ON musee.* TO 'musee'@'localhost';"
-mysql -u musee -pmusee musee < sql/schema.sql
+#    root sans mot de passe :   sudo mysql -e "..."
+#    root avec mot de passe :   mysql -u root -p -e "..."
+#    sinon (Ubuntu) :           sudo mysql --defaults-file=/etc/mysql/debian.cnf -e "..."
+sudo mysql --defaults-file=/etc/mysql/debian.cnf -e "CREATE DATABASE IF NOT EXISTS musee CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'musee'@'localhost' IDENTIFIED BY 'Musee#2046-Nuit'; GRANT ALL ON musee.* TO 'musee'@'localhost';"
+mysql -u musee -p'Musee#2046-Nuit' musee < sql/schema.sql
 
 # 2. Config locale (jamais commitée)
-cp api/config.example.php api/config.local.php   # puis mettre DB_PASS=musee et votre GROQ_API_KEY
+cp api/config.example.php api/config.local.php   # puis DB_PASS='Musee#2046-Nuit' et votre GROQ_API_KEY
 
 # 3. API PHP (terminal 1, à la racine du repo)
 php -S localhost:8000 -t .
