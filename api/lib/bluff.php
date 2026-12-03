@@ -45,18 +45,31 @@ function deal_verify(string $token, string $secret, int $now): ?array {
     return $deal;
 }
 
+/**
+ * Carte montrée AVANT la mise : titre et salle seulement. L'année (et l'id, qui la contient) trahirait
+ * la réponse — réussites réelles ≤ 2023, souvenirs du futur ≥ 2030. Le visiteur juge sur la plausibilité.
+ */
+function bluff_public_card(array $e): array {
+    return ['title' => $e['title'], 'room' => $e['room']];
+}
+
+/** Retire les années 2000–2049 d'un texte envoyé à l'IA avant la mise. */
+function bluff_hide_years(string $s): string {
+    return trim((string) preg_replace('/\b(?:en |l\'an )?20[0-4]\d\b,?\s*/iu', '', $s));
+}
+
 /* ---------- Textes : prompts IA et replis ---------- */
 
 function bluff_line_fallback(array $e, string $claim): string {
     return $claim === 'real'
-        ? "Faites vos jeux… « {$e['title']} » ({$e['year']}) ? C'est arrivé, je vous le garantis. Parole de croupier."
-        : "Faites vos jeux… « {$e['title']} » ({$e['year']}) ? Un pur souvenir de 2046. Personne en 2026 n'a encore vu ça.";
+        ? "Faites vos jeux… « {$e['title']} » ? C'est arrivé, je vous le garantis. Parole de croupier."
+        : "Faites vos jeux… « {$e['title']} » ? Un pur souvenir de 2046. Personne en 2026 n'a encore vu ça.";
 }
 
 function bluff_explanation_fallback(array $e): string {
     return $e['real']
-        ? "Indice : {$e['year']} est avant 2026, et cette réussite est documentée par des sources publiques. Vérifier la date et chercher une source, c'est le premier réflexe."
-        : "Indice : {$e['year']} est après 2026 — personne ne peut encore l'avoir vécu. Une date dans le futur trahit toujours un souvenir de 2046.";
+        ? "C'était en {$e['year']}, et cette réussite est documentée par des sources publiques. Le réflexe : chercher une source (article, institution) et une date avant de croire."
+        : "Prévu pour {$e['year']} : personne ne peut encore l'avoir vécu. Le réflexe : si aucune source ne le date dans le passé, c'est une promesse, pas un fait.";
 }
 
 function bluff_line_messages(array $e, string $claim): array {
@@ -65,8 +78,9 @@ function bluff_line_messages(array $e, string $claim): array {
         ['role' => 'system', 'content' =>
             "Tu es le croupier du Casino Chronos, au Musée du Futur 2006–2046. Style casino rétro-futuriste, sûr de toi, taquin. "
             . "En 2 phrases maximum, en français, tu affirmes $affirm. Tu ne dis jamais si tu bluffes. "
+            . "Ne donne JAMAIS d'année ni de date : le visiteur doit juger sur la plausibilité. "
             . "Tu ne mentionnes pas d'argent réel. N'invente pas d'autres faits que ceux fournis."],
-        ['role' => 'user', 'content' => "Carte : {$e['title']} ({$e['year']}) — {$e['summary']}"],
+        ['role' => 'user', 'content' => "Carte : {$e['title']} — " . bluff_hide_years((string) $e['summary'])],
     ];
 }
 

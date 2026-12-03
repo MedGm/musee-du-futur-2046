@@ -28,3 +28,12 @@ check('claim future bluff', bluff_claim(false, true) === 'real');
 
 check('bluff fallback line non vide', bluff_line_fallback(['title' => 'X', 'year' => 2030], 'real') !== '');
 check('bluff explanation fallback mentions year', str_contains(bluff_explanation_fallback(['title' => 'X', 'year' => 2030, 'real' => false]), '2030'));
+
+// La donne ne doit pas trahir l'année : réelles ≤ 2023, fictions ≥ 2030, la date suffirait à gagner.
+$fict = ['id' => 'vaccin-grippe-2031', 'title' => 'Le vaccin universel', 'year' => 2031, 'room' => 'sante', 'real' => false,
+    'summary' => 'En 2031, un vaccin protège contre toutes les grippes.'];
+$pub = bluff_public_card($fict);
+check('deal card hides year and id', !isset($pub['year']) && !isset($pub['id']) && !str_contains(json_encode($pub), '2031'));
+check('deal card keeps title and room', $pub['title'] === 'Le vaccin universel' && $pub['room'] === 'sante');
+check('bluff fallback line hides year', !str_contains(bluff_line_fallback($fict, 'real'), '2031') && !str_contains(bluff_line_fallback($fict, 'future'), '2031'));
+check('bluff AI prompt hides year', !str_contains(json_encode(bluff_line_messages($fict, 'real'), JSON_UNESCAPED_UNICODE), '2031'));

@@ -23,7 +23,7 @@ if (($b['action'] ?? '') === 'deal') {
     $line = $aiAllowed ? llm_chat(bluff_line_messages($e, $claim), 120) : null;
     json_out([
         'deal' => deal_sign(['id' => $e['id'], 'bluff' => $bluff, 'claim' => $claim, 'exp' => time() + DEAL_TTL_S], $secret),
-        'exhibit' => $public($e),
+        'exhibit' => bluff_public_card($e),
         'claim' => $claim,
         'line' => $line ?? bluff_line_fallback($e, $claim),
         'source' => $line !== null ? 'ai' : 'fallback',

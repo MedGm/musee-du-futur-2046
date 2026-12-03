@@ -28,30 +28,31 @@ export default function BluffTable({ tokens }) {
   }
 
   async function answer(guess) {
-    if (!round || !spendTokens(bet)) return
+    if (!round || !spendTokens(stake)) return
     play('chip')
     setBusy(true); setError('')
     try {
       const r = await bluffResolve(round.deal, guess)
-      if (r.win) addTokens(bet * 2)
+      if (r.win) addTokens(stake * 2)
       const next = r.win ? Math.max(1, streak + 1) : Math.min(-1, streak - 1)
       localStorage.setItem(STREAK_KEY, String(next))
       setStreak(next)
-      setResult({ ...r, bet })
+      setResult({ ...r, bet: stake })
       play(r.win ? 'win' : 'lose')
       setRound(null)
     } catch (e) {
-      addTokens(bet) // donne invalide : mise rendue
+      addTokens(stake) // donne invalide : mise rendue
       setError(e.message)
     } finally { setBusy(false) }
   }
 
   const balance = tokens ?? getTokens().count
+  const stake = Math.max(1, Math.min(bet, balance))
   return (
     <section className="casino-table glass" aria-labelledby="bluff-title">
       <header className="table-head">
         <h2 id="bluff-title">♠ Vrai ou Bluff ?</h2>
-        <p className="hint">Le croupier affirme qu’une invention est réelle… ou un souvenir de 2046. Parfois il bluffe. Plus vous gagnez, plus il ment.</p>
+        <p className="hint">Le croupier affirme qu’une invention est réelle… ou un souvenir de 2046. Parfois il bluffe. Plus vous gagnez, plus il ment. L’année reste cachée jusqu’à votre mise : fiez-vous à votre jugement.</p>
       </header>
 
       {!round && (
@@ -62,8 +63,9 @@ export default function BluffTable({ tokens }) {
 
       {round && (
         <div className="bluff-round">
-          <article className="playing-card" aria-label={`Carte : ${round.exhibit.title}, ${round.exhibit.year}`}>
-            <span className="pc-corner">{round.exhibit.year}</span>
+          {/* Année cachée jusqu'à la mise : sinon la date suffirait à gagner. On juge sur la plausibilité. */}
+          <article className="playing-card" aria-label={`Carte : ${round.exhibit.title}, année cachée`}>
+            <span className="pc-corner" aria-hidden="true">20??</span>
             <strong>{round.exhibit.title}</strong>
             <span className="pc-corner pc-bottom">♠</span>
           </article>
@@ -73,16 +75,16 @@ export default function BluffTable({ tokens }) {
           <fieldset className="bet">
             <legend>Votre mise</legend>
             {[1, 2, 3].map((n) => (
-              <label key={n} className={`chip-choice ${bet === n ? 'is-on' : ''}`}>
-                <input type="radio" name="bluff-bet" value={n} checked={bet === n} disabled={n > balance} onChange={() => setBet(n)} />
+              <label key={n} className={`chip-choice ${stake === n ? 'is-on' : ''}`}>
+                <input type="radio" name="bluff-bet" value={n} checked={stake === n} disabled={n > balance} onChange={() => setBet(n)} />
                 {n} jeton{n > 1 ? 's' : ''}
               </label>
             ))}
           </fieldset>
           {balance < 1 && <p className="hint">Plus de jetons : <Link to="/frise">visitez des fiches</Link> pour en gagner.</p>}
           <div className="bluff-actions">
-            <button type="button" className="button" disabled={busy || bet > balance} onClick={() => answer('believe')}>Je te crois</button>
-            <button type="button" className="button button-ghost" disabled={busy || bet > balance} onClick={() => answer('bluff')}>Bluff !</button>
+            <button type="button" className="button" disabled={busy || balance < 1} onClick={() => answer('believe')}>Je te crois</button>
+            <button type="button" className="button button-ghost" disabled={busy || balance < 1} onClick={() => answer('bluff')}>Bluff !</button>
           </div>
         </div>
       )}
@@ -92,7 +94,7 @@ export default function BluffTable({ tokens }) {
         {result && (
           <div className={`bluff-result ${result.win ? 'is-win' : 'is-lose'}`}>
             <p className="result-title">{result.win ? `Gagné ! +${result.bet * 2} jetons` : `Perdu… −${result.bet} jeton${result.bet > 1 ? 's' : ''}`}</p>
-            <p>{result.bluffed ? 'Le croupier bluffait.' : 'Le croupier disait vrai.'} « {result.exhibit.title} » est {result.truth === 'real' ? 'une réussite réelle' : 'un souvenir du futur (fiction)'}.</p>
+            <p>{result.bluffed ? 'Le croupier bluffait.' : 'Le croupier disait vrai.'} « {result.exhibit.title} » ({result.exhibit.year}) est {result.truth === 'real' ? 'une réussite réelle' : 'un souvenir du futur (fiction)'}.</p>
             <p className="croupier-line">🎩 {result.explanation}</p>
             <Link to={`/fiche/${result.exhibit.id}`}>Voir la fiche</Link>
           </div>
