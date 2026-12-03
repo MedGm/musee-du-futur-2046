@@ -1,12 +1,16 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../../api/lib/groq.php';
+require_once __DIR__ . '/../../api/lib/llm.php';
 require_once __DIR__ . '/../../api/lib/ai.php';
 
 // Sans clé : null immédiatement (le site doit marcher sans IA)
 $t = microtime(true);
-check('groq without key returns null', groq_chat([['role' => 'user', 'content' => 'x']], 10, '') === null);
-check('groq without key is fast', microtime(true) - $t < 1);
+check('llm without key returns null', llm_chat([['role' => 'user', 'content' => 'x']], 10, '') === null);
+check('provider openai url', llm_endpoint('openai') === 'https://api.openai.com/v1/chat/completions');
+check('provider groq url', llm_endpoint('groq') === 'https://api.groq.com/openai/v1/chat/completions');
+check('unknown provider falls back to openai', llm_endpoint('nope') === 'https://api.openai.com/v1/chat/completions');
+check('default model openai', llm_default_model('openai') !== '' && llm_default_model('groq') === 'llama-3.3-70b-versatile');
+check('llm without key is fast', microtime(true) - $t < 1);
 
 check('chrono fallback known room', chrono_fallback('espace') !== '' && is_string(chrono_fallback('espace')));
 check('chrono fallback unknown room', is_string(chrono_fallback('nope')));

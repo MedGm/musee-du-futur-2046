@@ -2,7 +2,7 @@
 // Le croupier IA de la roulette du temps annonce la fiche tirée. Repli scripté si l'IA est indisponible.
 declare(strict_types=1);
 require_once __DIR__ . '/lib/bootstrap.php';
-require_once __DIR__ . '/lib/groq.php';
+require_once __DIR__ . '/lib/llm.php';
 require_once __DIR__ . '/lib/ai.php';
 require_once __DIR__ . '/lib/visit.php';
 
@@ -16,7 +16,7 @@ foreach (array_slice((array) ($b['seen'] ?? []), 0, 30) as $id) {
     if ($e) $seen[] = $e['title'];
 }
 
-$line = rate_limit('ai', 20, 300) ? groq_chat(croupier_messages($exhibit, $seen), 160) : null;
+$line = rate_limit('ai', 20, 300) ? llm_chat(croupier_messages($exhibit, $seen), 160) : null;
 json_out($line !== null
     ? ['line' => $line, 'source' => 'ai']
     : ['line' => croupier_fallback($exhibit), 'source' => 'fallback']);
