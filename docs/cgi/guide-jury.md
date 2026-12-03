@@ -6,7 +6,7 @@
 
 ## L'idée en une phrase
 
-Notre projet est le **Musée du Futur 2006–2046** (sujet national). Au **Casino Chronos**, on ne mise pas d'argent : **on mise sur le futur**. Les mécaniques de casino servent la mission du musée : apprendre à distinguer le réel de la fiction, récompenser l'exploration et transformer la visite en récit personnel.
+Notre projet est le **Musée du Futur 2006–2046** (sujet national), présenté comme un dossier d'archives, « le Dossier 2046 », avec ses personnages fictifs. Au **Casino Chronos**, tenu par le croupier **Agent Banane**, on ne mise pas d'argent : **on mise sur le futur**. Les mécaniques de casino servent la mission du musée : apprendre à distinguer le réel de la fiction, récompenser l'exploration et transformer la visite en récit personnel.
 
 ## Comment l'utiliser (2 minutes)
 
@@ -23,7 +23,7 @@ Le casino est accessible depuis le menu **Casino**, le bouton **🎰 Casino Chro
 
 | Mécanique | Détournement | Valeur pour l'utilisateur |
 |---|---|---|
-| **Bluff (poker)** | L'IA croupier affirme qu'une invention est réelle ou un « souvenir de 2046 », et bluffe parfois | **Esprit critique** : apprendre à repérer le vrai du faux (plausibilité, source vérifiable), au cœur d'un musée qui mélange faits et fictions |
+| **Bluff (poker)** | L'IA croupier (Agent Banane) affirme qu'une invention est réelle ou un « souvenir de 2046 », et bluffe parfois | **Esprit critique** : apprendre à repérer le vrai du faux (plausibilité, source vérifiable), au cœur d'un musée qui mélange faits et fictions |
 | **Jetons** | Gagnés en visitant des fiches, jamais achetés | Récompensent l'**exploration** et l'apprentissage |
 | **Cartes à collectionner + mains de poker** | Couleur = salle, rang = décennie ; *Quinte temporelle*, *Full*, *Brelan*… | Incite à explorer **toutes les salles et toutes les époques** ; la collection est le reflet de la visite |
 | **Roulette + jackpot** | La roue s'arrête sur la décennie de l'invention tirée ; ★ ouvre le Salon VIP | **Découverte** de fiches qu'on n'aurait pas ouvertes |
@@ -48,11 +48,11 @@ Aucun argent réel : rien n'est à vendre, les jetons ne s'achètent pas.
 
 1. **Page 404 « La banque a sauté ! »** — essayez https://nuit-info.univ-brest.fr/~team4/#/nimporte-quoi
 2. **Code Konami** ↑ ↑ ↓ ↓ ← → ← → B A, sur n'importe quelle page → **JACKPOT** +5 jetons et pluie de jetons (une fois par jour).
-3. **Mode aléatoire « 🎲 Tapis vert »** dans l'en-tête : la maison vous envoie sur une fiche au hasard.
+3. **Mode aléatoire « Tapis vert »** dans l'en-tête : la maison vous envoie sur une fiche au hasard.
 4. **Sons de casino** (jetons, gain, perte, jackpot) synthétisés en Web Audio — coupés par défaut, interrupteur « 🔈 Sons » sur la page Casino.
-5. **Salon VIP** : la salle secrète du musée, ouverte uniquement par le jackpot ★ de la roulette.
+5. **Salon VIP** : la salle secrète du musée, ouverte uniquement par le jackpot ★ de la roulette ; elle contient le dossier final, le twist de l'histoire.
 6. **Curseur en forme de jeton** sur la page Casino.
-7. **Avatar du croupier** (personnage original, SVG) — aussi présent sur la page 404.
+7. **Agent Banane, le croupier** (portrait du personnage, généré par IA et signalé comme tel) — aussi sur la page 404.
 8. **Pile de jetons animée** qui reflète le solde.
 9. **Cartes à rareté** : commune (réel), rare (souvenir du futur, reflet holographique), légendaire (Salon VIP).
 10. **Une de journal « Prix : 1 jeton »** et vocabulaire de croupier partout (« Faites vos jeux », « Rien ne va plus »).
