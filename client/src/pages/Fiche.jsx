@@ -43,18 +43,22 @@ export default function Fiche() {
           <span className="year">{e.year}</span>
           <span className={`badge ${e.real ? 'badge-real' : 'badge-imagined'}`}>{e.real ? 'Réel' : 'Souvenir du futur'}</span>
         </p>
-        <h1>{e.title}</h1>
+        <h1 className="holo-text">{e.title}</h1>
       </header>
-      <figure>
+      <figure className="holo-frame">
         <img src={e.image} alt={e.alt} width="800" height="480" />
         <figcaption>{e.credit}</figcaption>
       </figure>
-      <p className="lead">{e.summary}</p>
-      <h2>Pourquoi c'est une réussite</h2>
-      <p>{e.why}</p>
+      <div className="fiche-text glass">
+        <p className="lead">{e.summary}</p>
+        <h2>Pourquoi c'est une réussite</h2>
+        <p>{e.why}</p>
+        <h2>Cartel</h2>
+        <p className="hint">{e.year} · {roomName(data?.rooms, e.room)} · {e.real ? 'Événement réel' : 'Souvenir rapporté de 2046 (fiction)'}</p>
+      </div>
       <nav className="fiche-nav" aria-label="Fiches voisines sur la frise">
-        {prev ? <Link to={`/fiche/${prev.id}`}>← {prev.year} · {prev.title}</Link> : <span />}
-        {next ? <Link to={`/fiche/${next.id}`}>{next.year} · {next.title} →</Link> : <Link to="/livre-or">Livre d'or →</Link>}
+        {prev ? <Link className="glass" to={`/fiche/${prev.id}`}>← {prev.year} · {prev.title}</Link> : <span />}
+        {next ? <Link className="glass" to={`/fiche/${next.id}`}>{next.year} · {next.title} →</Link> : <Link className="glass" to="/livre-or">Livre d'or →</Link>}
       </nav>
       <ShareButtons title={`${e.title} — Musée du Futur`} />
     </article>
