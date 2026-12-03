@@ -1,34 +1,30 @@
+/* Roulette du temps : autocollant « brutal pop » et roue imprimée (rouge, encre, bleu, vert, jaune). */
 .roulette { position: fixed; right: 1rem; bottom: 1rem; z-index: 49; display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
 .roulette-toggle {
-  order: 2; display: flex; align-items: center; gap: .6rem; cursor: pointer; font: inherit; font-family: var(--font-display); font-size: .78rem;
-  font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text);
-  background: rgba(11, 10, 36, .85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid var(--magenta); border-radius: 999px; padding: .6rem 1rem; box-shadow: var(--glow-magenta);
+  order: 2; display: flex; align-items: center; gap: .6rem; cursor: pointer; font: inherit; font-family: var(--f-pop); font-size: .78rem;
+  text-transform: uppercase; color: var(--ink); background: var(--paper-2); border: 3px solid var(--ink); border-radius: 999px; padding: .5rem .6rem .5rem 1rem;
+  box-shadow: var(--shadow-b-sm);
 }
-.roulette-toggle:hover { background: rgba(255, 79, 216, .15); }
+.roulette-toggle:hover { background: var(--postit); }
+.roulette-toggle:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .chip {
-  display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 50%; font-size: .85rem;
-  background: radial-gradient(circle, var(--gold) 55%, #b8860b 56% 62%, var(--gold) 63%); color: #05040f; box-shadow: 0 0 12px rgba(255, 209, 102, .7);
+  display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 50%; font-size: .85rem; font-family: var(--f-pop);
+  background: var(--banana); color: var(--ink); border: 2.5px dashed var(--ink);
 }
-.roulette-earned { color: var(--gold); text-shadow: 0 0 10px rgba(255, 209, 102, .8); }
+.roulette-earned { color: var(--stamp); font-weight: 700; }
 .roulette-panel {
-  order: 1; width: min(23rem, calc(100vw - 2rem)); padding: 1.1rem 1.2rem; border-radius: 20px; text-align: center;
-  background: radial-gradient(circle at 50% 0%, rgba(255, 79, 216, .25), transparent 60%), rgba(11, 10, 36, .85);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 79, 216, .5); box-shadow: var(--glow-magenta), 0 20px 50px rgba(0, 0, 0, .5);
+  order: 1; width: min(23rem, calc(100vw - 2rem)); padding: 1.1rem 1.2rem; text-align: center; color: var(--ink);
+  background: var(--paper-2); border: 3px solid var(--ink); border-radius: 4px; box-shadow: var(--shadow-b);
 }
-.roulette-panel h2 { margin: 0 0 .5rem; font-size: 1.1rem; background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.roulette-panel h2 { margin: 0 0 .5rem; font-family: var(--f-pop); font-weight: 400; text-transform: uppercase; font-size: 1.1rem; }
 .roulette-panel .hint { text-align: left; }
 .wheel-stage { position: relative; width: 10rem; height: 10rem; margin: 1.25rem auto 1rem; }
 .wheel {
-  position: relative; width: 10rem; height: 10rem; border-radius: 50%;
+  position: relative; width: 10rem; height: 10rem; border-radius: 50%; border: 4px solid var(--ink); box-shadow: var(--shadow-b-sm);
   transform: rotate(var(--angle, 0deg)); transition: transform var(--spin-ms, 1.8s) cubic-bezier(.15, .85, .25, 1);
-  border: 4px solid transparent; background:
-    conic-gradient(rgba(34, 228, 255, .85) 0 60deg, rgba(11, 10, 36, .95) 0 120deg, rgba(255, 79, 216, .85) 0 180deg, rgba(11, 10, 36, .95) 0 240deg, rgba(139, 92, 255, .9) 0 300deg, rgba(255, 209, 102, .9) 0 360deg) padding-box,
-    var(--holo) border-box;
-  box-shadow: var(--glow-cyan), inset 0 0 30px rgba(0, 0, 0, .6);
+  background: conic-gradient(#b3261e 0 60deg, #1d1a16 0 120deg, #2b50ff 0 180deg, #1d1a16 0 240deg, #2f6b3a 0 300deg, #ffd400 0 360deg);
 }
-.wheel::after { content: ''; position: absolute; inset: 32%; border-radius: 50%; background: radial-gradient(circle, #16143a, #05040f); border: 2px solid var(--cyan); box-shadow: var(--glow-cyan); }
+.wheel::after { content: ''; position: absolute; inset: 32%; border-radius: 50%; background: var(--paper-2); border: 3px solid var(--ink); }
 .wheel-inner { position: absolute; inset: 0; }
 .wheel-inner span {
   position: absolute; left: 50%; top: 50%; width: 0; height: 0;
@@ -38,13 +34,12 @@
 .wheel-inner b {
   position: absolute; transform: translate(-50%, -50%) rotate(calc(-1 * (var(--i) * 60deg + 30deg) - var(--angle, 0deg)));
   transition: transform var(--spin-ms, 1.8s) cubic-bezier(.15, .85, .25, 1);
-  font-family: var(--font-display); font-size: .62rem; font-weight: 800; color: #fff; text-shadow: 0 0 4px #000; white-space: nowrap;
+  font-family: var(--f-type); font-size: .68rem; font-weight: 700; color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000; white-space: nowrap;
 }
 /* Pointeur fixe en haut, au-dessus de la roue qui tourne */
 .wheel-ball {
-  position: absolute; z-index: 2; top: -.75rem; left: calc(50% - .55rem); width: 0; height: 0;
-  border-left: .55rem solid transparent; border-right: .55rem solid transparent; border-top: .9rem solid #fff;
-  filter: drop-shadow(0 0 6px #fff);
+  position: absolute; z-index: 2; top: -.8rem; left: calc(50% - .6rem); width: 0; height: 0;
+  border-left: .6rem solid transparent; border-right: .6rem solid transparent; border-top: 1rem solid var(--ink);
 }
-.croupier { font-style: italic; text-align: left; background: rgba(255, 79, 216, .08); border-left: 3px solid var(--magenta); padding: .6rem .8rem; border-radius: 0 10px 10px 0; }
-.roulette-result a { color: var(--gold); font-weight: 700; }
+.croupier { font-style: italic; text-align: left; background: var(--postit); border: 2px solid var(--ink); border-left-width: 5px; padding: .6rem .8rem; }
+.roulette-result a { color: var(--blue); font-weight: 700; }

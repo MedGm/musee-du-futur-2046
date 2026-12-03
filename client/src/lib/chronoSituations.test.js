@@ -39,6 +39,7 @@ describe('Chrono mène au casino', () => {
   it('idle et première roulette parlent du Casino Chronos', () => {
     expect(nextChronoLine('idle', {}, { seenRooms: [], said: [] }).text).toMatch(/Casino/)
     expect(nextChronoLine('first-roulette', {}, { seenRooms: [], said: [] }).text).toMatch(/Casino/)
+    expect(nextChronoLine('idle', {}, { seenRooms: [], said: [] }).text).toMatch(/Mokhismail/)
   })
 })
 

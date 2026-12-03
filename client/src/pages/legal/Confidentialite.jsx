@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { LEGAL } from '../../legal.js'
+import StaffBox from '../../components/Dossier/StaffBox.jsx'
 
 // Politique de confidentialité — RGPD art. 5, 6, 13, 25 et 30. Doit décrire EXACTEMENT ce que fait le code :
 // api/hit.php, api/stats.php, api/guestbook.php, api/decisions.php, api/chrono.php, api/croupier.php, api/lib/visit.php.
@@ -8,6 +9,9 @@ export default function Confidentialite() {
   return (
     <section className="legal">
       <h1>Politique de confidentialité</h1>
+      <StaffBox who="uoilas" title="Le mot du conservateur — Uoilas Eppiliph">
+        Vos données ? Nous en gardons le strict minimum, et nous l'effaçons vite. Je l'ai vérifié à la main. Comme tout le reste.
+      </StaffBox>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
 
       <p className="lead">

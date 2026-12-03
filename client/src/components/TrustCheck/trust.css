@@ -1,9 +1,9 @@
 .trust { margin: 1rem 0 2rem; }
-.trust-panel { margin-top: 1rem; padding: 1.25rem 1.5rem; border-color: rgba(34, 228, 255, .45); }
-.trust-panel h3 { margin-top: 1.5rem; font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); text-shadow: var(--glow-cyan); }
+.trust-panel { margin-top: 1rem; padding: 1.25rem 1.5rem; }
+.trust-panel h3 { margin-top: 1.5rem; font-family: var(--f-type); font-size: .9rem; letter-spacing: .1em; text-transform: uppercase; color: var(--stamp); }
 .trust-panel h3:first-child { margin-top: 0; }
 .trust-panel textarea { width: 100%; }
-.trust-panel details summary { cursor: pointer; color: var(--accent-2); }
-tr.is-dup td { background: rgba(255, 209, 102, .12); }
-tr.is-changed td { background: rgba(255, 79, 216, .12); font-weight: 700; }
-.badge-warn { color: var(--gold); }
+.trust-panel details summary { cursor: pointer; color: var(--blue); }
+tr.is-dup td { background: #fff3b0; }
+tr.is-changed td { background: #fbe1da; font-weight: 700; }
+.badge-warn { color: var(--stamp); }

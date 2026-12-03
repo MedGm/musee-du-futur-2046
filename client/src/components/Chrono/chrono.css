@@ -1,40 +1,38 @@
+/* Chrono : fiche agrafée au coin du dossier (papier, encre, ombre franche). */
 .chrono {
   position: fixed; left: 1rem; bottom: 1rem; z-index: 50; width: min(23rem, calc(100vw - 2rem));
-  padding: .9rem 1.1rem; border-radius: 20px;
-  background: rgba(11, 10, 36, .78); backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(34, 228, 255, .45); box-shadow: 0 0 24px rgba(34, 228, 255, .25), 0 20px 50px rgba(0, 0, 0, .5);
+  padding: 1rem 1.1rem .9rem; background: var(--paper-2); color: var(--ink); border: 3px solid var(--ink); border-radius: 4px; box-shadow: var(--shadow-b);
 }
-.chrono::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--holo); pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .8; }
-.chrono.is-clippy { border-color: #ff6b6b; box-shadow: 0 0 30px rgba(255, 80, 80, .5); animation: chrono-shake .6s ease-in-out 2; }
+.chrono::before { /* agrafe */
+  content: ''; position: absolute; top: -.45rem; left: 1.5rem; width: 2.6rem; height: .55rem; border: 2px solid #8c8577; border-bottom: none; border-radius: 2px 2px 0 0;
+}
+.chrono.is-clippy { border-color: var(--stamp); box-shadow: 5px 5px 0 var(--stamp); animation: chrono-shake .6s ease-in-out 2; }
 .chrono-head { display: flex; align-items: center; gap: .6rem; }
-.chrono-head strong { flex: 1; font-family: var(--font-display); letter-spacing: .12em; text-transform: uppercase; font-size: .85rem; color: var(--cyan); text-shadow: var(--glow-cyan); }
-.chrono-icon { background: none; border: 1px solid var(--glass-border); color: var(--text); border-radius: 8px; width: 2rem; height: 2rem; cursor: pointer; }
-.chrono-icon:hover { border-color: var(--cyan); }
-.chrono-bubble { position: relative; margin: .6rem 0; padding: .7rem .9rem; background: rgba(34, 228, 255, .07); border: 1px solid rgba(34, 228, 255, .2); border-radius: 14px; min-height: 3rem; }
+.chrono-head strong { flex: 1; font-family: var(--f-pop); text-transform: uppercase; font-size: 1rem; }
+.chrono-icon { background: var(--paper-2); border: 2px solid var(--ink); color: var(--ink); border-radius: 4px; width: 2rem; height: 2rem; cursor: pointer; font-weight: 700; }
+.chrono-icon:hover { background: var(--banana); }
+.chrono-bubble { position: relative; margin: .6rem 0; padding: .7rem .9rem; background: var(--postit); border: 2px solid var(--ink); border-radius: 4px; min-height: 3rem; }
 .chrono-bubble p { margin: 0; }
 .chrono-ask { display: flex; gap: .5rem; }
 .chrono-ask input { flex: 1; min-width: 0; }
-.chrono-ask .button { padding: .6rem 1rem; font-size: .75rem; }
-.chrono-notice { margin: .35rem 0 0; font-size: .78rem; }
+.chrono-ask .button { padding: .55rem .9rem; font-size: .75rem; box-shadow: var(--shadow-b-sm); }
+.chrono-notice { margin: .4rem 0 0; font-size: .78rem; }
 .chrono-settings { margin-top: .5rem; font-size: .9rem; }
-.chrono-settings summary { cursor: pointer; color: var(--muted); font-family: var(--font-display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+.chrono-settings summary { cursor: pointer; color: var(--ink-2); font-family: var(--f-type); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
 .chrono-settings label { display: block; margin-top: .4rem; }
 .chrono-settings select { width: 100%; margin-top: .2rem; }
-.chrono-min { width: auto; padding: 0; border: none; background: none; box-shadow: none; backdrop-filter: none; }
+.chrono-min { width: auto; padding: 0; border: none; background: none; box-shadow: none; display: flex; align-items: flex-end; gap: .6rem; }
 .chrono-min::before { display: none; }
-.chrono-min { display: flex; align-items: flex-end; gap: .6rem; }
 .chrono-peek {
   max-width: min(18rem, calc(100vw - 7rem)); margin-bottom: .4rem; padding: .6rem .85rem; text-align: left; font: inherit; font-size: .9rem; line-height: 1.4;
-  color: var(--text); background: rgba(11, 10, 36, .9); border: 1px solid rgba(34, 228, 255, .45); border-radius: 14px 14px 14px 4px;
-  box-shadow: 0 0 18px rgba(34, 228, 255, .25); cursor: pointer; animation: peek-in .3s ease-out both;
+  color: var(--ink); background: #fff; border: 2.5px solid var(--ink); border-radius: 14px 14px 14px 3px; box-shadow: var(--shadow-b-sm);
+  cursor: pointer; animation: peek-in .25s ease-out both;
 }
-.chrono-peek.is-clippy { border-color: #ff6b6b; }
+.chrono-peek.is-clippy { border-color: var(--stamp); }
 @keyframes peek-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .chrono-peek { animation: none; } }
-.chrono-fab { background: rgba(11, 10, 36, .85); border: 2px solid var(--cyan); border-radius: 50%; padding: .45rem; cursor: pointer; display: grid; place-items: center; box-shadow: var(--glow-cyan); animation: fab-float 4s ease-in-out infinite; }
-.chrono-svg { filter: drop-shadow(0 0 8px rgba(255, 209, 102, .6)); }
+.chrono-fab { background: var(--banana); border: 3px solid var(--ink); border-radius: 50%; padding: .4rem; cursor: pointer; display: grid; place-items: center; box-shadow: var(--shadow-b-sm); }
+.chrono-fab:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .chrono-svg.is-talking .chrono-mouth { animation: chrono-talk .4s ease-in-out 4; transform-origin: 32px 45px; }
 @keyframes chrono-talk { 50% { transform: scaleY(.4); } }
 @keyframes chrono-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-@keyframes fab-float { 50% { transform: translateY(-5px); } }

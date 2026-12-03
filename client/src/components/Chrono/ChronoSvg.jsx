@@ -9,8 +9,8 @@ export default function ChronoSvg({ talking = false }) {
       <circle cx="39" cy="32" r="3.5" fill="#f4f1ea" />
       <circle cx="26" cy="32.5" r="1.6" fill="#12112a" />
       <circle cx="40" cy="32.5" r="1.6" fill="#12112a" />
-      <path className="chrono-mouth" d="M25 43 q7 6 14 0" stroke="#7fd1c7" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M32 16 v6" stroke="#7fd1c7" strokeWidth="2.5" strokeLinecap="round" />
+      <path className="chrono-mouth" d="M25 43 q7 6 14 0" stroke="#ffd400" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M32 16 v6" stroke="#ffd400" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   )
 }

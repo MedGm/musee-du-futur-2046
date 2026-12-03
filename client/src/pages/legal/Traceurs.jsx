@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LEGAL } from '../../legal.js'
+import StaffBox from '../../components/Dossier/StaffBox.jsx'
 
 // Page traceurs — article 82 de la loi Informatique et Libertés.
 // Liste exhaustive des clés localStorage utilisées par le code (grep "localStorage" client/src).
@@ -21,6 +22,9 @@ export default function Traceurs() {
   return (
     <section className="legal">
       <h1>Traceurs et stockage local</h1>
+      <StaffBox who="uoilas" title="Le mot du conservateur — Uoilas Eppiliph">
+        Aucun cookie. Ni tiers, ni maison, ni au chocolat. Juste quelques notes rangées dans votre navigateur, listées ci-dessous.
+      </StaffBox>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
       <p className="lead">
         Ce site ne dépose <strong>aucun cookie</strong> et ne charge aucun service tiers. Il n'y a donc pas de bandeau de consentement :

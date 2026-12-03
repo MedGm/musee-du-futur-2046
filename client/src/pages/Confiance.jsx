@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDecisions } from '../api.js'
 import { Loading, ErrorMsg } from '../components/Status.jsx'
+import StaffBox from '../components/Dossier/StaffBox.jsx'
 
 export default function Confiance() {
   const [list, setList] = useState(null)
@@ -11,6 +12,9 @@ export default function Confiance() {
   return (
     <section>
       <h1>Journal des décisions</h1>
+      <StaffBox who="caramel" title="Note de l'enquêteur — Caramel Kinnay">
+        Chaque correction est consignée, avec son motif. Même les miennes. Surtout les miennes.
+      </StaffBox>
       <p className="lead">
         Chaque fois qu'un visiteur examine le <Link to="/stats#top5">Top 5</Link> et décide d'appliquer une correction
         ou de laisser une anomalie à vérifier, son choix et son motif sont conservés ici.

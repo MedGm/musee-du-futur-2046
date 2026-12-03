@@ -4,6 +4,7 @@ import { getStats } from '../api.js'
 import { useContent } from '../hooks/useContent.js'
 import { Loading, ErrorMsg } from '../components/Status.jsx'
 import TrustCheck from '../components/TrustCheck/TrustCheck.jsx'
+import StaffBox from '../components/Dossier/StaffBox.jsx'
 
 export default function Stats() {
   const [stats, setStats] = useState(null)
@@ -20,6 +21,10 @@ export default function Stats() {
   return (
     <section>
       <h1>Statistiques de visite</h1>
+      <StaffBox who="caramel" title="Rapport d'enquête — Caramel Kinnay">
+        J'ai vérifié chaque chiffre de cette page. Deux fois. Puis j'ai vérifié ma vérification. Vous pouvez faire pareil
+        juste en dessous : je ne crois personne, et vous ne devriez pas me croire non plus.
+      </StaffBox>
       <p className="lead">
         Cette page est publique : tout le monde peut voir ce que le musée mesure, et rien d'autre.
         Mesure maison, <strong>sans cookie</strong>, sans outil tiers, adresse IP jamais enregistrée,

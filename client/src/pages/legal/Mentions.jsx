@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { LEGAL } from '../../legal.js'
+import StaffBox from '../../components/Dossier/StaffBox.jsx'
 
 // Mentions légales — loi n° 2004-575 du 21 juin 2004 (LCEN), article 6.
 export default function Mentions() {
@@ -7,6 +8,9 @@ export default function Mentions() {
     <section className="legal">
       <h1>Mentions légales</h1>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
+      <StaffBox who="uoilas" title="Le mot du conservateur — Uoilas Eppiliph">
+        Ici, tout est conforme. On refuse même les cookies au chocolat. Le texte ci-dessous, lui, est sérieux.
+      </StaffBox>
 
       <h2>Éditeur du site</h2>
       <p>
@@ -27,6 +31,10 @@ export default function Mentions() {
         Les fiches marquées « Réel » résument des faits publics. Les fiches marquées « Souvenir du futur » sont des fictions
         écrites par l'équipe : elles ne décrivent pas des événements réels. Les messages du livre d'or engagent leurs auteurs ;
         l'équipe peut retirer tout message illicite ou contraire au respect des personnes, sur simple signalement à l'adresse de contact.
+      </p>
+      <p>
+        Les personnages du dossier (Mokhismail Kchamri, Uoilas Eppiliph, Caramel Kinnay, Agent Banane) et leurs portraits sont fictifs ;
+        les portraits ont été générés par une intelligence artificielle. Toute ressemblance avec des personnes existantes serait fortuite.
       </p>
 
       <h2>Propriété intellectuelle</h2>
