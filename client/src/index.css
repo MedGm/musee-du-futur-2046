@@ -1,0 +1,39 @@
+/* Base commune — chaque piste ajoute son propre fichier CSS à côté de son composant. */
+:root {
+  --bg: #12112a;
+  --surface: #1d1b3a;
+  --text: #f4f1ea;
+  --muted: #c9c4d8;
+  --accent: #f5c542;
+  --accent-2: #7fd1c7;
+  --focus: #ffffff;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+#root { flex: 1; display: flex; flex-direction: column; }
+main { flex: 1; width: min(70rem, 100% - 2rem); margin: 0 auto; padding: 2rem 0; }
+main:focus { outline: none; }
+a { color: var(--accent-2); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.skip-link { position: absolute; left: -999px; top: 0; background: var(--accent); color: #000; padding: .5rem 1rem; z-index: 100; }
+.skip-link:focus { left: 1rem; }
+
+.site-header, .site-footer {
+  display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+  padding: 1rem max(1rem, (100% - 70rem) / 2); background: var(--surface);
+}
+.site-header ul, .site-footer ul { display: flex; flex-wrap: wrap; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+.brand { font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; }
+.brand span { color: var(--accent); }
+.site-header a.active { color: var(--accent); }
+.site-footer { font-size: .9rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

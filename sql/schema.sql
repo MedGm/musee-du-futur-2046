@@ -1,0 +1,27 @@
+-- Musée du Futur 2006-2046 — schéma MySQL (utf8mb4)
+CREATE TABLE IF NOT EXISTS hits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  day DATE NOT NULL,
+  path VARCHAR(200) NOT NULL,
+  visit_hash CHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_day_path (day, path)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS guestbook (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  author VARCHAR(40) NOT NULL,
+  message VARCHAR(280) NOT NULL,
+  source ENUM('web','mcp') NOT NULL DEFAULT 'web',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS decisions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  anomaly VARCHAR(100) NOT NULL,
+  action ENUM('apply','defer') NOT NULL,
+  reason VARCHAR(300) NOT NULL,
+  before_json TEXT NOT NULL,
+  after_json TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

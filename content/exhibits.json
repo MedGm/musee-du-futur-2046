@@ -1,0 +1,64 @@
+{
+  "rooms": [
+    { "id": "sante", "name": "Santé", "intro": "Soigner mieux, plus tôt, pour toutes et tous." },
+    { "id": "climat", "name": "Climat & Énergie", "intro": "Comment l'Humanité a appris à vivre avec sa planète." },
+    { "id": "espace", "name": "Espace", "intro": "De l'orbite basse aux premières bases lunaires." },
+    { "id": "numerique", "name": "Numérique & IA", "intro": "Des machines qui calculent à celles qui aident." },
+    { "id": "societe", "name": "Société & Solidarité", "intro": "Les inventions qui ont changé la façon de vivre ensemble." },
+    { "id": "secrete", "name": "Salle secrète", "intro": "Réservée aux visiteurs chanceux de la roulette du temps." }
+  ],
+  "exhibits": [
+    {
+      "id": "crispr-2012",
+      "title": "CRISPR-Cas9, les ciseaux génétiques",
+      "year": 2012,
+      "room": "sante",
+      "real": true,
+      "summary": "Emmanuelle Charpentier et Jennifer Doudna décrivent un outil capable de modifier l'ADN avec précision.",
+      "why": "Il ouvre la voie à des traitements de maladies génétiques jusque-là incurables.",
+      "image": "img/placeholder.svg",
+      "alt": "Illustration d'une double hélice d'ADN coupée par des ciseaux",
+      "credit": "Illustration maison",
+      "secret": false
+    },
+    {
+      "id": "falcon9-2015",
+      "title": "Le premier atterrissage d'une fusée orbitale",
+      "year": 2015,
+      "room": "espace",
+      "real": true,
+      "summary": "Un premier étage de fusée revient se poser à la verticale après avoir envoyé des satellites en orbite.",
+      "why": "Réutiliser les fusées divise le coût d'accès à l'espace.",
+      "image": "img/placeholder.svg",
+      "alt": "Illustration d'une fusée se posant à la verticale",
+      "credit": "Illustration maison",
+      "secret": false
+    },
+    {
+      "id": "base-lunaire-2041",
+      "title": "Artemis Village, première base lunaire permanente",
+      "year": 2041,
+      "room": "espace",
+      "real": false,
+      "summary": "Une équipe internationale vit toute l'année au pôle Sud de la Lune, grâce à la glace d'eau des cratères.",
+      "why": "La Lune devient un laboratoire partagé par l'Humanité, pas un territoire.",
+      "image": "img/placeholder.svg",
+      "alt": "Illustration de modules d'habitat sur le sol lunaire",
+      "credit": "Illustration maison",
+      "secret": false
+    },
+    {
+      "id": "machine-a-temps-2046",
+      "title": "Le prompt qui vous a envoyé en 2046",
+      "year": 2046,
+      "room": "secrete",
+      "real": false,
+      "summary": "Personne ne sait comment, mais une IA obscure a renvoyé des visiteurs vingt ans dans le futur.",
+      "why": "Sans lui, ce musée n'existerait pas.",
+      "image": "img/placeholder.svg",
+      "alt": "Illustration d'un sablier lumineux",
+      "credit": "Illustration maison",
+      "secret": true
+    }
+  ]
+}

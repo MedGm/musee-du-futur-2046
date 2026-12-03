@@ -1,0 +1,11 @@
+node_modules/
+dist/
+api/config.local.php
+config.php
+*.env
+.env*
+.superpowers/
+*.pdf
+!docs/**/*.pdf
+*.mp4
+*.mov
