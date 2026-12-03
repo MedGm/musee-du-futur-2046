@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useTilt } from '../hooks/useTilt.js'
 
 export default function ExhibitCard({ exhibit }) {
+  const tilt = useTilt()
   return (
-    <article className="card">
+    <article className="card glass" {...tilt}>
       <img src={exhibit.image} alt="" loading="lazy" width="400" height="240" />
       <div className="card-body">
         <p className="card-meta">

@@ -22,8 +22,8 @@ export default function Salle() {
   return (
     <section>
       <p className="breadcrumb"><Link to="/">Hall</Link> › {room.name}</p>
-      <h1>Salle {room.name}</h1>
-      <p className="lead">{room.intro}</p>
+      <h1>Salle <span className="holo-text">{room.name}</span></h1>
+      <p className="lead">{room.intro} <span className="hint">· {exhibits.length} pièces exposées</span></p>
       <div className="cards">
         {exhibits.map((e) => <ExhibitCard key={e.id} exhibit={e} />)}
       </div>
