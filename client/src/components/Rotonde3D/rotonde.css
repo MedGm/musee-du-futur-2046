@@ -31,3 +31,14 @@
   .rotonde-stage { height: 62vh; }
   .rotonde-hint { bottom: 4.2rem; }
 }
+html, body { overflow-x: clip; } /* la rotonde pleine largeur ne crée pas de défilement horizontal */
+.rotonde-status { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); margin: 0; background: var(--paper-2); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--radius); padding: .5rem 1rem; box-shadow: var(--shadow-b-sm); }
+.rotonde-pad { position: absolute; right: 1.25rem; bottom: 4.6rem; display: grid; grid-template-columns: repeat(3, 2.8rem); gap: .3rem; }
+.rotonde-pad button { width: 2.8rem; height: 2.8rem; font-size: 1.15rem; font-weight: 700; color: var(--ink); background: var(--paper-2); border: 2px solid var(--ink);
+  border-radius: var(--radius); box-shadow: var(--shadow-b-sm); cursor: pointer; touch-action: none; user-select: none; }
+.rotonde-pad button:active { background: var(--banana); }
+.rotonde-pad .pad-back { grid-column: 2; }
+.rotonde-card .card-close { position: absolute; top: .6rem; right: .6rem; }
+.rotonde-enter { position: absolute; z-index: 2; top: 1rem; left: max(1rem, (100% - 74rem) / 2); }
+.rotonde-fallback { background: linear-gradient(180deg, #9ec4e8, #f6d3a2 60%, #e9e2d6); }

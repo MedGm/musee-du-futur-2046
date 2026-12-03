@@ -1,8 +1,8 @@
 // Objets 3D des fiches, construits à partir de formes simples (aucun fichier 3D téléchargé).
-// Style « illustration » : matériaux toon (aplats) + contours à l'encre, couleurs du Dossier 2046.
+// Matières réalistes (marbre, or, métal) éclairées par le ciel HDRI du musée.
 import {
-  BoxGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DataTexture, EdgesGeometry, Group,
-  LineBasicMaterial, LineSegments, Mesh, MeshToonMaterial, NearestFilter, RedFormat, SphereGeometry, TorusGeometry,
+  BoxGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, EdgesGeometry, Group,
+  LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry,
   TubeGeometry, Vector3,
 } from 'three'
 
@@ -29,21 +29,13 @@ export function modelKind(exhibit) {
   return BY_ID[exhibit?.id] ?? BY_ROOM[exhibit?.room] ?? 'hourglass'
 }
 
-/* ---------- Matériaux : 3 tons, comme une illustration imprimée ---------- */
-let gradient = null
-function toonGradient() {
-  if (!gradient) {
-    gradient = new DataTexture(new Uint8Array([90, 170, 255]), 3, 1, RedFormat)
-    gradient.minFilter = gradient.magFilter = NearestFilter
-    gradient.needsUpdate = true
-  }
-  return gradient
-}
+/* ---------- Matériaux : rendu réaliste éclairé par le ciel HDRI (l'or et le métal brillent, le reste est satiné) ---------- */
 const inkLines = new LineBasicMaterial({ color: INK })
-const mat = (color) => new MeshToonMaterial({ color: new Color(color), gradientMap: toonGradient() })
+const METALS = new Set(['#ffd400', '#e3ac22', '#c9c3b6', '#a8a193'])
+const mat = (color) => new MeshStandardMaterial({ color: new Color(color), roughness: METALS.has(color) ? .3 : .45, metalness: METALS.has(color) ? .85 : .05 })
 
 /** Une pièce : maillage toon + contour encre. */
-function part(geometry, color, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, outline = true } = {}) {
+function part(geometry, color, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, outline = false } = {}) {
   const mesh = new Mesh(geometry, mat(color))
   mesh.castShadow = true
   mesh.position.set(x, y, z)

@@ -11,6 +11,7 @@ import { witnessesOf } from '../story/characters.js'
 import { getParcours, MINUTES_PER_STEP, parcoursLink } from '../lib/parcours.js'
 import { hasWebGL } from '../components/Vitrine3D/webgl.js'
 import { setEraYear } from '../lib/era.js'
+import Safe3D from '../components/Safe3D.jsx'
 
 // Three.js n'est téléchargé que sur les fiches (morceau séparé du site).
 const Vitrine3D = lazy(() => import('../components/Vitrine3D/Vitrine3D.jsx'))
@@ -81,9 +82,11 @@ export default function Fiche() {
 
       <div className="evidence-grid">
         {hasWebGL() ? (
-          <Suspense fallback={illustration}>
-            <Vitrine3D exhibit={e} />
-          </Suspense>
+          <Safe3D fallback={illustration}>
+            <Suspense fallback={illustration}>
+              <Vitrine3D exhibit={e} />
+            </Suspense>
+          </Safe3D>
         ) : illustration}
 
         <div className="evidence-text card-bristol">

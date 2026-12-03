@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import {
-  AmbientLight, BoxGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, Group, LineBasicMaterial, LineSegments,
-  Mesh, MeshToonMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, AmbientLight, BoxGeometry, Color, CylinderGeometry, DirectionalLight, EdgesGeometry, Group, LineBasicMaterial, LineSegments,
+  Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildModel, modelKind, INK, PAPER } from './models.js'
+import { loadSky } from '../Rotonde3D/assets.js'
 import './vitrine.css'
 
 const ROOM_COLORS = { sante: '#b3261e', climat: '#2f6b3a', espace: '#2b50ff', numerique: '#6b3fa0', societe: '#8a5512', secrete: '#1d1a16' }
@@ -17,10 +18,9 @@ function pedestal(roomColor) {
   const ink = new LineBasicMaterial({ color: INK })
   const box = (w, h, d, color, y) => {
     const geo = new BoxGeometry(w, h, d)
-    const m = new Mesh(geo, new MeshToonMaterial({ color: new Color(color) }))
+    const m = new Mesh(geo, new MeshStandardMaterial({ color: new Color(color), roughness: .35, metalness: color === roomColor ? .6 : 0 }))
     m.position.y = y
     m.receiveShadow = true
-    m.add(new LineSegments(new EdgesGeometry(geo), ink))
     g.add(m)
   }
   box(2.4, .9, 2.4, PAPER, -.45)
@@ -46,11 +46,14 @@ export default function Vitrine3D({ exhibit }) {
     const renderer = new WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = SRGBColorSpace
+    renderer.toneMapping = ACESFilmicToneMapping
+    // Même lumière que le musée : le ciel HDRI éclaire et se reflète dans l'or et le marbre.
+    loadSky(renderer).then(({ env }) => { scene.environment = env }).catch(() => {})
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = PCFSoftShadowMap
+    renderer.shadowMap.type = PCFShadowMap
     el.appendChild(renderer.domElement)
 
-    scene.add(new AmbientLight('#fff6e0', 1.6))
+    scene.add(new AmbientLight('#fff6e0', .5))
     const sun = new DirectionalLight('#ffffff', 2.2)
     sun.position.set(3, 7, 4)
     sun.castShadow = true

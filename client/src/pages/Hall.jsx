@@ -4,8 +4,9 @@ import ShareButtons from '../components/ShareButtons.jsx'
 import Polaroid from '../components/Dossier/Polaroid.jsx'
 import Stamp from '../components/Dossier/Stamp.jsx'
 import { CHARACTERS } from '../story/characters.js'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { hasWebGL } from '../components/Vitrine3D/webgl.js'
+import Safe3D from '../components/Safe3D.jsx'
 
 // La rotonde 3D (three.js) est un morceau séparé, chargé seulement sur l'accueil.
 const Rotonde3D = lazy(() => import('../components/Rotonde3D/Rotonde3D.jsx'))
@@ -24,10 +25,14 @@ export default function Hall() {
   const count = (id) => data?.exhibits.filter((e) => e.room === id).length ?? 0
 
   const webgl = hasWebGL()
+  const [inside, setInside] = useState(false) // carte de titre repliée : on se promène dans le musée
   return (
     <>
       {webgl && (
         <section className="rotonde-hero" aria-labelledby="cover-title">
+          {inside ? (
+            <button type="button" className="button button-ghost rotonde-enter" onClick={() => setInside(false)}>Afficher l'accueil</button>
+          ) : (
           <div className="rotonde-card">
             <p className="kicker">Nuit de l'Info 2026 · Musée du Futur 2006–2046</p>
             <h1 id="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
@@ -38,11 +43,15 @@ export default function Hall() {
             <p className="cta">
               <Link className="button" to="/frise">Ouvrir le dossier →</Link>
               <Link className="button button-blue" to="/casino">Casino Chronos</Link>
+              <button type="button" className="button button-ghost" onClick={() => setInside(true)}>Entrer dans le musée</button>
             </p>
           </div>
-          <Suspense fallback={<div className="rotonde-stage" />}>
-            <Rotonde3D exhibits={data?.exhibits} />
-          </Suspense>
+          )}
+          <Safe3D fallback={<div className="rotonde-stage rotonde-fallback" />}>
+            <Suspense fallback={<div className="rotonde-stage" />}>
+              <Rotonde3D exhibits={data?.exhibits} />
+            </Suspense>
+          </Safe3D>
         </section>
       )}
       {!webgl && (

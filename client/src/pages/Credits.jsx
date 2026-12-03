@@ -24,6 +24,12 @@ export default function Credits() {
           </li>
         ))}
       </ul>
+      <h2>Modèles 3D et ciel</h2>
+      <p>
+        Buste en marbre (marble_bust_01), cadre doré (fancy_picture_frame_01), chandelier (Chandelier_01) et ciel de coucher de soleil
+        (qwantani_sunset_puresky) : <strong>Poly Haven</strong>, licence CC0 (domaine public), hébergés sur ce site. Les autres objets 3D
+        (colonnes, vitrines, objets des fiches) sont construits par le code de l'équipe avec three.js (licence MIT).
+      </p>
       <h2>Polices</h2>
       <p>
         Atkinson Hyperlegible (Braille Institute), Fraunces (Undercase Type), Special Elite (Astigmatic), Archivo Black (Omnibus-Type) :

@@ -1,26 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  AmbientLight, DirectionalLight, Fog, Group, PCFSoftShadowMap, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshStandardMaterial,
+  PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { buildModel, modelKind } from '../Vitrine3D/models.js'
 import { getEraYear } from '../../lib/era.js'
-import { makeRotunda, makeSky, makeStatue, piecesFor, skyOf } from './scene.js'
+import { makeHall, makeGoldenBanana, piecesFor, skyOf } from './scene.js'
+import { fitHeight, loadModel, loadSky } from './assets.js'
+import { HALL, clampToHall, stepPlayer } from './roam.js'
 import './rotonde.css'
 
-const ROOM_COLORS = { sante: '#b3261e', climat: '#2f6b3a', espace: '#2b50ff', numerique: '#6b3fa0', societe: '#8a5512', secrete: '#1d1a16' }
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const FRAME_RING = 6.4
 
-// La rotonde du musée : on regarde autour (glisser, doigt, flèches), on clique sur une pièce pour s'en approcher
-// et ouvrir sa fiche. Les pièces exposées et la lumière suivent l'année de la machine temporelle.
+/** Cartel sous un tableau : année + titre, dessinés dans une texture. */
+function plaque(exhibit) {
+  const c = document.createElement('canvas')
+  c.width = 512; c.height = 128
+  const g = c.getContext('2d')
+  g.fillStyle = '#1d1a16'; g.fillRect(0, 0, 512, 128)
+  g.strokeStyle = '#c9a24a'; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116)
+  g.fillStyle = '#e9c46a'; g.font = 'bold 30px Georgia, serif'; g.fillText(String(exhibit.year), 26, 50)
+  g.fillStyle = '#fffaf0'; g.font = '26px Georgia, serif'
+  const words = exhibit.title.split(' ')
+  let line = ''; let y = 92
+  for (const w of words) {
+    if (g.measureText(line + w).width > 460 && line) { g.fillText(line.trim(), 26, y); line = ''; y += 30; if (y > 122) break }
+    line += w + ' '
+  }
+  if (y <= 122) g.fillText(line.trim(), 26, y)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return new Mesh(new PlaneGeometry(1.3, .325), new MeshStandardMaterial({ map: t, roughness: .5, metalness: .2 }))
+}
+
+// Le musée en 3D, en promenade libre : ZQSD/flèches pour marcher, glisser pour regarder, clic au sol pour y aller,
+// clic sur un tableau pour s'en approcher et ouvrir sa fiche. Pièces exposées et lumière suivent la machine temporelle.
 export default function Rotonde3D({ exhibits }) {
   const host = useRef(null)
   const navigate = useNavigate()
   const [year, setYear] = useState(getEraYear)
-  const [hover, setHover] = useState(null) // { title, year, x, y }
+  const [hover, setHover] = useState(null)
+  const [status, setStatus] = useState('Ouverture du musée…')
   const pieces = piecesFor(exhibits, year)
   const api = useRef({})
+  const input = useRef({ forward: 0, strafe: 0, turn: 0 })
 
   useEffect(() => {
     const onEra = (e) => setYear(e.detail.year)
@@ -28,59 +52,72 @@ export default function Rotonde3D({ exhibits }) {
     return () => window.removeEventListener('musee:era', onEra)
   }, [])
 
-  // Scène : construite une fois.
   useEffect(() => {
     const el = host.current
     if (!el) return
     const still = reducedMotion()
+    let disposed = false
     const scene = new Scene()
-    scene.fog = new Fog('#ffffff', 30, 90)
-    const camera = new PerspectiveCamera(50, 1, .1, 200)
-    camera.position.set(1.2, 2.3, 6.1) // à l'intérieur de la colonnade
+    scene.fog = new Fog('#f6d3a2', 35, 160)
+    const camera = new PerspectiveCamera(62, 1, .05, 400)
     const renderer = new WebGLRenderer({ antialias: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    // Résolution adaptative : on part de 1 et on ajuste selon la fluidité mesurée (cartes graphiques modestes).
+    const maxRatio = Math.min(window.devicePixelRatio, 1.25)
+    let ratio = Math.min(1, maxRatio)
+    renderer.setPixelRatio(ratio)
     renderer.outputColorSpace = SRGBColorSpace
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = PCFSoftShadowMap
+    renderer.toneMapping = ACESFilmicToneMapping
+    // Pas d'ombres calculées : trop lourdes pour les cartes graphiques intégrées (mesuré : ×3 sur le temps d'image).
+    // Les ombres sont peintes au sol (voir blobShadow dans scene.js).
+    const refreshShadows = () => {}
     el.appendChild(renderer.domElement)
 
-    const sky = makeSky()
-    scene.add(sky)
-    scene.add(new AmbientLight('#fff4e0', 1.5))
-    const sun = new DirectionalLight('#fff1d6', 2.4)
-    sun.position.set(-8, 14, 6)
-    sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
-    Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 })
-    sun.shadow.bias = -0.001
-    sun.shadow.normalBias = .03
+    scene.add(new HemisphereLight('#fff1d6', '#6b5a45', .6))
+    const sun = new DirectionalLight('#ffd9a8', 2.4)
+    sun.position.set(-14, 11, -10)
     scene.add(sun)
-    const rotunda = makeRotunda()
-    scene.add(rotunda)
-    const statue = makeStatue(buildModel('banana', '#e3ac22'))
-    scene.add(statue)
-    const ring = new Group()
-    scene.add(ring)
+    if (import.meta.env.DEV) window.__rotonde = { renderer, scene, sun, camera } // outil de mesure en développement
+    const hall = makeHall()
+    scene.add(hall)
+    const banana = makeGoldenBanana()
+    banana.position.set(-5.6, 0, -4.2)
+    scene.add(banana)
+    const floating = new Group() // horloges et chandelier qui flottent
+    scene.add(floating)
+    const frames = new Group()
+    scene.add(frames)
 
-    const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, 2.4, 0)
-    controls.enableDamping = true
-    controls.enablePan = false
-    controls.minDistance = 3.6
-    controls.maxDistance = 6.3
-    controls.minPolarAngle = .95
-    controls.maxPolarAngle = 1.6
-    controls.autoRotate = !still
-    controls.autoRotateSpeed = .5
-    controls.addEventListener('start', () => { controls.autoRotate = false })
+    // Joueur : position au sol + regard (yaw/pitch). On entre face au buste.
+    const player = { pos: { x: 0, z: 5.2 }, yaw: 0, pitch: .1 }
+    let walkTo = null
+    let approach = null
+
+    // Ciel HDRI + modèles (Poly Haven, CC0). En cas d'échec, la rotonde reste visitable sans eux.
+    loadSky(renderer).then(({ background, env }) => {
+      if (disposed) return
+      scene.background = background
+      scene.environment = env
+      refreshShadows()
+      api.current.setYear?.(getEraYear())
+    }).catch(() => {})
+    Promise.all([loadModel('bust'), loadModel('chandelier')]).then(([bust, chandelier]) => {
+      if (disposed) return
+      fitHeight(bust, 3.6)
+      bust.position.y = 1.3
+      bust.rotation.y = 0 // face à l'entrée
+      scene.add(bust)
+      fitHeight(chandelier, 2.2)
+      chandelier.position.y = 6.2
+      floating.add(chandelier)
+      floating.traverse((o) => { o.castShadow = false }) // ce qui flotte ne projette pas d'ombre (ombres figées)
+      refreshShadows()
+      setStatus('')
+    }).catch(() => setStatus(''))
 
     const resize = () => {
       const [w, h] = [el.clientWidth, el.clientHeight]
       renderer.setSize(w, h, false)
       camera.aspect = w / h
-      // Grand écran : la carte de titre couvre la gauche, on recadre la scène vers la droite.
-      if (w > 832) camera.setViewOffset(w, h, -w * .16, 0, w, h)
-      else camera.clearViewOffset()
       camera.updateProjectionMatrix()
     }
     resize()
@@ -90,119 +127,195 @@ export default function Rotonde3D({ exhibits }) {
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
     io.observe(el)
 
-    // Survol et clic sur les pièces (un clic = un appui sans glisser).
+    // Regard à la souris / au doigt ; un appui sans glisser = clic (tableau ou sol).
     const ray = new Raycaster()
     const ptr = new Vector2()
-    let down = null
-    let flying = null
-    const pick = (ev) => {
+    let drag = null
+    const toNdc = (ev) => {
       const r = renderer.domElement.getBoundingClientRect()
       ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1)
       ray.setFromCamera(ptr, camera)
-      let o = ray.intersectObjects(ring.children, true)[0]?.object
+      return r
+    }
+    const frameHit = () => {
+      let o = ray.intersectObjects(frames.children, true)[0]?.object
       while (o && !o.userData.exhibit) o = o.parent
-      return o ? { obj: o, x: ev.clientX - r.left, y: ev.clientY - r.top } : null
+      return o
     }
+    const onDown = (ev) => { drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
     const onMove = (ev) => {
-      const hit = pick(ev)
+      if (drag) {
+        const dx = ev.clientX - drag.x
+        const dy = ev.clientY - drag.y
+        drag.moved += Math.abs(dx) + Math.abs(dy)
+        drag.x = ev.clientX; drag.y = ev.clientY
+        player.yaw += dx * .0045
+        player.pitch = Math.max(-.5, Math.min(.7, player.pitch + dy * .0035))
+        return
+      }
+      const r = toNdc(ev)
+      const hit = frameHit()
       renderer.domElement.style.cursor = hit ? 'pointer' : 'grab'
-      ring.children.forEach((c) => { c.userData.hot = c === hit?.obj })
-      setHover(hit ? { title: hit.obj.userData.exhibit.title, year: hit.obj.userData.exhibit.year, x: hit.x, y: hit.y } : null)
+      frames.children.forEach((f) => { f.userData.hot = f === hit })
+      setHover(hit ? { title: hit.userData.exhibit.title, year: hit.userData.exhibit.year, x: ev.clientX - r.left, y: ev.clientY - r.top } : null)
     }
-    const onDown = (ev) => { down = { x: ev.clientX, y: ev.clientY } }
     const onUp = (ev) => {
-      if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) { down = null; return }
-      down = null
-      const hit = pick(ev)
-      if (!hit) return
-      const id = hit.obj.userData.exhibit.id
-      if (still) { navigate(`/fiche/${id}`); return }
-      // On s'approche de la pièce, puis la fiche s'ouvre.
-      const target = hit.obj.position.clone()
-      flying = { from: camera.position.clone(), to: target.clone().multiplyScalar(1.6).setY(target.y + .6), look: target, t: 0, id }
-      controls.autoRotate = false
+      const wasClick = drag && drag.moved < 6
+      drag = null
+      if (!wasClick) return
+      toNdc(ev)
+      const hit = frameHit()
+      if (hit) {
+        const e = hit.userData.exhibit
+        if (still) { navigate(`/fiche/${e.id}`); return }
+        const fp = hit.position
+        const d = Math.hypot(fp.x, fp.z)
+        approach = { id: e.id, to: clampToHall({ x: fp.x - (fp.x / d) * 1.9, z: fp.z - (fp.z / d) * 1.9 }), look: fp }
+        return
+      }
+      const floorHit = ray.intersectObject(hall, true).find((h) => h.point.y > -.05 && h.point.y < .1)
+      if (floorHit) walkTo = clampToHall({ x: floorHit.point.x, z: floorHit.point.z })
     }
-    renderer.domElement.addEventListener('pointermove', onMove)
     renderer.domElement.addEventListener('pointerdown', onDown)
+    renderer.domElement.addEventListener('pointermove', onMove)
     renderer.domElement.addEventListener('pointerup', onUp)
     renderer.domElement.addEventListener('pointerleave', () => setHover(null))
 
-    const onKey = (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    // Clavier (quand la scène a le focus) : ZQSD / WASD pour marcher, flèches pour marcher et tourner.
+    const KEYS = { z: ['forward', 1], w: ['forward', 1], s: ['forward', -1], q: ['strafe', -1], a: ['strafe', -1], d: ['strafe', 1],
+      arrowup: ['forward', 1], arrowdown: ['forward', -1], arrowleft: ['turn', -1], arrowright: ['turn', 1] }
+    const onKey = (down) => (e) => {
+      const k = KEYS[e.key.toLowerCase()]
+      if (!k) return
       e.preventDefault()
-      controls.autoRotate = false
-      const p = camera.position.clone().sub(controls.target)
-      p.applyAxisAngle(new Vector3(0, 1, 0), (e.key === 'ArrowLeft' ? -1 : 1) * Math.PI / 16)
-      camera.position.copy(controls.target).add(p)
+      input.current[k[0]] = down ? k[1] : 0
+      walkTo = null
     }
-    el.addEventListener('keydown', onKey)
+    const kd = onKey(true)
+    const ku = onKey(false)
+    const blur = () => { input.current = { forward: 0, strafe: 0, turn: 0 } }
+    el.addEventListener('keydown', kd)
+    el.addEventListener('keyup', ku)
+    el.addEventListener('blur', blur)
 
     let raf = 0
-    const t0 = performance.now()
+    let frames60 = 0
+    let tick = performance.now()
+    let last = performance.now()
+    const t0 = last
+    const look = new Vector3()
     const loop = () => {
       raf = requestAnimationFrame(loop)
+      const now = performance.now()
+      const dt = Math.min(.05, (now - last) / 1000)
+      last = now
       if (!visible) return
-      const t = (performance.now() - t0) / 1000
-      ring.children.forEach((c, i) => {
-        if (!still) {
-          c.position.y = c.userData.baseY + Math.sin(t * .9 + i) * .18
-          c.rotation.y = t * .35 + i
-          c.userData.model.userData.tick?.(t)
-        }
-        const s = c.userData.hot ? .55 : .42
-        c.scale.lerp(new Vector3(s, s, s), .2)
-      })
-      if (flying) {
-        flying.t = Math.min(1, flying.t + .03)
-        const k = 1 - (1 - flying.t) ** 3
-        camera.position.lerpVectors(flying.from, flying.to, k)
-        controls.target.lerp(flying.look, .08)
-        if (flying.t >= 1) { const id = flying.id; flying = null; navigate(`/fiche/${id}`) }
-      } else {
-        controls.update()
+      // Toutes les 1,5 s : sous 25 images/s on baisse la résolution, au-dessus de 45 on la remonte (30 images/s suffisent pour marcher).
+      frames60++
+      if (now - tick > 1500) {
+        const fps = frames60 / ((now - tick) / 1000)
+        const next = fps < 25 ? Math.max(.55, ratio - .15) : fps > 45 ? Math.min(maxRatio, ratio + .1) : ratio
+        if (next !== ratio) { ratio = next; renderer.setPixelRatio(ratio); resize() }
+        frames60 = 0; tick = now
       }
-      camera.lookAt(controls.target)
+      const t = (now - t0) / 1000
+      const inp = input.current
+      player.yaw += inp.turn * dt * 1.6
+      player.pos = stepPlayer(player.pos, player.yaw, inp, dt)
+      const goal = approach?.to ?? walkTo
+      if (goal) {
+        const dx = goal.x - player.pos.x
+        const dz = goal.z - player.pos.z
+        const d = Math.hypot(dx, dz)
+        if (d < .08) {
+          walkTo = null
+          if (approach) { const id = approach.id; approach = null; navigate(`/fiche/${id}`) }
+        } else {
+          const v = Math.min(d, HALL.speed * 1.4 * dt)
+          player.pos = clampToHall({ x: player.pos.x + (dx / d) * v, z: player.pos.z + (dz / d) * v })
+          if (approach) {
+            const want = Math.atan2(-(approach.look.x - player.pos.x), -(approach.look.z - player.pos.z))
+            let diff = want - player.yaw
+            diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+            player.yaw += diff * Math.min(1, dt * 5)
+            player.pitch += (0 - player.pitch) * Math.min(1, dt * 4)
+          }
+        }
+      }
+      camera.position.set(player.pos.x, HALL.eye, player.pos.z)
+      look.set(player.pos.x - Math.sin(player.yaw) * Math.cos(player.pitch), HALL.eye + Math.sin(player.pitch), player.pos.z - Math.cos(player.yaw) * Math.cos(player.pitch))
+      camera.lookAt(look)
+      if (!still) {
+        floating.children.forEach((o, i) => {
+          if (o.userData.baseY !== undefined) { o.position.y = o.userData.baseY + Math.sin(t * .8 + i) * .25; o.rotation.y += dt * .3 }
+          else o.rotation.y = t * .08
+        })
+        frames.children.forEach((f, i) => { f.position.y = f.userData.baseY + Math.sin(t * .7 + i * 1.3) * .06 })
+      }
+      frames.children.forEach((f) => {
+        const s = f.userData.hot ? 1.06 : 1
+        f.scale.setScalar(f.scale.x + (s - f.scale.x) * .2)
+      })
       renderer.render(scene, camera)
     }
     loop()
 
+    const texLoader = new TextureLoader()
     api.current = {
-      // Ambiance de l'époque : ciel, brouillard, pierre, mer, or de la statue.
       setYear(y) {
         const s = skyOf(y)
-        sky.material.uniforms.top.value.set(s.top)
-        sky.material.uniforms.horizon.value.set(s.horizon)
+        hall.userData.recolor(s)
         scene.fog.color.set(s.horizon)
-        rotunda.userData.recolor(s)
-        statue.userData.plinth.material.color.set(s.stone)
+        renderer.toneMappingExposure = s.exposure
+        scene.backgroundIntensity = .55 + s.exposure * .45
+        renderer.domElement.style.filter = s.sepia > .01 ? `sepia(${s.sepia.toFixed(2)}) contrast(${(1 + s.sepia * .15).toFixed(2)})` : ''
       },
-      // Pièces exposées : un anneau d'objets qui flottent entre la statue et les colonnes.
-      setPieces(list) {
-        ring.children.forEach((c) => c.traverse((o) => { o.geometry?.dispose() }))
-        ring.clear()
+      // Les pièces de l'époque, encadrées et accrochées en cercle face au buste, à hauteur d'yeux.
+      async setPieces(list) {
+        let model
+        try { model = await loadModel('frame') } catch { return }
+        if (disposed) return
+        frames.clear()
+        const ref = fitHeight(model, 1.5)
         list.forEach((e, i) => {
-          const a = (i / list.length) * Math.PI * 2 + .3
+          const a = (i / list.length) * Math.PI * 2 + Math.PI / 2 + .32
           const holder = new Group()
-          const model = buildModel(modelKind(e), ROOM_COLORS[e.room] ?? '#1d1a16')
-          model.position.y = -1.2
-          holder.add(model)
-          holder.position.set(Math.cos(a) * 3.2, 1.7 + (i % 3) * .75, Math.sin(a) * 3.2)
-          holder.scale.setScalar(.42)
-          Object.assign(holder.userData, { exhibit: e, model, baseY: holder.position.y })
-          ring.add(holder)
+          const frame = ref.clone(true)
+          frame.traverse((o) => {
+            if (o.isMesh && o.material?.name?.includes('canvas')) {
+              o.material = o.material.clone()
+              const tex = texLoader.load(e.image)
+              tex.colorSpace = SRGBColorSpace
+              tex.flipY = false // convention des UV glTF
+              o.material.map = tex
+              o.material.roughness = .55
+            }
+          })
+          frame.traverse((o) => { o.castShadow = false })
+          holder.add(frame)
+          const p = plaque(e)
+          p.position.set(0, -.28, .03)
+          holder.add(p)
+          holder.position.set(Math.cos(a) * FRAME_RING, 1.05, Math.sin(a) * FRAME_RING)
+          holder.lookAt(0, 1.05, 0)
+          Object.assign(holder.userData, { exhibit: e, baseY: 1.05 })
+          frames.add(holder)
         })
+        refreshShadows()
       },
     }
 
     return () => {
+      disposed = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
-      el.removeEventListener('keydown', onKey)
-      controls.dispose()
+      el.removeEventListener('keydown', kd)
+      el.removeEventListener('keyup', ku)
+      el.removeEventListener('blur', blur)
       scene.traverse((o) => {
         o.geometry?.dispose()
-        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
+        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.map?.dispose(); m.dispose() })
       })
       renderer.dispose()
       renderer.domElement.remove()
@@ -215,16 +328,30 @@ export default function Rotonde3D({ exhibits }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { api.current.setPieces?.(pieces) }, [ids])
 
+  // Boutons tactiles : maintenir pour marcher ou tourner.
+  const hold = (key, value) => ({
+    onPointerDown: () => { input.current[key] = value },
+    onPointerUp: () => { input.current[key] = 0 },
+    onPointerLeave: () => { input.current[key] = 0 },
+  })
+
   return (
     <div className="rotonde">
       <div ref={host} className="rotonde-stage" tabIndex={0} role="application"
-        aria-label={`Rotonde du musée en 3D, année ${year}. Glissez ou utilisez les flèches gauche et droite pour regarder autour ; les pièces sont aussi listées sous la scène.`} />
+        aria-label={`Musée en 3D, année ${year}. Cliquez dans la scène puis marchez avec Z Q S D ou les flèches ; glissez pour regarder ; les pièces sont aussi listées sous la scène.`} />
+      {status && <p className="rotonde-status type" role="status">{status}</p>}
       {hover && (
         <p className="rotonde-tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">
           <span className="type">{hover.year}</span> {hover.title}
         </p>
       )}
-      <p className="rotonde-hint type" aria-hidden="true">Glissez pour regarder autour · cliquez sur une pièce pour vous en approcher</p>
+      <div className="rotonde-pad" aria-hidden="true">
+        <button type="button" tabIndex={-1} {...hold('turn', -1)}>↺</button>
+        <button type="button" tabIndex={-1} {...hold('forward', 1)}>▲</button>
+        <button type="button" tabIndex={-1} {...hold('turn', 1)}>↻</button>
+        <button type="button" tabIndex={-1} className="pad-back" {...hold('forward', -1)}>▼</button>
+      </div>
+      <p className="rotonde-hint type" aria-hidden="true">Z Q S D / flèches pour marcher · glisser pour regarder · clic au sol pour y aller · clic sur un tableau pour l'ouvrir</p>
       <nav className="rotonde-list" aria-label={`Pièces exposées dans la rotonde (autour de ${year})`}>
         {pieces.map((p) => <Link key={p.id} to={`/fiche/${p.id}`}><span className="type">{p.year}</span> {p.title}</Link>)}
       </nav>
