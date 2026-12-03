@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useContent, roomName } from '../hooks/useContent.js'
 import { Loading, ErrorMsg } from '../components/Status.jsx'
@@ -7,42 +7,87 @@ const NOW = 2026
 
 export default function Frise() {
   const { data, error, loading } = useContent()
+  const scroller = useRef(null)
 
   // Fin de frise atteinte → Chrono peut réagir (situation « timeline-end »)
   useEffect(() => {
     const end = document.getElementById('frise-fin')
-    if (!end || !('IntersectionObserver' in window)) return
+    const root = scroller.current
+    if (!end || !root || !('IntersectionObserver' in window)) return
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) window.dispatchEvent(new CustomEvent('musee:chrono', { detail: { event: 'timeline-end' } }))
-    })
+    }, { root, threshold: .6 })
     io.observe(end)
     return () => io.disconnect()
+  }, [data])
+
+  // Longueur de la ligne lumineuse = toute la largeur défilable
+  useEffect(() => {
+    const el = scroller.current
+    if (el) el.style.setProperty('--track', `${el.scrollWidth}px`)
+  }, [data])
+
+  // Molette verticale → défilement horizontal (souris classique)
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
+      const atStart = el.scrollLeft <= 0 && e.deltaY < 0
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0
+      if (atStart || atEnd) return
+      e.preventDefault()
+      el.scrollLeft += e.deltaY
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
   }, [data])
 
   if (loading) return <Loading />
   if (error) return <ErrorMsg message={error} />
   const items = [...data.exhibits].sort((a, b) => a.year - b.year)
-  const past = items.filter((e) => e.year <= NOW)
-  const future = items.filter((e) => e.year > NOW)
+  const nowIndex = items.findIndex((e) => e.year > NOW)
 
-  const renderItem = (e) => (
-    <li key={e.id} className={`timeline-item ${e.real ? 'is-real' : 'is-imagined'}`}>
-      <span className="timeline-year">{e.year}</span>
-      <div>
-        <Link to={`/fiche/${e.id}`}>{e.title}</Link>
-        <span className="timeline-room"> — {roomName(data.rooms, e.room)}</span>
-      </div>
+  const scrollBy = (dir) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * .8, behavior: 'smooth' })
+
+  const node = (e) => (
+    <li key={e.id} className={`timeline-node glass ${e.real ? 'is-real' : 'is-imagined'}`}>
+      <span className="year">{e.year}</span>
+      <Link to={`/fiche/${e.id}`}>{e.title}</Link>
+      <span className="timeline-room">{roomName(data.rooms, e.room)} · {e.real ? 'réel' : 'souvenir du futur'}</span>
     </li>
   )
 
   return (
     <section>
-      <h1>Frise 2006 → 2046</h1>
-      <p className="lead">Quarante ans de réussites. Avant 2026 : l'Histoire. Après : vos souvenirs du futur.</p>
-      <ol className="timeline" aria-label="Réussites de 2006 à 2026">{past.map(renderItem)}</ol>
-      <p className="timeline-now" role="note"><strong>Aujourd'hui — 2026.</strong> Vous êtes ici. La suite, vous l'avez vue en 2046.</p>
-      <ol className="timeline timeline-future" aria-label="Souvenirs du futur, de 2027 à 2046">{future.map(renderItem)}</ol>
-      <p id="frise-fin" className="timeline-end">2046 — fin du voyage. <Link to="/livre-or">Laissez un souvenir dans le livre d'or</Link>.</p>
+      <p className="kicker">Voyage temporel</p>
+      <h1>Frise <span className="holo-text">2006 → 2046</span></h1>
+      <p className="lead">Quarante ans de réussites. Avant 2026 : l'Histoire. Après : vos souvenirs du futur. Faites défiler vers la droite.</p>
+
+      <div className="timeline-bar">
+        <p className="timeline-legend"><span className="l-real">Réel</span><span className="l-imag">Souvenir du futur</span></p>
+        <div className="timeline-controls">
+          <button type="button" className="button button-ghost" onClick={() => scrollBy(-1)} aria-label="Années précédentes">◂</button>
+          <button type="button" className="button button-ghost" onClick={() => scrollBy(1)} aria-label="Années suivantes">▸</button>
+        </div>
+      </div>
+
+      <div className="timeline-wrap">
+        <ol className="timeline-scroll" ref={scroller} aria-label="Frise chronologique de 2006 à 2046" tabIndex={0}>
+          {items.slice(0, nowIndex === -1 ? items.length : nowIndex).map(node)}
+          <li className="timeline-now" aria-label="Aujourd'hui, 2026">
+            <div>Aujourd'hui<br /><strong>2026</strong><br /><small>vous êtes ici</small></div>
+          </li>
+          {nowIndex !== -1 && items.slice(nowIndex).map(node)}
+          <li id="frise-fin" className="timeline-now" style={{ color: 'var(--magenta)', borderColor: 'var(--magenta)' }}>
+            <div>2046<br /><small>fin du voyage</small></div>
+          </li>
+        </ol>
+      </div>
+
+      <p className="timeline-end glass">
+        Arrivé en 2046 ? <Link to="/livre-or">Laissez un souvenir dans le livre d'or</Link> pour les prochains visiteurs.
+      </p>
     </section>
   )
 }
