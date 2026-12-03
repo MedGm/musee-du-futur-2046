@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { useLocation } from 'react-router-dom'
 import { askChrono } from '../../api.js'
 import { nextChronoLine, DEFAULT_PREFS } from '../../lib/chronoSituations.js'
 import { LEGAL } from '../../legal.js'
@@ -26,6 +27,8 @@ export default function Chrono() {
   const [aiNoticeSeen, setAiNoticeSeen] = useState(false)
   const [peek, setPeek] = useState(true) // bulle courte quand Chrono est réduit
   const state = useRef({ seenRooms: [], said: [] })
+  const lastLineAt = useRef(0)
+  const { pathname } = useLocation()
   const prefsRef = useRef(prefs)
   prefsRef.current = prefs
 
@@ -39,8 +42,17 @@ export default function Chrono() {
     const line = nextChronoLine(event, prefsRef.current, state.current, r)
     if (event === 'enter-room' && r && !state.current.seenRooms.includes(r)) state.current.seenRooms.push(r)
     if (!state.current.said.includes(event)) state.current.said.push(event)
-    if (line) { setBubble(line); setPeek(true) }
+    if (line) { setBubble(line); setPeek(true); lastLineAt.current = Date.now() }
   }, [])
+
+  // Changement de page : la bulle de la page précédente disparaît (sauf si la nouvelle page vient de faire parler Chrono).
+  const firstPage = useRef(pathname)
+  useEffect(() => {
+    if (pathname === firstPage.current) return // première page : on garde le message d'accueil
+    firstPage.current = null
+    const t = setTimeout(() => { if (Date.now() - lastLineAt.current > 600) setPeek(false) }, 300)
+    return () => clearTimeout(t)
+  }, [pathname])
 
   useEffect(() => {
     if (!peek) return

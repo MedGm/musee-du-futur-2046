@@ -36,3 +36,6 @@
 .chrono-svg.is-talking .chrono-mouth { animation: chrono-talk .4s ease-in-out 4; transform-origin: 32px 45px; }
 @keyframes chrono-talk { 50% { transform: scaleY(.4); } }
 @keyframes chrono-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (max-width: 40rem) { /* sur téléphone, la bulle masque moins la page */
+  .chrono-peek { max-width: min(14rem, calc(100vw - 6.5rem)); font-size: .82rem; padding: .5rem .7rem; }
+}

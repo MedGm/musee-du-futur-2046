@@ -98,8 +98,8 @@ export default function Frise() {
       <div className="timeline-bar">
         <p className="timeline-legend"><span className="l-real">Réel</span><span className="l-imag">Souvenir du futur</span></p>
         <div className="timeline-controls">
-          <button type="button" className="button button-ghost" onClick={() => scrollBy(-1)} aria-label="Années précédentes">◂</button>
-          <button type="button" className="button button-ghost" onClick={() => scrollBy(1)} aria-label="Années suivantes">▸</button>
+          <button type="button" className="button button-ghost" onClick={() => scrollBy(-1)} aria-label="Années précédentes"><span aria-hidden="true">←</span></button>
+          <button type="button" className="button button-ghost" onClick={() => scrollBy(1)} aria-label="Années suivantes"><span aria-hidden="true">→</span></button>
         </div>
       </div>
 
