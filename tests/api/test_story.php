@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $exhibits = load_content()['exhibits'];
 $byId = array_column($exhibits, null, 'id');
-$CHARACTER_IDS = ['mokhismail', 'uoilas', 'caramel', 'banane'];
+$CHARACTER_IDS = ['abdoza', 'walis', 'caramel', 'banane'];
 $NEW_IDS = ['stage-eternel-2029', 'agi-2032', 'agent-banane-2033', 'convention-2040', 'enquete-2046'];
 $REQUIRED = ['title', 'year', 'room', 'summary', 'why', 'image', 'alt', 'credit'];
 

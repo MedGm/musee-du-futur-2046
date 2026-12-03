@@ -26,6 +26,6 @@ check('chrono question truncated', mb_strlen(chrono_messages('espace', str_repea
 $crSys = croupier_messages(get_exhibit('fusion-2039'), [])[0]['content'];
 check('croupier prompt is Agent Banane', str_contains($crSys, 'Agent Banane'));
 $chSys = chrono_messages('societe', 'Qui est le stagiaire ?')[0]['content'];
-check('chrono knows characters', str_contains($chSys, 'Mokhismail') && str_contains($chSys, 'Caramel'));
+check('chrono knows characters', str_contains($chSys, 'Abdoza') && str_contains($chSys, 'Caramel'));
 check('chrono sees dossier notes', str_contains($chSys, 'SIRET'));
 check('chrono prompt has no twist', preg_match('/jamais existé|costume de banane/iu', chrono_messages('secrete', 'x')[0]['content'] . $chSys) === 0);

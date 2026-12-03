@@ -11,11 +11,11 @@ import { CHARACTERS } from '../story/characters.js'
 // Salon VIP = dossier scellé, ouvert par le jackpot de la roulette. Il contient le twist du Dossier 2046 :
 // c'est la récompense de l'exploration, il n'apparaît nulle part ailleurs.
 const CLUES = [
-  'Agent Banane et Uoilas sont les deux seuls personnages du dossier en noir et blanc pur.',
+  'Agent Banane et Walis sont les deux seuls personnages du dossier en noir et blanc pur.',
   'Le sourire fixe de 72 heures pendant la négociation de la fusion, en 2039 : c’était un masque.',
   'Pourquoi une banane ? C’est le seul costume conforme au RGPD : aucun visage visible, donc aucune donnée biométrique.',
-  'L’enquête de Caramel concluait à « 97,3 % banane ». Les 2,7 % restants, c’était Uoilas.',
-  'Le visage flou sur la Lune, en 2045 : Uoilas était monté rendre visite à son stagiaire préféré.',
+  'L’enquête de Caramel concluait à « 97,3 % banane ». Les 2,7 % restants, c’était Walis.',
+  'Le visage flou sur la Lune, en 2045 : Walis était monté rendre visite à son stagiaire préféré.',
   'Le prompt que vous avez tapé ce soir ? C’est lui qui l’a lu. Et c’est lui qui vous a répondu en vous envoyant en 2046.',
 ]
 
@@ -46,12 +46,12 @@ export default function SalleSecrete() {
       <div className="reveal card-bristol">
         <div className="reveal-pins" aria-hidden="true">
           <Polaroid character={CHARACTERS.banane} size="md" tilt={-5} caption="« L'AGI », 2033" />
-          <Polaroid character={CHARACTERS.uoilas} size="md" tilt={6} caption="U. EPPILIPH, 2032" />
+          <Polaroid character={CHARACTERS.walis} size="md" tilt={6} caption="W. EPILPSI, 2032" />
           <Stamp className="reveal-stamp" tilt={-14}>Même personne</Stamp>
         </div>
         <div>
           <p className="lead">
-            En 2032, Uoilas Eppiliph n'a pas réussi à automatiser ses formulaires RGPD. Plutôt que de l'avouer, il a annoncé
+            En 2032, Walis Epilpsi n'a pas réussi à automatiser ses formulaires RGPD. Plutôt que de l'avouer, il a annoncé
             « l'AGI » au monde entier… puis il a enfilé un costume de banane. Pendant quatorze ans, il a répondu <strong>à la main</strong> à
             chaque prompt de la planète.
           </p>

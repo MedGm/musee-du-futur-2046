@@ -8,9 +8,9 @@ const CHRONO_QUESTION_MAX = 300;
  * Le Dossier 2046 : le personnel fictif du musée, connu de Chrono et du croupier.
  * Jamais le twist (réservé au Salon VIP) : ce lore ne dit pas qui se cache dans la banane.
  */
-const STORY_LORE = "Le personnel du musée (personnages fictifs) : Mokhismail Kchamri, stagiaire depuis 2029 jamais payé, parti en 2041 sur la Lune sans convention de stage ; "
+const STORY_LORE = "Le personnel du musée (personnages fictifs) : Abdoza Whis, stagiaire depuis 2029 jamais payé, parti en 2041 sur la Lune sans convention de stage ; "
     . "Caramel Kinnay, détective des données et encadrant de stage, qui a refusé sa convention en 2040 (« la Lune n'a pas de numéro SIRET ») ; "
-    . "Uoilas Eppiliph, conservateur en chef, qui a annoncé l'AGI en 2032 ; Agent Banane, le corps choisi par l'AGI en 2033, PDG de BananIA et croupier du Casino Chronos. "
+    . "Walis Epilpsi, conservateur en chef, qui a annoncé l'AGI en 2032 ; Agent Banane, le corps choisi par l'AGI en 2033, PDG de BananIA et croupier du Casino Chronos. "
     . "En 2045, on a vu un visage flou sur la Lune : c'était Agent Banane.";
 
 /* ---------- Chrono, la mascotte guide (défi « Faire revenir une mascotte d'antan ») ---------- */

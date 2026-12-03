@@ -3,7 +3,7 @@ import { CHARACTERS, witnessesOf, AI_PORTRAIT_NOTICE } from './characters.js'
 
 describe('personnel du Dossier 2046', () => {
   it('compte 4 personnages', () => {
-    expect(Object.keys(CHARACTERS).sort()).toEqual(['banane', 'caramel', 'mokhismail', 'uoilas'])
+    expect(Object.keys(CHARACTERS).sort()).toEqual(['abdoza', 'banane', 'caramel', 'walis'])
   })
 
   it('ignore les témoins inconnus', () => {
@@ -12,10 +12,10 @@ describe('personnel du Dossier 2046', () => {
     expect(witnessesOf({})).toEqual([])
   })
 
-  it('seuls Uoilas et Banane sont en noir et blanc pur (indice du twist)', () => {
-    expect(CHARACTERS.uoilas.photo).toBe('bw')
+  it('seuls Walis et Banane sont en noir et blanc pur (indice du twist)', () => {
+    expect(CHARACTERS.walis.photo).toBe('bw')
     expect(CHARACTERS.banane.photo).toBe('bw')
-    expect(CHARACTERS.mokhismail.photo).toBe('color')
+    expect(CHARACTERS.abdoza.photo).toBe('color')
     expect(CHARACTERS.caramel.photo).toBe('sepia')
   })
 

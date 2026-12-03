@@ -8,7 +8,7 @@ export default function Mentions() {
     <section className="legal">
       <h1>Mentions légales</h1>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
-      <StaffBox who="uoilas" title="Le mot du conservateur — Uoilas Eppiliph">
+      <StaffBox who="walis" title="Le mot du conservateur — Walis Epilpsi">
         Ici, tout est conforme. On refuse même les cookies au chocolat. Le texte ci-dessous, lui, est sérieux.
       </StaffBox>
 
@@ -33,7 +33,7 @@ export default function Mentions() {
         l'équipe peut retirer tout message illicite ou contraire au respect des personnes, sur simple signalement à l'adresse de contact.
       </p>
       <p>
-        Les personnages du dossier (Mokhismail Kchamri, Uoilas Eppiliph, Caramel Kinnay, Agent Banane) et leurs portraits sont fictifs ;
+        Les personnages du dossier (Abdoza Whis, Walis Epilpsi, Caramel Kinnay, Agent Banane) et leurs portraits sont fictifs ;
         les portraits ont été générés par une intelligence artificielle. Toute ressemblance avec des personnes existantes serait fortuite.
       </p>
 

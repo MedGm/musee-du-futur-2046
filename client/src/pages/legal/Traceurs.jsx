@@ -22,7 +22,7 @@ export default function Traceurs() {
   return (
     <section className="legal">
       <h1>Traceurs et stockage local</h1>
-      <StaffBox who="uoilas" title="Le mot du conservateur — Uoilas Eppiliph">
+      <StaffBox who="walis" title="Le mot du conservateur — Walis Epilpsi">
         Aucun cookie. Ni tiers, ni maison, ni au chocolat. Juste quelques notes rangées dans votre navigateur, listées ci-dessous.
       </StaffBox>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>

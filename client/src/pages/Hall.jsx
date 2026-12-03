@@ -7,8 +7,8 @@ import { CHARACTERS } from '../story/characters.js'
 
 // Accueil = couverture du « Dossier 2046 » : la prémisse, le personnel (douteux) du musée, les salles en intercalaires.
 const STAFF = [
-  { id: 'mokhismail', tilt: -3, line: 'Arrivé pour six mois en 2029. Toujours là. Toujours pas payé.' },
-  { id: 'uoilas', tilt: 2, line: 'A annoncé l’AGI au monde en 2032. Refuse même les cookies au chocolat.' },
+  { id: 'abdoza', tilt: -3, line: 'Arrivé pour six mois en 2029. Toujours là. Toujours pas payé.' },
+  { id: 'walis', tilt: 2, line: 'A annoncé l’AGI au monde en 2032. Refuse même les cookies au chocolat.' },
   { id: 'caramel', tilt: -2, line: 'Ne croit aucun chiffre sans source. Pas même les siens.' },
   { id: 'banane', tilt: 3, line: 'Corps officiel de l’AGI depuis 2033. Sourit. Beaucoup trop.' },
 ]
@@ -27,7 +27,7 @@ export default function Hall() {
             <p className="kicker">Nuit de l'Info 2026 · 20ᵉ édition</p>
             <h1 id="cover-title" className="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
             <p className="lead">
-              Vous avez tapé n'importe quoi dans le prompt de « l'AGI » d'Uoilas Eppiliph… et vous voilà le 4 décembre 2046.
+              Vous avez tapé n'importe quoi dans le prompt de « l'AGI » de Walis Epilpsi… et vous voilà le 4 décembre 2046.
               Vos souvenirs du futur s'effacent déjà : ce dossier les garde pour vous. Quarante ans de réussites de l'Humanité,
               celles qu'on a vécues, celles qui nous attendent, et les gens un peu bizarres qui étaient là.
             </p>
@@ -38,7 +38,7 @@ export default function Hall() {
             </p>
           </div>
           <div className="cover-pins" aria-hidden="true">
-            <Polaroid character={CHARACTERS.uoilas} size="md" tilt={-6} caption="U. EPPILIPH, 2032" />
+            <Polaroid character={CHARACTERS.walis} size="md" tilt={-6} caption="W. EPILPSI, 2032" />
             <Polaroid character={CHARACTERS.banane} size="md" tilt={7} caption="« L'AGI », 2033 ?" />
             <Stamp className="cover-stamp" tilt={-12}>Classé 2046</Stamp>
           </div>

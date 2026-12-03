@@ -1,27 +1,27 @@
 // Le Dossier 2046 : le personnel du musée. Personnages fictifs, portraits générés par IA.
-// photo : traitement d'archive. Uoilas et Agent Banane sont les deux seuls en noir et blanc pur (indice du twist).
+// photo : traitement d'archive. Walis et Agent Banane sont les deux seuls en noir et blanc pur (indice du twist).
 export const AI_PORTRAIT_NOTICE = 'Portrait généré par IA — personnage fictif'
 
 const portrait = (id) => `img/characters/${id}.webp`
 
 export const CHARACTERS = {
-  mokhismail: {
-    id: 'mokhismail',
-    name: 'Mokhismail Kchamri',
+  abdoza: {
+    id: 'abdoza',
+    name: 'Abdoza Whis',
     role: 'Stagiaire du musée depuis 2029',
-    caption: 'M. KCHAMRI · STAGIAIRE',
+    caption: 'A. WHIS · STAGIAIRE',
     photo: 'color',
-    img: portrait('mokhismail'),
-    alt: 'Portrait de Mokhismail Kchamri, jeune homme souriant aux cheveux bouclés et lunettes (généré par IA, personnage fictif)',
+    img: portrait('abdoza'),
+    alt: 'Portrait d’Abdoza Whis, jeune homme souriant aux cheveux bouclés et lunettes (généré par IA, personnage fictif)',
   },
-  uoilas: {
-    id: 'uoilas',
-    name: 'Uoilas Eppiliph',
+  walis: {
+    id: 'walis',
+    name: 'Walis Epilpsi',
     role: 'Conservateur en chef, créateur de « l’AGI »',
-    caption: 'U. EPPILIPH · CONSERVATEUR',
+    caption: 'W. EPILPSI · CONSERVATEUR',
     photo: 'bw',
-    img: portrait('uoilas'),
-    alt: 'Portrait en noir et blanc d’Uoilas Eppiliph, jeune homme souriant aux cheveux bouclés (généré par IA, personnage fictif)',
+    img: portrait('walis'),
+    alt: 'Portrait en noir et blanc de Walis Epilpsi, jeune homme souriant aux cheveux bouclés (généré par IA, personnage fictif)',
   },
   caramel: {
     id: 'caramel',
