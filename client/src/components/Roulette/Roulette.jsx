@@ -23,9 +23,15 @@ export default function Roulette() {
     loadContent().then((d) => setExhibits(d.exhibits)).catch(() => {})
     const onTokens = (e) => setTokens(e.detail)
     const onVisit = (e) => { if (earnToken(e.detail.exhibitId)) setEarned('+1 jeton !') }
+    const onOpen = () => setOpen(true)
     window.addEventListener('musee:tokens', onTokens)
     window.addEventListener('musee:visit', onVisit)
-    return () => { window.removeEventListener('musee:tokens', onTokens); window.removeEventListener('musee:visit', onVisit) }
+    window.addEventListener('musee:open-roulette', onOpen)
+    return () => {
+      window.removeEventListener('musee:tokens', onTokens)
+      window.removeEventListener('musee:visit', onVisit)
+      window.removeEventListener('musee:open-roulette', onOpen)
+    }
   }, [])
   useEffect(() => { if (earned) { const t = setTimeout(() => setEarned(''), 2500); return () => clearTimeout(t) } }, [earned])
 
@@ -40,7 +46,7 @@ export default function Roulette() {
     await new Promise((res) => setTimeout(res, reducedMotion() ? 0 : SPIN_MS))
     if (r.kind === 'jackpot') {
       unlockSecret()
-      setResult({ kind: 'jackpot', line: 'JACKPOT ! Faites vos jeux… la salle secrète vous est ouverte.' })
+      setResult({ kind: 'jackpot', line: 'JACKPOT ! Faites vos jeux… le Salon VIP vous est ouvert.' })
     } else {
       const ex = drawn
       setResult({ kind: 'exhibit', exhibit: ex, line: '« Rien ne va plus… » Le croupier réfléchit…' })
@@ -79,7 +85,7 @@ export default function Roulette() {
           <div aria-live="polite" className="roulette-result">
             {result && <p className="croupier">🎩 {result.line}</p>}
             {result?.kind === 'exhibit' && <p><Link to={`/fiche/${result.exhibit.id}`} onClick={() => setOpen(false)}>Voir la fiche : {result.exhibit.title} ({result.exhibit.year})</Link></p>}
-            {result?.kind === 'jackpot' && <p><Link to="/salle-secrete" onClick={() => setOpen(false)}>Entrer dans la salle secrète</Link></p>}
+            {result?.kind === 'jackpot' && <p><Link to="/salle-secrete" onClick={() => setOpen(false)}>Entrer dans le Salon VIP</Link></p>}
           </div>
         </section>
       )}

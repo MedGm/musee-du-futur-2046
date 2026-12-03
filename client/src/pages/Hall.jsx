@@ -25,6 +25,7 @@ export default function Hall() {
           </p>
           <p className="cta">
             <Link className="button" to="/frise">Lancer le voyage ▸</Link>
+            <Link className="button button-ghost" to="/casino">🎰 Casino Chronos</Link>
             <Link className="button button-ghost" to="/livre-or">Livre d'or</Link>
           </p>
         </div>
@@ -48,8 +49,8 @@ export default function Hall() {
           ))}
           <li>
             <Link to="/salle-secrete" className="room-tile glass" style={{ '--c': '#ff4fd8' }}>
-              <strong>🔒 Salle secrète</strong>
-              <span>Ouverte uniquement par le jackpot de la roulette du temps.</span>
+              <strong>🔒 Salon VIP</strong>
+              <span>Ouvert uniquement par le jackpot de la roulette du temps.</span>
               <span className="room-count">accès restreint</span>
             </Link>
           </li>
@@ -60,7 +61,9 @@ export default function Hall() {
         <h2 id="visite-titre">Comment visiter</h2>
         <ul>
           <li><strong>Chrono</strong>, votre guide venu de 2046 (en bas à gauche), répond à vos questions sur chaque salle. Vous pouvez le faire taire à tout moment.</li>
-          <li>Chaque fiche visitée vous rapporte un <strong>jeton</strong> pour la <strong>roulette du temps</strong> (en bas à droite). Le jackpot ouvre la salle secrète.</li>
+          <li>Chaque fiche visitée vous rapporte un <strong>jeton</strong> et devient une <strong>carte</strong> de votre collection.</li>
+          <li>Misez vos jetons au <Link to="/casino"><strong>Casino Chronos</strong></Link> : démasquez les bluffs du croupier IA, abattez une main de cartes-inventions et recevez la Une de votre 2046. Aucun argent réel.</li>
+          <li>La <strong>roulette du temps</strong> (en bas à droite) tire une invention au hasard ; son jackpot ouvre le Salon VIP.</li>
           <li>Ce musée ne dépose aucun cookie et ne vous piste pas : <Link to="/stats">ses statistiques sont publiques</Link>.</li>
         </ul>
       </section>

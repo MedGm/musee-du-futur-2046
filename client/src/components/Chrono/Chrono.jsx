@@ -10,6 +10,8 @@ import './chrono.css'
 // utilisable au clavier, sans son, animations coupées si prefers-reduced-motion. Mode Clippy = démonstration de ce qu'il ne faut pas faire.
 const PREFS_KEY = 'musee.chrono'
 const IDLE_MS = 45000
+const PEEK_MS = 9000
+const GREETING = 'Bonjour ! Je suis Chrono, je viens de 2046. Clique sur moi pour me poser une question.'
 
 function loadPrefs() {
   try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') } } catch { return DEFAULT_PREFS }
@@ -22,6 +24,7 @@ export default function Chrono() {
   const [question, setQuestion] = useState('')
   const [thinking, setThinking] = useState(false)
   const [aiNoticeSeen, setAiNoticeSeen] = useState(false)
+  const [peek, setPeek] = useState(true) // bulle courte quand Chrono est réduit
   const state = useRef({ seenRooms: [], said: [] })
   const prefsRef = useRef(prefs)
   prefsRef.current = prefs
@@ -36,8 +39,14 @@ export default function Chrono() {
     const line = nextChronoLine(event, prefsRef.current, state.current, r)
     if (event === 'enter-room' && r && !state.current.seenRooms.includes(r)) state.current.seenRooms.push(r)
     if (!state.current.said.includes(event)) state.current.said.push(event)
-    if (line) setBubble(line)
+    if (line) { setBubble(line); setPeek(true) }
   }, [])
+
+  useEffect(() => {
+    if (!peek) return
+    const t = setTimeout(() => setPeek(false), PEEK_MS)
+    return () => clearTimeout(t)
+  }, [peek, bubble])
 
   // Situations : entrée dans une salle, fiche visitée, fin de frise, roulette, livre d'or, inactivité
   useEffect(() => {
@@ -81,11 +90,20 @@ export default function Chrono() {
   }
 
   if (prefs.minimized) {
+    const open = () => updatePrefs({ minimized: false })
+    const peekText = prefs.muted && !prefs.clippy ? null : bubble?.text ?? GREETING
     return (
       <div className="chrono chrono-min">
-        <button type="button" className="chrono-fab" onClick={() => updatePrefs({ minimized: false })} aria-label="Ouvrir Chrono, le guide">
-          <ChronoSvg />
+        <button type="button" className="chrono-fab" onClick={open} aria-label="Ouvrir Chrono, le guide">
+          <ChronoSvg talking={peek && !!peekText} />
         </button>
+        <div aria-live="polite">
+          {peek && peekText && (
+            <button type="button" className={`chrono-peek ${prefs.clippy ? 'is-clippy' : ''}`} onClick={open}>
+              {peekText}
+            </button>
+          )}
+        </div>
       </div>
     )
   }

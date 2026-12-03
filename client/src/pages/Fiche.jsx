@@ -40,7 +40,7 @@ export default function Fiche() {
   return (
     <article className="fiche">
       <p className="breadcrumb">
-        <Link to="/">Hall</Link> › {e.room === 'secrete' ? <Link to="/salle-secrete">Salle secrète</Link> : <Link to={`/salle/${e.room}`}>{roomName(data?.rooms, e.room)}</Link>}
+        <Link to="/">Hall</Link> › {e.room === 'secrete' ? <Link to="/salle-secrete">Salon VIP</Link> : <Link to={`/salle/${e.room}`}>{roomName(data?.rooms, e.room)}</Link>}
       </p>
       {parcours && (
         <section className="fiche-parcours glass" aria-label="Votre visite personnalisée">

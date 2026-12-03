@@ -1,5 +1,19 @@
 # Musée du Futur 2006–2046 — TryCatch, Nuit de l'Info 2026
 
+**Site en ligne : https://nuit-info.univ-brest.fr/~team4/** — équipe TryCatch (UBO, Brest), sujet national « Musée des réussites de l'Humanité 2006–2046 ».
+
+## Où trouver chaque défi
+
+| Défi | Dans le site | Documents |
+|---|---|---|
+| **All in sur l'expérience utilisateur** (CGI) | [Casino Chronos](https://nuit-info.univ-brest.fr/~team4/#/casino) : Vrai ou Bluff (croupier IA), Main du Futur (Une de journal écrite par l'IA), roulette, 10 références casino | [Guide du jury (PDF)](docs/cgi/guide-jury.pdf) · [source](docs/cgi/guide-jury.md) |
+| **IA qu'à demander** (Cyberg) | Serveur MCP qui interroge le musée en ligne | [`mcp/README.md`](mcp/README.md) |
+| **Data Detective** (BGH) | [Statistiques publiques](https://nuit-info.univ-brest.fr/~team4/#/stats) et [Confiance](https://nuit-info.univ-brest.fr/~team4/#/confiance) | `api/stats.php`, `client/src/lib/trust.js` |
+| **Faire revenir une mascotte d'antan** (CESI) | Chrono, le guide en bas à gauche (mode Clippy dans ses réglages) | `client/src/components/Chrono/`, `client/src/lib/chronoSituations.js` |
+| **Conforme by design** (IUT Bayonne) | [Mentions](https://nuit-info.univ-brest.fr/~team4/#/legal/mentions), [Confidentialité](https://nuit-info.univ-brest.fr/~team4/#/legal/confidentialite), [Traceurs](https://nuit-info.univ-brest.fr/~team4/#/legal/traceurs) — aucun cookie | [`docs/conforme/rendu.md`](docs/conforme/rendu.md) |
+
+**Architecture :** front React 19 + Vite (`client/`), API PHP 8 sans framework (`api/`, une page par route, logique dans `api/lib/`), MySQL, IA OpenAI ou Groq appelée **uniquement côté serveur** (`api/lib/llm.php`) avec repli écrit à la main si elle ne répond pas.
+
 Design : `docs/superpowers/specs/2026-12-03-musee-2046-design.md` — Plan : `docs/superpowers/plans/2026-12-03-musee-2046.md`
 (contrats partagés : section « Shared Contracts » du plan).
 

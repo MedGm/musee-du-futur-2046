@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { spin, JACKPOT_P, getTokens, earnToken, spendToken, resetTokens, sectorFor, wheelAngle } from './roulette.js'
+import { spin, JACKPOT_P, getTokens, earnToken, spendToken, resetTokens, sectorFor, wheelAngle, addTokens, spendTokens } from './roulette.js'
 
 // localStorage minimal pour l'environnement node
 globalThis.localStorage = (() => {
@@ -57,5 +57,26 @@ describe('wheel landing', () => {
     }
     const a1 = wheelAngle(0, 2)
     expect(wheelAngle(a1, 2)).toBeGreaterThan(a1 + 4 * 360 - 1)
+  })
+})
+
+describe('addTokens', () => {
+  beforeEach(() => { localStorage.clear() })
+  it('adds n tokens, ignores n <= 0', () => {
+    addTokens(3)
+    expect(getTokens().count).toBe(3)
+    addTokens(0); addTokens(-2)
+    expect(getTokens().count).toBe(3)
+  })
+  it('keeps earnedFrom', () => {
+    earnToken('a'); addTokens(2)
+    expect(getTokens()).toEqual({ count: 3, earnedFrom: ['a'] })
+  })
+  it('spendTokens refuses more than balance and spends nothing', () => {
+    addTokens(2)
+    expect(spendTokens(3)).toBe(false)
+    expect(getTokens().count).toBe(2)
+    expect(spendTokens(2)).toBe(true)
+    expect(getTokens().count).toBe(0)
   })
 })

@@ -1,15 +1,26 @@
 import { useEffect } from 'react'
-import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useHit } from '../hooks/useHit.js'
 import Chrono from './Chrono/Chrono.jsx'
 import Roulette from './Roulette/Roulette.jsx'
 import Starfield from './Starfield.jsx'
+import KonamiJackpot from './Casino/KonamiJackpot.jsx'
+import { loadContent } from '../hooks/useContent.js'
 
 // Squelette commun : lien d'évitement, navigation, <main id="contenu">, pied de page légal,
 // fond étoilé, transitions de page, mesure d'audience (useHit), Chrono et Roulette sur toutes les pages.
 export default function Layout() {
   useHit()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  // Mode « Tapis vert » : la maison choisit pour vous une fiche au hasard.
+  async function tapisVert() {
+    try {
+      const { exhibits } = await loadContent()
+      navigate(`/fiche/${exhibits[Math.floor(Math.random() * exhibits.length)].id}`)
+    } catch { /* contenu indisponible */ }
+  }
 
   // À chaque changement de page : retour en haut et focus sur le contenu (lecteurs d'écran).
   useEffect(() => {
@@ -29,8 +40,10 @@ export default function Layout() {
           <ul>
             <li><NavLink to="/frise">Frise</NavLink></li>
             <li><NavLink to="/salle/espace">Salles</NavLink></li>
+            <li><NavLink to="/casino">Casino</NavLink></li>
             <li><NavLink to="/livre-or">Livre d'or</NavLink></li>
             <li><NavLink to="/stats">Statistiques</NavLink></li>
+            <li><button type="button" className="tapis-vert" onClick={tapisVert} title="Mode aléatoire : une fiche au hasard">🎲 Tapis vert</button></li>
           </ul>
         </nav>
       </header>
@@ -53,6 +66,7 @@ export default function Layout() {
       </footer>
       <Chrono />
       <Roulette />
+      <KonamiJackpot />
     </>
   )
 }

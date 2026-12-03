@@ -1,0 +1,115 @@
+/* ---------- Casino Chronos ---------- */
+/* Curseur en forme de jeton (SVG inline : aucune ressource externe) */
+.casino-page { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='12' fill='%23ffd166' stroke='%23b8860b' stroke-width='3' stroke-dasharray='4 3'/%3E%3Ccircle cx='14' cy='14' r='6' fill='none' stroke='%2305040f' stroke-width='2'/%3E%3C/svg%3E") 14 14, auto; }
+.casino-page button, .casino-page a, .casino-page label { cursor: pointer; }
+
+.casino-hero {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem; align-items: center; padding: 1.5rem; border-radius: 24px;
+  background: radial-gradient(ellipse at top, rgba(15, 81, 50, .55), transparent 70%), rgba(11, 10, 36, .6);
+  border: 1px solid rgba(61, 255, 168, .35); box-shadow: inset 0 0 60px rgba(15, 81, 50, .5);
+}
+.casino-hero h1 { margin: 0 0 .5rem; }
+.croupier-avatar { filter: drop-shadow(0 0 14px rgba(34, 228, 255, .45)); }
+.casino-bank { text-align: center; min-width: 9rem; }
+.casino-bank strong { font-family: var(--font-display); font-size: 2rem; color: var(--gold); text-shadow: 0 0 12px rgba(255, 209, 102, .7); }
+.chip-stack { position: relative; height: 4.5rem; width: 3.2rem; margin: 0 auto; }
+.chip-stack span {
+  position: absolute; left: 0; bottom: calc(var(--i) * 6px); width: 3.2rem; height: 1rem; border-radius: 50%;
+  background: radial-gradient(ellipse, var(--gold) 50%, #b8860b 52% 60%, var(--gold) 62%); box-shadow: 0 2px 0 #8a6508;
+  animation: chip-drop .4s cubic-bezier(.3, 1.4, .6, 1) both; animation-delay: calc(var(--i) * 60ms);
+}
+@keyframes chip-drop { from { transform: translateY(-40px); opacity: 0; } }
+.casino-rules { margin: 1rem 0 1.5rem; }
+.casino-tables { display: grid; gap: 1.5rem; }
+.casino-table { padding: 1.5rem; border-color: rgba(61, 255, 168, .3); background: linear-gradient(160deg, rgba(15, 81, 50, .35), rgba(11, 10, 36, .6)); }
+.table-head h2 { margin: 0 0 .4rem; color: var(--gold); text-shadow: 0 0 10px rgba(255, 209, 102, .5); }
+.casino-exit { margin-top: 2rem; }
+
+/* Vrai ou Bluff */
+.bluff-round { display: grid; grid-template-columns: auto 1fr; gap: 1rem 1.5rem; align-items: start; margin-top: 1rem; }
+.bluff-round .bet, .bluff-round .bluff-actions, .bluff-round > p { grid-column: 1 / -1; }
+.playing-card {
+  position: relative; width: 11rem; min-height: 15rem; padding: 2.2rem 1rem; border-radius: 14px; display: grid; place-items: center; text-align: center;
+  background: linear-gradient(160deg, #f4f1ea, #d9d4ff); color: #12112a; box-shadow: 0 0 20px rgba(255, 255, 255, .25), 0 10px 30px rgba(0, 0, 0, .5);
+  animation: card-flip .5s ease-out;
+}
+.playing-card strong { font-family: var(--font-display); font-size: .95rem; }
+.pc-corner { position: absolute; top: .5rem; left: .7rem; font-family: var(--font-display); font-weight: 800; color: #b02a37; }
+.pc-bottom { top: auto; left: auto; bottom: .5rem; right: .7rem; }
+@keyframes card-flip { from { transform: rotateY(90deg); } }
+.croupier-line { margin: 0; padding: .8rem 1rem; border-left: 3px solid var(--magenta); background: rgba(255, 79, 216, .08); border-radius: 0 12px 12px 0; font-style: italic; }
+.croupier-claim { display: block; font-style: normal; font-family: var(--font-display); color: var(--gold); margin-bottom: .3rem; }
+.bet { border: none; padding: 0; margin: 0; display: flex; gap: .6rem; flex-wrap: wrap; }
+.bet legend { font-family: var(--font-display); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .4rem; }
+.chip-choice { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; border: 2px dashed var(--gold); color: var(--gold); }
+.chip-choice.is-on { background: var(--gold); color: #05040f; }
+.chip-choice input { accent-color: var(--magenta); }
+.bluff-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.bluff-result, .hand-result { margin-top: 1rem; padding: 1rem 1.25rem; border-radius: 14px; border: 1px solid var(--glass-border); }
+.is-win { border-color: var(--gold); box-shadow: 0 0 24px rgba(255, 209, 102, .35); }
+.is-lose { border-color: rgba(255, 79, 216, .5); }
+.result-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 .5rem; color: var(--gold); }
+.streak { margin-top: 1rem; }
+
+/* Main du Futur */
+.hand-rules { margin: .5rem 0 1rem; } .hand-rules summary { cursor: pointer; color: var(--accent-2); }
+.card-album { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+.tcg-card {
+  --suit: var(--cyan);
+  width: 100%; min-height: 11rem; display: flex; flex-direction: column; justify-content: space-between; gap: .4rem; padding: .7rem; text-align: left;
+  font: inherit; color: var(--text); border-radius: 12px; border: 2px solid color-mix(in srgb, var(--suit) 55%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--suit) 22%, #0b0a24), #0b0a24); transition: transform .2s, box-shadow .2s;
+}
+.tcg-card[aria-pressed='true'] { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--gold), 0 0 24px rgba(255, 209, 102, .5); }
+.tcg-card:hover { transform: translateY(-4px); }
+.tcg-top { display: flex; justify-content: space-between; font-family: var(--font-display); font-size: .75rem; color: var(--suit); }
+.tcg-title { font-weight: 700; font-size: .85rem; line-height: 1.3; }
+.tcg-rarity { font-family: var(--font-display); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.rarity-rare { background-image: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .12) 50%, transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--suit) 22%, #0b0a24), #0b0a24); }
+.rarity-legend { border-color: var(--gold); box-shadow: 0 0 16px rgba(255, 209, 102, .4); }
+.suit-sante { --suit: #ff6fa8; } .suit-climat { --suit: #3dffa8; } .suit-espace { --suit: #22e4ff; } .suit-numerique { --suit: #a98bff; } .suit-societe { --suit: #ffd166; } .suit-secrete { --suit: #ff4fd8; }
+
+/* Le Chronos — Une de 2046 (papier, contraste élevé) */
+.newspaper-wrap { margin-top: 1.5rem; }
+.newspaper {
+  max-width: 46rem; margin: 0 auto; padding: 2rem 2.2rem; background: #f4ecd8; color: #1a1712; border-radius: 4px;
+  font-family: Georgia, 'Times New Roman', serif; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); transform: rotate(-.6deg);
+}
+.np-masthead { border-bottom: 4px double #1a1712; padding-bottom: .6rem; text-align: center; }
+.np-meta { display: flex; justify-content: space-between; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; margin: 0; }
+.np-title { font-family: var(--font-display); font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 800; margin: .3rem 0; letter-spacing: .06em; }
+.np-tagline { font-style: italic; margin: 0; font-size: .85rem; }
+.np-headline { font-family: Georgia, serif; font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.15; margin: 1rem 0 .5rem; letter-spacing: 0; }
+.np-subhead { font-size: 1.1rem; font-style: italic; margin: 0 0 1rem; }
+.np-columns { columns: 2 16rem; column-gap: 1.5rem; column-rule: 1px solid #b9ad92; text-align: justify; line-height: 1.55; }
+.np-columns p { margin: 0; }
+.np-columns p::first-letter { float: left; font-size: 3.2rem; line-height: .9; padding-right: .4rem; font-weight: 700; }
+.np-quote { margin: 1.2rem 0; padding: .6rem 1rem; border-left: 4px solid #1a1712; font-size: 1.1rem; font-style: italic; }
+.np-footer { border-top: 1px solid #1a1712; padding-top: .5rem; font-size: .75rem; }
+.np-actions { text-align: center; margin-top: 1.2rem; }
+
+/* Pluie de jetons (jackpot Konami) */
+.chip-rain { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.chip-rain span {
+  position: absolute; top: -3rem; left: var(--x); width: 2rem; height: 2rem; border-radius: 50%;
+  background: radial-gradient(circle, var(--gold) 50%, #b8860b 52% 60%, var(--gold) 62%); box-shadow: 0 0 12px rgba(255, 209, 102, .8);
+  animation: chip-fall var(--d) linear forwards; animation-delay: var(--delay);
+}
+@keyframes chip-fall { to { transform: translateY(110vh) rotate(720deg); } }
+.jackpot-banner {
+  position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); z-index: 91; padding: 1.25rem 2rem; border-radius: 20px;
+  font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2.6rem); background: rgba(5, 4, 15, .9); border: 2px solid var(--gold);
+  color: var(--gold); text-shadow: 0 0 18px rgba(255, 209, 102, .9); box-shadow: 0 0 40px rgba(255, 209, 102, .5); text-align: center;
+}
+
+@media (max-width: 52rem) {
+  .casino-hero { grid-template-columns: 1fr; text-align: center; }
+  .croupier-avatar { margin: 0 auto; }
+  .bluff-round { grid-template-columns: 1fr; }
+  .playing-card { margin: 0 auto; }
+}
+@media print {
+  body * { visibility: hidden; }
+  .newspaper, .newspaper * { visibility: visible; }
+  .newspaper { position: absolute; left: 0; top: 0; transform: none; box-shadow: none; }
+}
