@@ -1,13 +1,13 @@
 # Conforme by design — Dossier de rendu (TryCatch)
 
 > Source du PDF (4 pages max). Exporter : `pandoc docs/conforme/rendu.md -o conforme-trycatch.pdf` (ou impression navigateur).
-> TODO(C/D) avant dépôt : remplacer `~teamX`, l'email de contact, ajouter les captures, vérifier la garantie du transfert Groq.
+> TODO(C/D) avant dépôt : remplacer `~team4`, l'email de contact, ajouter les captures, vérifier la garantie du transfert Groq.
 
 ## 1. Accès pour le jury
 
-- **Site** : https://nuit-info.univ-brest.fr/~teamX/
-- **Statistiques (lecture publique, sans compte)** : https://nuit-info.univ-brest.fr/~teamX/#/stats
-- **Page proposée pour la visite témoin** : https://nuit-info.univ-brest.fr/~teamX/#/fiche/base-lunaire-2041
+- **Site** : https://nuit-info.univ-brest.fr/~team4/
+- **Statistiques (lecture publique, sans compte)** : https://nuit-info.univ-brest.fr/~team4/#/stats
+- **Page proposée pour la visite témoin** : https://nuit-info.univ-brest.fr/~team4/#/fiche/base-lunaire-2041
   → elle apparaît dans « Dernières pages vues » de `/stats` dès la visite (bouton « actualisez cette liste »).
 - **Documents** : `#/legal/mentions`, `#/legal/confidentialite`, `#/legal/traceurs`
 - **Code source** : https://github.com/MedGm/musee-du-futur-2046 (fichiers cités entre parenthèses ci-dessous)

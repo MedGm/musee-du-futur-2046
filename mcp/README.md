@@ -34,7 +34,7 @@ Ajoutez dans `claude_desktop_config.json` (Réglages → Développeur → Modifi
     "musee-du-futur": {
       "command": "node",
       "args": ["/CHEMIN/ABSOLU/musee-du-futur-2046/mcp/dist/index.js"],
-      "env": { "MUSEE_API": "https://nuit-info.univ-brest.fr/~teamX/api" }
+      "env": { "MUSEE_API": "https://nuit-info.univ-brest.fr/~team4/api" }
     }
   }
 }
@@ -45,7 +45,7 @@ Redémarrez Claude Desktop : l'icône d'outils doit lister les 4 outils du musé
 ### Claude Code
 
 ```bash
-claude mcp add musee-du-futur --env MUSEE_API=https://nuit-info.univ-brest.fr/~teamX/api -- node /CHEMIN/ABSOLU/musee-du-futur-2046/mcp/dist/index.js
+claude mcp add musee-du-futur --env MUSEE_API=https://nuit-info.univ-brest.fr/~team4/api -- node /CHEMIN/ABSOLU/musee-du-futur-2046/mcp/dist/index.js
 ```
 
 ### Cursor / VS Code

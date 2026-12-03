@@ -1,8 +1,8 @@
 // Coordonnées utilisées par toutes les pages légales — à tenir à jour ici, une seule fois.
-// TODO(C) : remplacer CONTACT_EMAIL par l'adresse d'équipe créée pour l'occasion, et SITE_URL par l'URL ~teamX.
+// TODO(C) : remplacer CONTACT_EMAIL par l'adresse d'équipe créée pour l'occasion (SITE_URL déjà réglé sur ~team4).
 export const LEGAL = {
   SITE_NAME: 'Musée du Futur 2006–2046',
-  SITE_URL: 'https://nuit-info.univ-brest.fr/~teamX/',
+  SITE_URL: 'https://nuit-info.univ-brest.fr/~team4/',
   TEAM: 'TryCatch',
   MEMBERS: 'EL GORRIM Mohamed, ELAMRI Abderrafea, KCHIBAL Ismail, LYAMANI Ismail',
   DIRECTOR: 'EL GORRIM Mohamed',

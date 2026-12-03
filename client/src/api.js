@@ -1,4 +1,4 @@
-// Contrat front <-> API PHP. Chemins relatifs : marche en dev (proxy Vite) et sous /~teamX/.
+// Contrat front <-> API PHP. Chemins relatifs : marche en dev (proxy Vite) et sous /~team4/.
 // Chaque fonction renvoie le JSON parsé ou lève Error(message en français).
 
 const BASE = 'api/'
