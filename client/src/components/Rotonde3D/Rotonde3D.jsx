@@ -5,7 +5,7 @@ import {
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { getEraYear } from '../../lib/era.js'
-import { makeHall, makeGoldenBanana, piecesFor, skyOf } from './scene.js'
+import { makeHall, piecesFor, skyOf } from './scene.js'
 import { fitHeight, loadModel, loadSky } from './assets.js'
 import { HALL, clampToHall, stepPlayer } from './roam.js'
 import './rotonde.css'
@@ -79,9 +79,6 @@ export default function Rotonde3D({ exhibits }) {
     if (import.meta.env.DEV) window.__rotonde = { renderer, scene, sun, camera } // outil de mesure en développement
     const hall = makeHall()
     scene.add(hall)
-    const banana = makeGoldenBanana()
-    banana.position.set(-5.6, 0, -4.2)
-    scene.add(banana)
     const floating = new Group() // horloges et chandelier qui flottent
     scene.add(floating)
     const frames = new Group()

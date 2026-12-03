@@ -236,23 +236,4 @@ export function makeHall() {
   return g
 }
 
-/** Petite statue dorée d'Agent Banane (métal or qui reflète le ciel). */
-export function makeGoldenBanana() {
-  const gold = new MeshStandardMaterial({ color: '#e8b33a', metalness: 1, roughness: .18 })
-  const g = new Group()
-  const profile = []
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24
-    profile.push(new Vector2(.05 + Math.sin(t * Math.PI) * .32 + (t < .15 ? .08 : 0), t * 2.4))
-  }
-  const body = new Mesh(new LatheGeometry(profile, 40), gold)
-  body.rotation.z = -.18
-  body.castShadow = true
-  const ped = new Mesh(new CylinderGeometry(.55, .65, .9, 40), new MeshStandardMaterial({ color: '#1d1a16', roughness: .4 }))
-  ped.position.y = .45
-  body.position.y = .9
-  g.add(ped, body, blobShadow(1.8))
-  return g
-}
-
 export { Color }

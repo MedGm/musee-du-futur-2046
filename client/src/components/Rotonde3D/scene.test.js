@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { skyOf, piecesFor, SKIES, makeHall, makeGoldenBanana } from './scene.js'
+import { skyOf, piecesFor, SKIES, makeHall } from './scene.js'
 
 const ex = (id, year, extra = {}) => ({ id, year, room: 'espace', secret: false, ...extra })
 
@@ -24,7 +24,6 @@ describe('rotonde 3D', () => {
     h.traverse((o) => { if (o.isMesh) meshes += o.isInstancedMesh ? o.count : 1 })
     expect(meshes).toBeGreaterThan(60) // 14 colonnes × 4 pièces + 34 marches + sol, socle…
     expect(() => h.userData.recolor(skyOf(2026))).not.toThrow()
-    expect(makeGoldenBanana().children.length).toBeGreaterThanOrEqual(2)
   })
 
   it('2006 ressemble à une vieille photo, 2046 est lumineux', () => {
