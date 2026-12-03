@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { askChrono } from '../../api.js'
 import { nextChronoLine, DEFAULT_PREFS } from '../../lib/chronoSituations.js'
+import { LEGAL } from '../../legal.js'
 import ChronoSvg from './ChronoSvg.jsx'
 import './chrono.css'
 
@@ -109,7 +110,7 @@ export default function Chrono() {
           placeholder={room ? 'Une question sur cette salle ?' : 'Une question sur le musée ?'} />
         <button type="submit" className="button" disabled={thinking || !question.trim()}>{thinking ? '…' : 'Demander'}</button>
       </form>
-      {!aiNoticeSeen && <p className="hint chrono-notice">Les questions sont envoyées à l'IA Groq (États-Unis) et ne sont pas conservées. N'y mettez pas d'informations personnelles.</p>}
+      {!aiNoticeSeen && <p className="hint chrono-notice">Les questions sont envoyées à l'IA {LEGAL.AI_PROCESSOR} ({LEGAL.AI_COUNTRY}) et ne sont pas conservées par le musée. N'y mettez pas d'informations personnelles.</p>}
 
       <details className="chrono-settings">
         <summary>Réglages de Chrono</summary>

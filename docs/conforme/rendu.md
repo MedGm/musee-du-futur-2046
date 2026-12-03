@@ -1,7 +1,7 @@
 # Conforme by design — Dossier de rendu (TryCatch)
 
 > Source du PDF (4 pages max). Exporter : `pandoc docs/conforme/rendu.md -o conforme-trycatch.pdf` (ou impression navigateur).
-> TODO(C/D) avant dépôt : remplacer `~team4`, l'email de contact, ajouter les captures, vérifier la garantie du transfert Groq.
+> TODO(C/D) avant dépôt : remplacer `~team4`, l'email de contact, ajouter les captures, vérifier la garantie du transfert vers OpenAI.
 
 ## 1. Accès pour le jury
 
@@ -21,7 +21,7 @@ Responsable : équipe TryCatch (étudiants UBO), contact : `<email équipe>`. H�
 | 1 | Mesure d'audience | page (`#/…`), date-heure, `visit_hash` = SHA-256(IP + user-agent + sel aléatoire du jour) | Compter visites et fiches les plus vues | Intérêt légitime 6.1.f | 30 j, purge auto | Équipe ; agrégats publics | `api/hit.php`, `api/lib/visit.php` |
 | 2 | Livre d'or | pseudo facultatif, message, date, origine (web/MCP) | Exposer les messages des visiteurs | Consentement 6.1.a (publication volontaire) | 12 mois max | Public | `api/guestbook.php` |
 | 3 | Journal Data Detective | décision, motif, classements avant/après, date | Traçabilité des corrections | Intérêt légitime 6.1.f | 12 mois max | Public | `api/decisions.php` |
-| 4 | Questions IA (Chrono, croupier) | texte de la question, salle/fiche | Générer une réponse | Intérêt légitime 6.1.f | Non conservé | Groq, Inc. (USA), sous-traitant | `api/chrono.php`, `api/croupier.php` |
+| 4 | Questions IA (Chrono, croupier) | texte de la question, salle/fiche | Générer une réponse | Intérêt légitime 6.1.f | Non conservé | OpenAI (USA), sous-traitant | `api/chrono.php`, `api/croupier.php` |
 | 5 | Anti-abus | compteur de requêtes par `visit_hash` | Limiter spam / abus IA | Intérêt légitime 6.1.f | ≤ 10 min | — | `api/lib/visit.php` |
 
 Stockage local navigateur (art. 82, exemption « service expressément demandé ») : `musee.tokens`, `musee.secret`, `musee.chrono` — jamais envoyés au serveur, effaçables depuis `#/legal/traceurs`.
@@ -41,7 +41,7 @@ Stockage local navigateur (art. 82, exemption « service expressément demandé 
 ### Privacy by design (art. 25)
 
 - Police, images et scripts auto-hébergés (pas de Google Fonts / CDN / YouTube).
-- Appels IA faits **depuis le serveur** : le navigateur ne contacte jamais Groq ; clé API hors `public_html`.
+- Appels IA faits **depuis le serveur** : le navigateur ne contacte jamais le fournisseur d'IA ; clé API hors `public_html`.
 - Minimisation : pas de compte, pas d'email demandé, pseudo facultatif, avertissement avant toute saisie envoyée à l'IA.
 
 ## 4. Preuves

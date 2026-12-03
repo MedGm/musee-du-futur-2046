@@ -41,7 +41,7 @@ export const getGuestbook = () => request('guestbook.php')
 export const postMemory = ({ author, message }) =>
   request('guestbook.php', { method: 'POST', body: { author, message } })
 
-// IA (Groq côté serveur uniquement) — { reply, source } / { line, source }
+// IA (appelée côté serveur uniquement) — { reply, source } / { line, source }
 export const askChrono = ({ room, question }) => request('chrono.php', { method: 'POST', body: { room, question } })
 export const askCroupier = ({ exhibit_id, seen }) =>
   request('croupier.php', { method: 'POST', body: { exhibit_id, seen } })

@@ -14,7 +14,7 @@ sudo mysql --defaults-file=/etc/mysql/debian.cnf -e "CREATE DATABASE IF NOT EXIS
 mysql -u musee -p'Musee#2046-Nuit' musee < sql/schema.sql
 
 # 2. Config locale (jamais commitée)
-cp api/config.example.php api/config.local.php   # puis DB_PASS='Musee#2046-Nuit' et votre GROQ_API_KEY
+cp api/config.example.php api/config.local.php   # puis DB_PASS='Musee#2046-Nuit' et votre AI_API_KEY (OpenAI ou Groq)
 
 # 3. API PHP (terminal 1, à la racine du repo)
 php -S localhost:8000 -t .
@@ -39,6 +39,6 @@ cd client && npm test          # vitest (fichiers *.test.js à côté du code)
 ## Règles d'équipe
 
 - Aucun appel à un tiers depuis le navigateur (pas de Google Fonts, CDN, YouTube, images distantes).
-- Clé Groq uniquement dans la config serveur, jamais dans le JS ni dans git.
+- Clé d'IA (OpenAI/Groq) uniquement dans la config serveur, jamais dans le JS ni dans git.
 - Toute nouvelle donnée stockée / `localStorage` / service externe → prévenir C (documents légaux).
 - Une branche par piste (`a-musee`, `b-chrono-mcp`, `c-conforme-roulette`, `d-data-detective`), merge dans `main` souvent.

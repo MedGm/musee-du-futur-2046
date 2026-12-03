@@ -67,9 +67,8 @@ export default function Confidentialite() {
         <li><strong>L'équipe {LEGAL.TEAM}</strong> et, pour l'évaluation du concours, les jurys de la Nuit de l'Info (statistiques et journal publics).</li>
         <li><strong>{LEGAL.HOST}</strong>, hébergeur, en France. Comme tout serveur web, il peut conserver des journaux techniques (dont l'adresse IP) selon sa propre politique ; le musée ne les exploite pas.</li>
         <li>
-          <strong>Groq, Inc.</strong> (États-Unis), sous-traitant : uniquement le texte des questions posées à Chrono ou au croupier,
-          envoyé depuis notre serveur (votre navigateur ne contacte jamais Groq directement). Il s'agit d'un transfert hors de l'Union européenne.
-          {/* TODO(C) : vérifier et nommer la garantie du transfert (Data Privacy Framework ou clauses contractuelles types) dans les conditions de Groq. */}
+          <strong>{LEGAL.AI_PROCESSOR}</strong> ({LEGAL.AI_COUNTRY}), sous-traitant : uniquement le texte des questions posées à Chrono ou au croupier,
+          envoyé depuis notre serveur (votre navigateur ne contacte jamais {LEGAL.AI_PROCESSOR} directement). Il s'agit d'un transfert hors de l'Union européenne.
           {' '}N'y saisissez aucune information personnelle.
         </li>
       </ul>
