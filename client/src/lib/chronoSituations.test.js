@@ -1,0 +1,36 @@
+import { describe, it, expect } from 'vitest'
+import { nextChronoLine } from './chronoSituations.js'
+
+describe('chrono situations', () => {
+  const st = { seenRooms: [], said: [] }
+  it('muted → null', () => {
+    expect(nextChronoLine('enter-room', { muted: true, frequency: 'bavard' }, st, 'espace')).toBeNull()
+  })
+  it('rare: idle → null', () => {
+    expect(nextChronoLine('idle', { frequency: 'rare' }, st)).toBeNull()
+  })
+  it('rare: first room visit → line', () => {
+    expect(nextChronoLine('enter-room', { frequency: 'rare' }, { seenRooms: [], said: [] }, 'espace')).not.toBeNull()
+  })
+  it('rare: room already seen → null', () => {
+    expect(nextChronoLine('enter-room', { frequency: 'rare' }, { seenRooms: ['espace'], said: [] }, 'espace')).toBeNull()
+  })
+  it('normal: each situation once', () => {
+    expect(nextChronoLine('idle', { frequency: 'normal' }, { seenRooms: [], said: [] })).not.toBeNull()
+    expect(nextChronoLine('idle', { frequency: 'normal' }, { seenRooms: [], said: ['idle'] })).toBeNull()
+  })
+  it('bavard: repeatable', () => {
+    expect(nextChronoLine('idle', { frequency: 'bavard' }, { seenRooms: [], said: ['idle'] })).not.toBeNull()
+  })
+  it('clippy mode always talks, even muted', () => {
+    const l = nextChronoLine('idle', { frequency: 'rare', clippy: true, muted: true }, st)
+    expect(l).not.toBeNull()
+    expect(l.kind).toBe('clippy')
+  })
+  it('three distinct situations exist', () => {
+    const events = ['enter-room', 'idle', 'timeline-end', 'first-roulette', 'guestbook']
+    const lines = events.map((e) => nextChronoLine(e, { frequency: 'bavard' }, { seenRooms: [], said: [] }, 'espace'))
+    expect(lines.filter(Boolean).length).toBeGreaterThanOrEqual(3)
+  })
+})
+
