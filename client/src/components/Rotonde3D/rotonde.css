@@ -1,0 +1,33 @@
+/* Rotonde 3D : pleine largeur, sous l'en-tête ; la carte de couverture flotte par-dessus. */
+.rotonde-hero { position: relative; width: 100vw; margin: -2rem 0 2.5rem calc(50% - 50vw); }
+.rotonde { position: relative; }
+.rotonde-stage { width: 100%; height: min(78vh, 46rem); min-height: 26rem; cursor: grab; outline-offset: -4px; }
+.rotonde-stage:active { cursor: grabbing; }
+.rotonde-stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+.rotonde-tip {
+  position: absolute; z-index: 3; transform: translate(-50%, -140%); margin: 0; pointer-events: none; white-space: nowrap; max-width: 22rem;
+  overflow: hidden; text-overflow: ellipsis; background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius);
+  padding: .3rem .7rem; box-shadow: var(--shadow-b-sm); font-weight: 700;
+}
+.rotonde-hint { position: absolute; left: 50%; bottom: 4.6rem; transform: translateX(-50%); margin: 0; font-size: .78rem; background: var(--paper-2);
+  color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: .25rem .8rem; pointer-events: none; white-space: nowrap; }
+.rotonde-list { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem max(1rem, (100% - 74rem) / 2); background: var(--paper-2);
+  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); scrollbar-width: thin; }
+.rotonde-list a { flex: 0 0 auto; text-decoration: none; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius);
+  padding: .3rem .7rem; font-size: .85rem; }
+.rotonde-list a:hover, .rotonde-list a:focus-visible { background: var(--banana); }
+.rotonde-card {
+  position: absolute; z-index: 2; top: 1.5rem; left: max(1rem, (100% - 74rem) / 2); width: min(30rem, calc(100% - 2rem)); padding: 1.25rem 1.5rem;
+  background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-b);
+}
+.rotonde-card h1 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1; margin: .4rem 0 .6rem; }
+.rotonde-card h1 em { display: block; color: var(--stamp); }
+.rotonde-card .lead { font-size: 1rem; margin: 0; }
+.rotonde-card .cta { margin-top: 1rem; gap: .6rem; }
+.rotonde-card .button { padding: .55rem .9rem; font-size: .8rem; }
+@media (max-width: 52rem) {
+  .rotonde-hero { margin-top: -2rem; }
+  .rotonde-card { position: relative; top: 0; left: 0; width: auto; margin: 0 1rem 1rem; }
+  .rotonde-stage { height: 62vh; }
+  .rotonde-hint { bottom: 4.2rem; }
+}

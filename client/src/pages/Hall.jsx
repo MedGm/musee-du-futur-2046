@@ -4,6 +4,11 @@ import ShareButtons from '../components/ShareButtons.jsx'
 import Polaroid from '../components/Dossier/Polaroid.jsx'
 import Stamp from '../components/Dossier/Stamp.jsx'
 import { CHARACTERS } from '../story/characters.js'
+import { lazy, Suspense } from 'react'
+import { hasWebGL } from '../components/Vitrine3D/webgl.js'
+
+// La rotonde 3D (three.js) est un morceau séparé, chargé seulement sur l'accueil.
+const Rotonde3D = lazy(() => import('../components/Rotonde3D/Rotonde3D.jsx'))
 
 // Accueil = couverture du « Dossier 2046 » : la prémisse, le personnel (douteux) du musée, les salles en intercalaires.
 const STAFF = [
@@ -18,8 +23,29 @@ export default function Hall() {
   const rooms = data?.rooms.filter((r) => r.id !== 'secrete') ?? []
   const count = (id) => data?.exhibits.filter((e) => e.room === id).length ?? 0
 
+  const webgl = hasWebGL()
   return (
     <>
+      {webgl && (
+        <section className="rotonde-hero" aria-labelledby="cover-title">
+          <div className="rotonde-card">
+            <p className="kicker">Nuit de l'Info 2026 · Musée du Futur 2006–2046</p>
+            <h1 id="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
+            <p className="lead">
+              Vous avez tapé n'importe quoi dans le prompt de « l'AGI » de Walis Epilpsi… et vous voilà dans la rotonde du musée,
+              le 4 décembre 2046. Réglez la machine temporelle, regardez autour de vous, approchez-vous des pièces.
+            </p>
+            <p className="cta">
+              <Link className="button" to="/frise">Ouvrir le dossier →</Link>
+              <Link className="button button-blue" to="/casino">Casino Chronos</Link>
+            </p>
+          </div>
+          <Suspense fallback={<div className="rotonde-stage" />}>
+            <Rotonde3D exhibits={data?.exhibits} />
+          </Suspense>
+        </section>
+      )}
+      {!webgl && (
       <section className="cover card-bristol" aria-labelledby="cover-title">
         <p className="cote">Musée du Futur · Dossier n° 2046 · Archives — ne pas plier</p>
         <div className="cover-grid">
@@ -44,6 +70,7 @@ export default function Hall() {
           </div>
         </div>
       </section>
+      )}
 
       <section aria-labelledby="staff-title">
         <h2 id="staff-title">Le personnel du dossier</h2>
