@@ -5,8 +5,11 @@ import { LEGAL } from '../../legal.js'
 // Liste exhaustive des clés localStorage utilisées par le code (grep "localStorage" client/src).
 const KEYS = [
   { key: 'musee.tokens', what: 'Vos jetons de la roulette du temps et les fiches qui vous les ont rapportés', who: 'Roulette du temps' },
-  { key: 'musee.secret', what: 'Le fait que vous avez gagné l’accès à la salle secrète', who: 'Roulette du temps' },
+  { key: 'musee.secret', what: 'Le fait que vous avez gagné l’accès au Salon VIP', who: 'Roulette du temps' },
   { key: 'musee.chrono', what: 'Vos réglages de Chrono : réduit, muet, fréquence, mode Clippy', who: 'Chrono' },
+  { key: 'musee.bluff', what: 'Votre série de victoires ou de défaites à « Vrai ou Bluff » (règle la fréquence des bluffs)', who: 'Casino Chronos' },
+  { key: 'musee.sound', what: 'Votre choix d’activer les sons du casino (absent = sons coupés)', who: 'Casino Chronos' },
+  { key: 'musee.konami', what: 'La date de votre dernier jackpot secret (une fois par jour)', who: 'Casino Chronos' },
 ]
 
 export default function Traceurs() {
@@ -26,7 +29,7 @@ export default function Traceurs() {
 
       <h2>Stockage local de votre navigateur</h2>
       <p>
-        Trois informations sont gardées dans le stockage local de votre navigateur (<code>localStorage</code>), uniquement pour faire
+        Ces informations sont gardées dans le stockage local de votre navigateur (<code>localStorage</code>), uniquement pour faire
         fonctionner des services que vous utilisez. Elles restent sur votre appareil : elles ne sont jamais envoyées au serveur.
         Elles relèvent de l'exemption de consentement de l'article 82 (strictement nécessaires à un service que vous demandez).
       </p>
