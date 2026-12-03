@@ -1,3 +1,4 @@
+import { privacyStorage } from '../../lib/privacyStorage.js'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { askChrono } from '../../api.js'
 import { nextChronoLine, DEFAULT_PREFS } from '../../lib/chronoSituations.js'
@@ -14,7 +15,7 @@ const PEEK_MS = 9000
 const GREETING = 'Bonjour ! Je suis Chrono, je viens de 2046. Clique sur moi pour me poser une question.'
 
 function loadPrefs() {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') } } catch { return DEFAULT_PREFS }
+  try { return { ...DEFAULT_PREFS, ...JSON.parse(privacyStorage.getItem(PREFS_KEY) || '{}') } } catch { return DEFAULT_PREFS }
 }
 
 export default function Chrono() {
@@ -32,7 +33,7 @@ export default function Chrono() {
   const updatePrefs = (patch) => {
     const next = { ...prefsRef.current, ...patch }
     setPrefs(next)
-    localStorage.setItem(PREFS_KEY, JSON.stringify(next))
+    privacyStorage.setItem(PREFS_KEY, JSON.stringify(next))
   }
 
   const react = useCallback((event, r) => {

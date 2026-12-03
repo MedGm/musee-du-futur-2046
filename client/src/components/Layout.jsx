@@ -60,7 +60,7 @@ export default function Layout() {
           <ul>
             <li><Link to="/legal/mentions">Mentions légales</Link></li>
             <li><Link to="/legal/confidentialite">Confidentialité</Link></li>
-            <li><Link to="/legal/traceurs">Traceurs</Link></li>
+            <li><Link to="/legal/traceurs">Traceurs</Link> <Link to="/mes-donnees">Mes données</Link></li>
             <li><Link to="/confiance">Journal des décisions</Link></li>
             <li><Link to="/credits">Crédits</Link></li>
           </ul>

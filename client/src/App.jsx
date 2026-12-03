@@ -1,3 +1,4 @@
+import MesDonnees from './pages/MesDonnees.jsx'
 import { HashRouter, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Hall from './pages/Hall.jsx'
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="stats" element={<Stats />} />
           <Route path="confiance" element={<Confiance />} />
           <Route path="credits" element={<Credits />} />
+          <Route path="mes-donnees" element={<MesDonnees />} />
           <Route path="legal/mentions" element={<Mentions />} />
           <Route path="legal/confidentialite" element={<Confidentialite />} />
           <Route path="legal/traceurs" element={<Traceurs />} />

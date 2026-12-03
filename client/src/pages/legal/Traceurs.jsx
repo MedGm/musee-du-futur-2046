@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { LEGAL } from '../../legal.js'
 import StaffBox from '../../components/Dossier/StaffBox.jsx'
 
@@ -11,15 +11,11 @@ const KEYS = [
   { key: 'musee.bluff', what: 'Votre série de victoires ou de défaites à « Vrai ou Bluff » (règle la fréquence des bluffs)', who: 'Casino Chronos' },
   { key: 'musee.sound', what: 'Votre choix d’activer les sons du casino (absent = sons coupés)', who: 'Casino Chronos' },
   { key: 'musee.era', what: 'L’année choisie sur la machine temporelle (elle règle le style du musée)', who: 'Machine temporelle' },
+  { key: 'musee.saveProgress', what: 'Votre acceptation ou votre refus de sauvegarder la progression', who: 'Passeport numérique' },
   { key: 'musee.konami', what: 'La date de votre dernier jackpot secret (une fois par jour)', who: 'Casino Chronos' },
 ]
 
 export default function Traceurs() {
-  const [done, setDone] = useState('')
-  function clearAll() {
-    KEYS.forEach((k) => localStorage.removeItem(k.key))
-    setDone('Données locales effacées. Rechargez la page pour repartir de zéro.')
-  }
   return (
     <section className="legal">
       <h1>Traceurs et stockage local</h1>
@@ -28,15 +24,12 @@ export default function Traceurs() {
       </StaffBox>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
       <p className="lead">
-        Ce site ne dépose <strong>aucun cookie</strong> et ne charge aucun service tiers. Il n'y a donc pas de bandeau de consentement :
-        il n'y a rien à accepter ni à refuser.
+        Ce site ne dépose aucun cookie. La sauvegarde de la progression est facultative.
       </p>
 
       <h2>Stockage local de votre navigateur</h2>
       <p>
-        Ces informations sont gardées dans le stockage local de votre navigateur (<code>localStorage</code>), uniquement pour faire
-        fonctionner des services que vous utilisez. Elles restent sur votre appareil : elles ne sont jamais envoyées au serveur.
-        Elles relèvent de l'exemption de consentement de l'article 82 (strictement nécessaires à un service que vous demandez).
+        Les réglages de Chrono, l’époque et le son servent à mémoriser les réglages demandés. La série de victoires ou de défaites de Bluff est envoyée au serveur au lancement d’une manche. Le musée enregistre votre choix de sauvegarde dans musee.saveProgress.
       </p>
       <table>
         <thead><tr><th scope="col">Clé</th><th scope="col">Contenu</th><th scope="col">Service</th><th scope="col">Durée</th></tr></thead>
@@ -44,8 +37,7 @@ export default function Traceurs() {
           {KEYS.map((k) => <tr key={k.key}><td><code>{k.key}</code></td><td>{k.what}</td><td>{k.who}</td><td>Jusqu'à ce que vous l'effaciez</td></tr>)}
         </tbody>
       </table>
-      <p><button type="button" className="button button-ghost" onClick={clearAll}>Effacer ces données maintenant</button></p>
-      <p role="status" className="hint">{done}</p>
+      <p><Link to="/mes-donnees">Gérer et effacer mes données locales</Link></p>
 
       <h2>Mesure d'audience</h2>
       <p>

@@ -1,3 +1,4 @@
+import { privacyStorage } from './privacyStorage.js'
 // Code Konami (↑ ↑ ↓ ↓ ← → ← → B A) : jackpot caché, une fois par jour.
 // localStorage['musee.konami'] = date du dernier jackpot (déclaré dans la page Traceurs).
 export const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
@@ -15,7 +16,7 @@ export function konamiStep(state, key) {
 }
 
 export function claimKonami(today) {
-  if (localStorage.getItem(KEY) === today) return false
-  localStorage.setItem(KEY, today)
+  if (privacyStorage.getItem(KEY) === today) return false
+  privacyStorage.setItem(KEY, today)
   return true
 }

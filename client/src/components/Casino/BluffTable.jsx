@@ -1,3 +1,4 @@
+import { privacyStorage } from '../../lib/privacyStorage.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { bluffDeal, bluffResolve } from '../../api.js'
@@ -8,7 +9,7 @@ import { play } from '../../lib/sound.js'
 // et bluffe parfois (plus souvent quand vous gagnez). Mise 1 à 3 jetons, gain ×2.
 // Série stockée dans localStorage['musee.bluff'] (déclaré dans Traceurs).
 const STREAK_KEY = 'musee.bluff'
-const getStreak = () => Number.parseInt(localStorage.getItem(STREAK_KEY) || '0', 10) || 0
+const getStreak = () => Number.parseInt(privacyStorage.getItem(STREAK_KEY) || '0', 10) || 0
 const CLAIM_TEXT = { real: 'C’est arrivé pour de vrai.', future: 'C’est un souvenir de 2046.' }
 
 export default function BluffTable({ tokens }) {
@@ -35,7 +36,7 @@ export default function BluffTable({ tokens }) {
       const r = await bluffResolve(round.deal, guess)
       if (r.win) addTokens(stake * 2)
       const next = r.win ? Math.max(1, streak + 1) : Math.min(-1, streak - 1)
-      localStorage.setItem(STREAK_KEY, String(next))
+      privacyStorage.setItem(STREAK_KEY, String(next))
       setStreak(next)
       setResult({ ...r, bet: stake })
       play(r.win ? 'win' : 'lose')

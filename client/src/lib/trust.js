@@ -15,6 +15,10 @@ export function computeTop(rows, { dedup }) {
   for (const r of rows) {
     const id = exhibitIdFromPath(r.path)
     if (!id) continue
+    if (Number.isInteger(r.hits)) {
+      counts.set(id, (counts.get(id) || 0) + (dedup ? r.views : r.hits))
+      continue
+    }
     if (dedup) {
       const key = `${r.visit_hash}|${r.path}|${r.day}`
       if (seen.has(key)) continue
@@ -62,4 +66,8 @@ export function simulateReloads(rows, exhibitId, times = 3) {
     id: `sim-${i}`, day, path: `#/fiche/${exhibitId}`, visit_hash: 'simulation', created_at: `${day} (simulé)`, simulated: true,
   }))
   return [...fake, ...rows]
+}
+
+export function simulateAggregateReloads(rows, exhibitId, day = new Date().toISOString().slice(0, 10)) {
+  return [{ path: '#/fiche/' + exhibitId, day, hits: 4, views: 1, duplicates: 3, simulated: true }, ...rows]
 }

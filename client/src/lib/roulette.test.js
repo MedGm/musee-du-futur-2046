@@ -61,7 +61,7 @@ describe('wheel landing', () => {
 })
 
 describe('addTokens', () => {
-  beforeEach(() => { localStorage.clear() })
+  beforeEach(() => { localStorage.clear(); resetTokens() })
   it('adds n tokens, ignores n <= 0', () => {
     addTokens(3)
     expect(getTokens().count).toBe(3)

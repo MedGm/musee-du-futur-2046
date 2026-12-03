@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeTop, findDuplicates, diffRanking } from './trust.js'
+import { computeTop, simulateAggregateReloads, findDuplicates, diffRanking } from './trust.js'
 
 describe('trust (Data Detective)', () => {
   const r = (h, p, d = '2026-12-03') => ({ visit_hash: h, path: p, day: d })
@@ -22,4 +22,12 @@ describe('trust (Data Detective)', () => {
     const many = Array.from({ length: 8 }, (_, i) => r('h' + i, '#/fiche/x' + i))
     expect(computeTop(many, { dedup: true }).length).toBe(5)
   })
+})
+
+it('replays a duplicate without exposing or changing the aggregate source', () => {
+  const rows = [{ day: '2026-12-03', path: '#/fiche/a', hits: 2, views: 1, duplicates: 1 }]
+  const replay = simulateAggregateReloads(rows, 'a', '2026-12-03')
+  expect(computeTop(replay, { dedup: false })[0].views).toBe(6)
+  expect(computeTop(replay, { dedup: true })[0].views).toBe(2)
+  expect(rows).toHaveLength(1)
 })
