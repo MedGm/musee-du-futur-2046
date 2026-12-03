@@ -1,19 +1,30 @@
-import { NavLink, Outlet, Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import { useHit } from '../hooks/useHit.js'
 import Chrono from './Chrono/Chrono.jsx'
 import Roulette from './Roulette/Roulette.jsx'
+import Starfield from './Starfield.jsx'
 
 // Squelette commun : lien d'évitement, navigation, <main id="contenu">, pied de page légal,
-// mesure d'audience (useHit), Chrono (mascotte) et Roulette du temps présents sur toutes les pages.
+// fond étoilé, transitions de page, mesure d'audience (useHit), Chrono et Roulette sur toutes les pages.
 export default function Layout() {
   useHit()
+  const { pathname } = useLocation()
+
+  // À chaque changement de page : retour en haut et focus sur le contenu (lecteurs d'écran).
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.getElementById('contenu')?.focus({ preventScroll: true })
+  }, [pathname])
+
   return (
     <>
+      <Starfield />
       <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu')?.focus() }}>
         Aller au contenu
       </a>
       <header className="site-header">
-        <Link to="/" className="brand">Musée du Futur <span>2006–2046</span></Link>
+        <Link to="/" className="brand"><span className="brand-dot" aria-hidden="true" />Musée du Futur <span>2006–2046</span></Link>
         <nav aria-label="Navigation principale">
           <ul>
             <li><NavLink to="/frise">Frise</NavLink></li>
@@ -24,7 +35,9 @@ export default function Layout() {
         </nav>
       </header>
       <main id="contenu" tabIndex={-1}>
-        <Outlet />
+        <div className="page" key={pathname}>
+          <Outlet />
+        </div>
       </main>
       <footer className="site-footer">
         <nav aria-label="Informations légales">
