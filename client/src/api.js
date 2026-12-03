@@ -49,3 +49,10 @@ export const askCroupier = ({ exhibit_id, seen }) =>
 // Data Detective — { decisions } / 201 { decision }
 export const getDecisions = () => request('decisions.php')
 export const postDecision = (d) => request('decisions.php', { method: 'POST', body: d })
+
+// Casino Chronos — Vrai ou Bluff : { deal, exhibit, claim, line, source } / { bluffed, truth, win, explanation, exhibit, source }
+export const bluffDeal = (streak) => request('bluff.php', { method: 'POST', body: { action: 'deal', streak } })
+export const bluffResolve = (deal, guess) => request('bluff.php', { method: 'POST', body: { action: 'resolve', deal, guess } })
+
+// Casino Chronos — Main du Futur : { headline, subhead, body, quote, source }
+export const writeFuture = (exhibit_ids, combo) => request('future.php', { method: 'POST', body: { exhibit_ids, combo } })
