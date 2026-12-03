@@ -37,10 +37,10 @@ export default function LivreOr() {
 
   return (
     <section>
-      <h1>Livre d'or — Souvenirs du futur</h1>
+      <h1>Livre d'or <span className="holo-text">Souvenirs du futur</span></h1>
       <p className="lead">Qu'avez-vous vu en 2046 ? Laissez un message aux visiteurs suivants.</p>
 
-      <form className="form" onSubmit={submit}>
+      <form className="form glass" onSubmit={submit}>
         <label htmlFor="lo-author">Votre nom ou pseudo (facultatif)</label>
         <input id="lo-author" maxLength={40} value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} autoComplete="nickname" />
         <label htmlFor="lo-message">Votre souvenir du futur</label>
@@ -58,7 +58,7 @@ export default function LivreOr() {
       {entries && entries.length === 0 && <p>Personne n'a encore écrit. Soyez le premier !</p>}
       <ul className="guestbook">
         {entries?.map((e) => (
-          <li key={e.id}>
+          <li key={e.id} className="glass">
             <blockquote>{e.message}</blockquote>
             <p className="hint">
               — {e.author}{e.source === 'mcp' && <span className="badge badge-ai"> écrit via une IA (MCP)</span>}

@@ -53,7 +53,7 @@ export default function TrustCheck({ officialTop, titleOf }) {
         🔍 Peut-on s'y fier ?
       </button>
       {open && (
-        <div id="trust-panel" className="trust-panel">
+        <div id="trust-panel" className="trust-panel glass">
           <h3>1. D'où vient ce classement ?</h3>
           <p><strong>Règle de calcul :</strong> {RULE}</p>
           <p className="hint">Source : table <code>hits</code> (7 derniers jours, pages de fiches). L'identifiant de visite est tronqué : il sert seulement à repérer les doublons.</p>

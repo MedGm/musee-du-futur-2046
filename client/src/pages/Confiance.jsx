@@ -19,7 +19,7 @@ export default function Confiance() {
       {!list && !error && <Loading />}
       {list?.length === 0 && <p>Aucune décision pour l'instant.</p>}
       {list?.length > 0 && (
-        <table>
+        <div className="table-wrap glass"><table>
           <thead><tr><th scope="col">Date</th><th scope="col">Anomalie</th><th scope="col">Décision</th><th scope="col">Motif</th><th scope="col">N°1 avant → après</th></tr></thead>
           <tbody>
             {list.map((d) => (
@@ -32,7 +32,7 @@ export default function Confiance() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </section>
   )
