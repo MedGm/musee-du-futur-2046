@@ -2,7 +2,7 @@ import { isGhost, note } from '../../lib/visitPrivacy.js'
 import { loadContent } from '../../hooks/useContent.js'
 import { localDeal, resolveLocal } from '../../lib/privateGames.js'
 import { privacyStorage } from '../../lib/privacyStorage.js'
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { bluffDeal, bluffResolve } from '../../api.js'
 import { getTokens, spendTokens, addTokens } from '../../lib/roulette.js'
@@ -64,6 +64,8 @@ export default function BluffTable({ tokens }) {
   }
 
   const balance = tokens ?? getTokens().count
+  // Blocage : plus de jetons pour jouer → Chrono explique comment en regagner.
+  useEffect(() => { if (balance < 1) window.dispatchEvent(new CustomEvent('musee:chrono', { detail: { event: 'no-tokens' } })) }, [balance])
   const stake = Math.max(1, Math.min(bet, balance))
   return (
     <section className="casino-table glass" aria-labelledby="bluff-title">

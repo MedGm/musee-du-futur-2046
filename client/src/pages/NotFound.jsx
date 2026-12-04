@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import CroupierAvatar from '../components/Casino/CroupierAvatar.jsx'
 
 // Page 404 thématisée casino.
 export default function NotFound() {
+  useEffect(() => { window.dispatchEvent(new CustomEvent('musee:chrono', { detail: { event: 'lost' } })) }, [])
   return (
     <section className="not-found">
       <CroupierAvatar tilt={-6} caption="AGENT BANANE · « PAS DE CHANCE »" />

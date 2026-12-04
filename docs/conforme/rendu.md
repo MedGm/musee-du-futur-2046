@@ -1,10 +1,13 @@
 ---
-title: "Conforme by design — équipe TryCatch"
-subtitle: "Musée du Futur 2006–2046 · Nuit de l'Info 2026"
+pagetitle: "Conforme by design — équipe TryCatch"
 lang: fr
 ---
 
-**Site :** <https://nuit-info.univ-brest.fr/~team4/> · [Mentions légales](https://nuit-info.univ-brest.fr/~team4/#/legal/mentions) · [Confidentialité](https://nuit-info.univ-brest.fr/~team4/#/legal/confidentialite) · [Traceurs](https://nuit-info.univ-brest.fr/~team4/#/legal/traceurs) · [Mes données](https://nuit-info.univ-brest.fr/~team4/#/mes-donnees)
+Site : <https://nuit-info.univ-brest.fr/~team4/> · Mentions légales : <https://nuit-info.univ-brest.fr/~team4/#/legal/mentions> · Politique de confidentialité : <https://nuit-info.univ-brest.fr/~team4/#/legal/confidentialite>
+
+# Conforme by design — équipe TryCatch
+
+Musée du Futur 2006–2046 · Nuit de l'Info 2026 · aussi : [Traceurs](https://nuit-info.univ-brest.fr/~team4/#/legal/traceurs) · [Mes données](https://nuit-info.univ-brest.fr/~team4/#/mes-donnees)
 
 **Responsable du traitement :** équipe TryCatch (EL GORRIM Mohamed, directeur de la publication ; ELAMRI Abderrafea, KCHIBAL Ismail, LYAMANI Ismail). **Contact :** mohamedelgorrim.contact@gmail.com. **Hébergeur :** Université de Bretagne Occidentale, Brest (France).
 

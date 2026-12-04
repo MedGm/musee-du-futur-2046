@@ -49,3 +49,17 @@ describe('Chrono ne masque pas le contenu', () => {
     expect(DEFAULT_PREFS.minimized).toBe(true)
   })
 })
+
+describe('Chrono aide en cas d’erreur ou de blocage', () => {
+  const state = { seenRooms: [], said: ['lost', 'no-tokens', 'form-error'] }
+  it('répond à une adresse inconnue, au manque de jetons et à un message refusé, même déjà dit et en mode rare', () => {
+    for (const event of ['lost', 'no-tokens', 'form-error']) {
+      expect(nextChronoLine(event, { frequency: 'rare' }, state)?.text, event).toBeTruthy()
+    }
+    expect(nextChronoLine('no-tokens', {}, state).text).toMatch(/Guide-moi/)
+  })
+  it('se tait quand on le lui demande', () => {
+    expect(nextChronoLine('lost', { muted: true }, state)).toBeNull()
+    expect(nextChronoLine('lost', { hidden: true }, state)).toBeNull()
+  })
+})

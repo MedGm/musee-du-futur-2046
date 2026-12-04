@@ -62,6 +62,32 @@ Demandez à votre assistant de préparer une visite du musée selon votre temps 
 
 Le [guide MCP](mcp/README.md) fournit la configuration du client et les commandes `npm run demo` (stdio) et `npm run demo:http` (HTTP) pour vérifier une visite de neuf minutes.
 
+## Défi CESI — Mascotte
+
+**Concept.** Chrono est une petite montre créée en 2006 et retrouvée en 2046 : un saut temporel a dispersé ses cinq souvenirs dans les cinq salles du musée. Il guide le visiteur dans la galerie du temps (en bas à gauche de chaque page) et retrouve un souvenir à chaque salle explorée ; la montre se transforme (cadran, aiguilles, halo) jusqu'à une carte souvenir à télécharger. Dessin SVG original ; conservateur du musée : Agent Banane.
+
+**Scénario de test (3 à 5 min, sans installation) :** https://nuit-info.univ-brest.fr/~team4/
+
+| Situation déclenchante | Comment la reproduire | Réaction de Chrono |
+|---|---|---|
+| **Tâche principale : visiter** | Ouvrir Chrono → **Guide-moi** | La caméra rejoint une œuvre d'une salle pas encore vue ; à l'ouverture de la fiche, souvenir retrouvé (« Mémoire retrouvée · 1/5 »). **Un indice** et **Accès direct** aident aussi. |
+| **Erreur / blocage** | Aller sur https://nuit-info.univ-brest.fr/~team4/#/nimporte-quoi | Page 404 + « Perdu dans le temps ? Cette adresse n'existe pas… » avec le chemin du retour. Autres blocages : Casino sans jeton (« Plus de jetons ? … Guide-moi »), message refusé au livre d'or. |
+| **Inactivité** | Ne rien toucher ~30 s (25 s ; 8 s en mode Clippy) | « Tu hésites ? Chaque fiche visitée te rapporte un jeton… » |
+| **Contexte de visite** | Ouvrir un tableau d'une nouvelle salle ; arriver au bout de la frise ; première mise à la roulette ; signer le livre d'or | Bulle adaptée (bienvenue dans la salle, fin du voyage, salon VIP, conseil de confidentialité). |
+| **Question libre** | Taper une question (« Pourquoi la fusion est une réussite ? ») → **Demander** | Réponse de l'IA sur le tableau ou tout le musée ; les questions de confidentialité (« Qui reçoit mes questions ? ») reçoivent une réponse locale. |
+
+**Régler ou couper l'intrusion :**
+
+- **—** (Réduire Chrono) : il se replie en bouton.
+- **×** (Masquer Chrono) : il disparaît ; **Retrouver Chrono** dans le pied de page le rappelle.
+- **Chut, Chrono** : plus aucune intervention spontanée, il répond seulement aux questions (prioritaire sur tout le reste).
+- **Réglages de Chrono → Fréquence** : *Discret* (premières salles), *Compagnon* (une fois par situation), *Bavard*.
+- Les réglages sont **mémorisés** (clé `musee.chrono`, déclarée dans la page Traceurs) : recharger la page pour le vérifier. Échap réduit le panneau et rend le focus.
+
+**Bonus :** **Clippy 2006 · volontairement insistant** dans les réglages (pour comparer avec un mauvais assistant) ; cinq clics sur le boîtier = souvenir visuel de 2006 ; le code Konami au casino lui ajoute des lunettes de voyage.
+
+**Accessibilité :** boutons natifs utilisables au clavier, focus rendu, progression écrite en texte, aucun son automatique, animations réduites respectées. Détails : [`docs/chrono-adventure.md`](docs/chrono-adventure.md).
+
 ## Déployer sur le serveur UBO
 
 1. Sur le serveur : créer `~/config.php` (HORS `public_html`) à partir de `api/config.example.php`, identifiants dans `~/sqlinfo.txt`.

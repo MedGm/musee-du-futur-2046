@@ -29,6 +29,7 @@ export default function LivreOr() {
       setForm({ author: '', message: '' })
       setStatus('Merci ! Votre souvenir est exposé.')
     } catch (e) {
+      window.dispatchEvent(new CustomEvent('musee:chrono', { detail: { event: 'form-error' } }))
       setStatus(e.message)
     } finally {
       setSending(false)

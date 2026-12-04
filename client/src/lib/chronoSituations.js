@@ -8,7 +8,12 @@ const LINES = {
   'timeline-end': () => "Tu es arrivé en 2046, là d'où je viens. Laisse un souvenir dans le livre d'or pour les visiteurs suivants !",
   'first-roulette': () => 'Première mise ! Le jackpot ouvre le Salon VIP… et au Casino Chronos, deux autres tables t’attendent.',
   guestbook: () => 'Ton message restera dans le musée. Évite d’y mettre des informations personnelles.',
+  // Erreurs et blocages : Chrono aide toujours (sauf s'il est muet ou masqué), même s'il l'a déjà dit.
+  lost: () => 'Perdu dans le temps ? Cette adresse n’existe pas. « Retour au hall » te ramène à la galerie, ou dis-moi ce que tu cherches.',
+  'no-tokens': () => 'Plus de jetons ? Chaque nouveau tableau ouvert dans la galerie t’en rapporte un. Clique sur moi puis « Guide-moi » : je t’emmène vers une œuvre.',
+  'form-error': () => 'Oups, ton message n’est pas parti. Vérifie qu’il n’est pas vide et qu’il fait 280 caractères au plus, puis réessaie.',
 }
+const HELP = new Set(['lost', 'no-tokens', 'form-error'])
 
 const CLIPPY = [
   'Il semble que vous visitiez un musée ! Voulez-vous de l’aide pour visiter un musée ?',
@@ -32,6 +37,7 @@ export function nextChronoLine(event, prefs, state, room) {
     return { text: CLIPPY[(s.said.length + event.length) % CLIPPY.length], kind: 'clippy' }
   }
   if (p.muted || !LINES[event]) return null
+  if (HELP.has(event)) return { text: LINES[event](room), kind: event }
   if (p.frequency === 'rare') {
     if (event !== 'enter-room' || s.seenRooms.includes(room)) return null
   } else if (p.frequency === 'normal') {

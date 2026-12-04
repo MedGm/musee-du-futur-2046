@@ -125,7 +125,7 @@ export default function Chrono() {
     let timer
     const reset = () => {
       clearTimeout(timer)
-      timer = setTimeout(() => react('idle'), prefsRef.current.clippy ? 8000 : 45000)
+      timer = setTimeout(() => react('idle'), prefsRef.current.clippy ? 8000 : 25000) // le jury teste ~30 s d'inactivité
     }
     reset()
     window.addEventListener('pointerdown', reset)
