@@ -7,6 +7,8 @@
     "test": "vitest run",
     "build": "tsc && node scripts/build-ui.mjs",
     "start": "node dist/index.js",
+    "start:http": "node dist/start-http.js",
+    "demo:http": "node scripts/demo.mjs --http",
     "demo": "npm run build && node scripts/demo.mjs",
     "demo:apps": "npm run build && npx --yes @modelcontextprotocol/inspector node dist/index.js"
   },

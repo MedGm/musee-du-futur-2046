@@ -76,11 +76,13 @@ function snapshot(quiz: Quiz, notice?: string): QuizResult {
 
 export function createVisitTools(api: Api, site: string) {
   const sessions = new Map<string, Quiz>()
+  let disposed = false
   const post = (path: string, body: object) => api(path, { method: 'POST', body: JSON.stringify(body) })
   const url = (id: string) => `${site}#/fiche/${encodeURIComponent(id)}`
 
   function touch(quiz: Quiz) {
     clearTimeout(quiz.timer)
+    if (disposed) return
     quiz.timer = setTimeout(() => sessions.delete(quiz.id), QUIZ_TTL_MS).unref()
   }
 
@@ -108,6 +110,7 @@ export function createVisitTools(api: Api, site: string) {
     const quiz: Quiz = {
       id: randomUUID(), ids, round: 1, deal: await draw(ids[0], 0), streak: 0, answers: [],
     }
+    if (disposed) throw new Error('La connexion MCP a été fermée.')
     sessions.set(quiz.id, quiz)
     touch(quiz)
     return snapshot(quiz)
@@ -164,5 +167,11 @@ export function createVisitTools(api: Api, site: string) {
     })
   }
 
-  return { startQuiz, answerQuiz, generateNewspaper }
+  function dispose() {
+    disposed = true
+    for (const quiz of sessions.values()) clearTimeout(quiz.timer)
+    sessions.clear()
+  }
+
+  return { startQuiz, answerQuiz, generateNewspaper, dispose }
 }
