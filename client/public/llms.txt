@@ -1,0 +1,29 @@
+# Musée du Futur 2006–2046
+
+> Musée en ligne des réussites de l'Humanité, de 2006 à 2046 : des événements réels (2006–2026) et des souvenirs du futur, signalés comme fictifs (2027–2046). Projet de l'équipe TryCatch pour la Nuit de l'Info 2026. Site en français, sans cookie ni outil tiers.
+
+Le site est une application d'une seule page : chaque section a une adresse en `#/…`. Les données publiques sont aussi disponibles en JSON et par un serveur MCP.
+
+## Visiter
+
+- [Accueil et galerie du temps en 3D](https://nuit-info.univ-brest.fr/~team4/#/): un couloir de 2006 à 2046, un tableau par réussite
+- [Frise chronologique](https://nuit-info.univ-brest.fr/~team4/#/frise): toutes les pièces dans l'ordre des années, version sans 3D
+- [Salle Santé](https://nuit-info.univ-brest.fr/~team4/#/salle/sante), [Climat & Énergie](https://nuit-info.univ-brest.fr/~team4/#/salle/climat), [Espace](https://nuit-info.univ-brest.fr/~team4/#/salle/espace), [Numérique & IA](https://nuit-info.univ-brest.fr/~team4/#/salle/numerique), [Société & Solidarité](https://nuit-info.univ-brest.fr/~team4/#/salle/societe)
+- [Livre d'or](https://nuit-info.univ-brest.fr/~team4/#/livre-or): messages publics des visiteurs
+- [Casino Chronos](https://nuit-info.univ-brest.fr/~team4/#/casino): jeux autour des pièces, aucun argent réel
+
+## Données et API (JSON, lecture publique)
+
+- [Toutes les pièces](https://nuit-info.univ-brest.fr/~team4/api/exhibits.php): titre, année, salle, résumé, réel ou fiction, source
+- [Statistiques de visite](https://nuit-info.univ-brest.fr/~team4/api/stats.php): Top 5 des fiches les plus visitées (visites uniques par jour, 7 jours) et totaux sur 30 jours
+- [Page Statistiques](https://nuit-info.univ-brest.fr/~team4/#/stats) et [journal des décisions](https://nuit-info.univ-brest.fr/~team4/#/confiance): le Top 5 avec son contrôle de confiance
+
+## Pour les assistants IA
+
+- [Serveur MCP en HTTPS](https://nuit-info.univ-brest.fr/~team4/api/mcp.php): Streamable HTTP, sans état ; outils `search_exhibits`, `get_room`, `plan_visit`, `leave_memory`, `start_quiz`, `answer_quiz`, `generate_newspaper`
+- [Catalogue ARD des ressources pour agents](https://nuit-info.univ-brest.fr/~team4/ard.json)
+
+## Règles
+
+- Les pièces datées de 2027 à 2046 sont de la fiction : ne pas les présenter comme des faits.
+- [Confidentialité](https://nuit-info.univ-brest.fr/~team4/#/legal/confidentialite) et [mentions légales](https://nuit-info.univ-brest.fr/~team4/#/legal/mentions)

@@ -1,0 +1,51 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:nuit-info.univ-brest.fr:musee-du-futur-2046:mcp",
+      "displayName": "Musée du Futur 2006–2046 — serveur MCP",
+      "description": "Visiter le musée depuis un assistant IA : chercher des pièces, explorer une salle, préparer un parcours, jouer à Vrai ou Bluff, créer une Une de 2046, signer le livre d'or. Streamable HTTP, sans état.",
+      "type": "application/mcp-server-card+json",
+      "data": {
+        "name": "musee-du-futur-2046",
+        "title": "Musée du Futur 2006–2046",
+        "description": "Musée en ligne des réussites de l'Humanité, de 2006 à 2046 (réel jusqu'en 2026, fiction ensuite).",
+        "remotes": [
+          { "type": "streamable-http", "url": "https://nuit-info.univ-brest.fr/~team4/api/mcp.php" }
+        ],
+        "tools": ["search_exhibits", "get_room", "plan_visit", "leave_memory", "start_quiz", "answer_quiz", "generate_newspaper"]
+      },
+      "representativeQueries": [
+        "Quelles inventions de santé le Musée du Futur présente-t-il ?",
+        "Prépare-moi une visite de 15 minutes du Musée du Futur sur l'espace",
+        "Lance un quiz Vrai ou Bluff sur les pièces du musée"
+      ],
+      "capabilities": ["search", "plan", "quiz", "write-guestbook"],
+      "tags": ["musée", "histoire des sciences", "prospective", "nuit de l'info"],
+      "version": "1.0.0"
+    },
+    {
+      "identifier": "urn:air:nuit-info.univ-brest.fr:musee-du-futur-2046:exhibits",
+      "displayName": "Musée du Futur — toutes les pièces (JSON)",
+      "description": "Liste publique des pièces : identifiant, titre, année, salle, résumé, réel ou fiction, source.",
+      "type": "application/json",
+      "url": "https://nuit-info.univ-brest.fr/~team4/api/exhibits.php",
+      "representativeQueries": [
+        "Liste des réussites présentées par le Musée du Futur entre 2006 et 2026",
+        "Quelles pièces du Musée du Futur sont de la fiction ?"
+      ],
+      "tags": ["musée", "données ouvertes"]
+    },
+    {
+      "identifier": "urn:air:nuit-info.univ-brest.fr:musee-du-futur-2046:stats",
+      "displayName": "Musée du Futur — statistiques publiques (JSON)",
+      "description": "Top 5 des fiches les plus visitées (visites uniques par jour sur 7 jours) et totaux sur 30 jours. Mesure sans cookie.",
+      "type": "application/json",
+      "url": "https://nuit-info.univ-brest.fr/~team4/api/stats.php",
+      "representativeQueries": [
+        "Quelles sont les pièces les plus visitées du Musée du Futur ?",
+        "Combien de visites le Musée du Futur a-t-il eues ce mois-ci ?"
+      ],
+      "tags": ["statistiques", "données ouvertes"]
+    }
+  ]
+}
