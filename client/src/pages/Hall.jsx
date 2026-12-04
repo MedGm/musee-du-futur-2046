@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
 import { getExhibit } from '../api.js'
 import { setEraYear } from '../lib/era.js'
-import { getParcours } from '../lib/parcours.js'
+import { getParcours, guidedTour, guidedTourLink, MINUTES_PER_STEP } from '../lib/parcours.js'
 import ExhibitPanel from '../components/Rotonde3D/ExhibitPanel.jsx'
 import ShareButtons from '../components/ShareButtons.jsx'
 import Polaroid from '../components/Dossier/Polaroid.jsx'
@@ -51,6 +51,8 @@ export default function Hall() {
     }).catch(() => setParams({}, { replace: true }))
     return () => { alive = false }
   }, [pieceId, qs, data, setParams])
+  const tour = guidedTourLink(data?.exhibits)
+  const tourLabel = `Visite guidée · ${guidedTour(data?.exhibits).length * MINUTES_PER_STEP} min`
   const closePiece = () => { setRequest(null); if (pieceId) setParams({}, { replace: true }) }
   return (
     <>
@@ -67,9 +69,10 @@ export default function Hall() {
               le 4 décembre 2046. Réglez la machine temporelle, regardez autour de vous, approchez-vous des pièces.
             </p>
             <p className="cta">
-              <Link className="button" to="/frise">Ouvrir le dossier →</Link>
-              <Link className="button button-blue" to="/casino">Casino Chronos</Link>
-              <button type="button" className="button button-ghost" onClick={() => setInside(true)}>Entrer dans le musée</button>
+              <button type="button" className="button" onClick={() => setInside(true)}>Entrer dans le musée</button>
+              {tour && <Link className="button button-blue" to={tour}>{tourLabel}</Link>}
+              <Link className="button button-ghost" to="/frise">Ouvrir le dossier</Link>
+              <Link className="button button-ghost" to="/casino">Casino Chronos</Link>
             </p>
           </div>
           )}
@@ -97,8 +100,8 @@ export default function Hall() {
             </p>
             <p className="cta">
               <Link className="button" to="/frise">Ouvrir le dossier →</Link>
-              <Link className="button button-blue" to="/casino">Casino Chronos</Link>
-              <Link className="button button-ghost" to="/livre-or">Livre d'or</Link>
+              {tour && <Link className="button button-blue" to={tour}>{tourLabel}</Link>}
+              <Link className="button button-ghost" to="/casino">Casino Chronos</Link>
             </p>
           </div>
           <div className="cover-pins" aria-hidden="true">
@@ -126,7 +129,8 @@ export default function Hall() {
       </section>
 
       <section aria-labelledby="salles-titre">
-        <h2 id="salles-titre">Les intercalaires</h2>
+        <h2 id="salles-titre">Les collections permanentes</h2>
+        <p className="hint">Cinq salles thématiques, toujours ouvertes. Dans la rotonde, l’exposition temporaire change avec la machine temporelle.</p>
         <ul className="binder">
           {rooms.map((r) => (
             <li key={r.id}>

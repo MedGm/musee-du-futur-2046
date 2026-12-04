@@ -95,7 +95,7 @@ export function PrivacyChecks() {
       ['Ressources HTTP observées par le navigateur', thirdParties.size ? [...thirdParties].join(', ') : 'Aucun domaine externe observé'],
       ['Stockage local du musée', checkStorage()],
       ['Lien de test avec parcours', publicUrl(example + '?source=test#/fiche/test?parcours=prive') === example + '#/fiche/test' ? 'Paramètres retirés' : 'Lien à vérifier'],
-      ['Contact et fournisseur IA', LEGAL.CONTACT_EMAIL && LEGAL.AI_PROCESSOR && LEGAL.AI_COUNTRY && LEGAL.AI_TRANSFER ? 'Champs renseignés, à valider par l’équipe' : 'Configuration à compléter'],
+      ['Contact et fournisseur IA', LEGAL.CONTACT_EMAIL && LEGAL.AI_PROCESSOR && LEGAL.AI_COUNTRY && LEGAL.AI_TRANSFER ? 'Champs renseignés' : 'Configuration à compléter'],
     ]
     try {
       const [stats, rows] = await Promise.all([getStats(), getRawHits()])

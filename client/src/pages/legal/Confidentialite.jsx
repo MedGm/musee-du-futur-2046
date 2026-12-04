@@ -69,7 +69,7 @@ export default function Confidentialite() {
       <h2>Destinataires</h2>
       <ul>
         <li><strong>L'équipe {LEGAL.TEAM}</strong> et, pour l'évaluation du concours, les jurys de la Nuit de l'Info (statistiques et journal publics).</li>
-        <li><strong>{LEGAL.HOST}</strong>, hébergeur, en France. Comme tout serveur web, il peut conserver des journaux techniques (dont l'adresse IP) selon sa propre politique ; le musée ne les exploite pas.</li>
+        <li><strong>{LEGAL.HOST}</strong>, hébergeur, en France. Son serveur web tient des journaux techniques (adresse IP, date, page demandée, navigateur), renouvelés chaque jour et gardés 14 jours ; le musée ne les exploite pas.</li>
         <li>
           Les fonctions IA peuvent transmettre les données décrites ci-dessus depuis le serveur du musée.
           {' '}{LEGAL.AI_PROCESSOR ? [LEGAL.AI_PROCESSOR, LEGAL.AI_COUNTRY, LEGAL.AI_TRANSFER].filter(Boolean).join(' — ')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getParcours, MAX_STEPS, parcoursLink } from './parcours.js'
+import { getParcours, guidedTour, guidedTourLink, MAX_STEPS, parcoursLink } from './parcours.js'
 
 const exhibits = [{ id: 'a' }, { id: 'b' }, { id: 'c', secret: true }]
 
@@ -25,5 +25,25 @@ describe('parcours guidé', () => {
     const ids = collection.map((exhibit) => exhibit.id)
     expect(getParcours(`?parcours=${ids.slice(0, MAX_STEPS)}`, collection, ids[0])?.steps).toHaveLength(MAX_STEPS)
     expect(getParcours(`?parcours=${ids}`, collection, ids[0])).toBeNull()
+  })
+})
+
+describe('visite guidée du musée (sans assistant)', () => {
+  const pool = [
+    { id: 'n1', room: 'numerique', year: 2007, real: true }, { id: 'n2', room: 'numerique', year: 2036, real: false },
+    { id: 's1', room: 'sante', year: 2012, real: true }, { id: 's2', room: 'sante', year: 2013, real: true },
+    { id: 's3', room: 'sante', year: 2031, real: false }, { id: 'x', room: 'secrete', year: 2046, real: false, secret: true },
+  ]
+
+  it('prend une pièce réelle et un souvenir du futur par salle, dans l’ordre chronologique', () => {
+    expect(guidedTour(pool)).toEqual(['n1', 's1', 's3', 'n2'])
+  })
+
+  it('exclut le Salon VIP et donne un lien vers la première étape', () => {
+    const steps = guidedTour(pool)
+    expect(steps).not.toContain('x')
+    expect(guidedTourLink(pool)).toBe(parcoursLink('n1', steps))
+    expect(guidedTourLink([])).toBeNull()
+    expect(guidedTour(undefined)).toEqual([])
   })
 })

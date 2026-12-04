@@ -3,7 +3,7 @@ import {
   ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshStandardMaterial,
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
-import { getEraYear } from '../../lib/era.js'
+import { eraOf, getEraYear } from '../../lib/era.js'
 import { makeHall, piecesFor, skyOf } from './scene.js'
 import { fitHeight, loadModel, loadSky } from './assets.js'
 import { HALL, clampToHall, lockPose, stepPlayer } from './roam.js'
@@ -409,7 +409,8 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         <button type="button" tabIndex={-1} className="pad-back" {...hold('forward', -1)}>▼</button>
       </div>
       <p className="rotonde-hint type" aria-hidden="true">Z Q S D / flèches pour marcher · glisser pour regarder · clic au sol pour y aller · clic sur un tableau pour le découvrir</p>
-      <nav className="rotonde-list" aria-label={`Pièces exposées dans la rotonde (autour de ${year})`}>
+      <nav className="rotonde-list" aria-label={`Exposition temporaire : pièces exposées dans la rotonde autour de ${year}`}>
+        <p className="rotonde-expo type" aria-hidden="true">Exposition temporaire<strong>{eraOf(year).name} · {year}</strong></p>
         {pieces.map((p) => (
           <button key={p.id} type="button" onClick={() => openExhibit(p)}><span className="type">{p.year}</span> {p.title}</button>
         ))}
