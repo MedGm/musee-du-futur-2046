@@ -14,7 +14,7 @@ import './chrono.css'
 const PREFS_KEY = 'musee.chrono'
 const IDLE_MS = 45000
 const PEEK_MS = 9000
-const GREETING = 'Bonjour ! Je suis Chrono, je viens de 2046. Clique sur moi pour me poser une question.'
+const GREETING = 'Bonjour ! Je suis Chrono, ton guide venu de 2046. Clique sur moi pour me poser une question sur le musée.'
 
 function loadPrefs() {
   try { return { ...DEFAULT_PREFS, ...JSON.parse(privacyStorage.getItem(PREFS_KEY) || '{}') } } catch { return DEFAULT_PREFS }
@@ -134,17 +134,17 @@ export default function Chrono() {
       <div className="chrono-bubble" aria-live="polite">
         {prefs.muted && !prefs.clippy && !bubble ? <p className="hint">Chrono se tait. Il répond seulement si vous lui posez une question.</p>
           : bubble ? <p>{bubble.text}{bubble.kind === 'fallback' && <span className="hint"> (réponse hors ligne)</span>}</p>
-          : <p>Bonjour ! Je suis Chrono, je viens de 2046. Pose-moi une question sur la salle où tu es.</p>}
+          : <p>Bonjour ! Je suis Chrono, ton guide venu de 2046. Demande-moi ce que tu veux sur le tableau que tu regardes ou sur tout le musée : « Pourquoi c’est une réussite ? », « Que voir en 10 minutes ? », « Qui est Agent Banane ? »</p>}
       </div>
 
       <form className="chrono-ask" onSubmit={ask}>
         <label htmlFor="chrono-q" className="sr-only">Votre question à Chrono</label>
         <input id="chrono-q" maxLength={300} value={question} onChange={(e) => setQuestion(e.target.value)}
-          placeholder={room ? 'Une question sur cette salle ?' : 'Une question sur le musée ?'} />
+          placeholder={room ? 'Une question sur ce tableau ou sa salle ?' : 'Une question sur le musée ?'} />
         <button type="submit" className="button" disabled={thinking || !question.trim()}>{thinking ? '…' : 'Demander'}</button>
       </form>
       {ghost ? <p className="hint">Mode Fantôme · Toutes les réponses restent locales.</p> :
-        !aiNoticeSeen && <p className="hint chrono-notice">Je réponds ici aux questions de confidentialité reconnues. Les autres questions peuvent partir vers {LEGAL.AI_PROCESSOR || 'le service IA du musée'}. Évitez les données personnelles.</p>}
+        !aiNoticeSeen && <p className="hint chrono-notice">Je réponds moi-même aux questions sur tes données. Les autres passent par notre serveur vers l’IA {(LEGAL.AI_PROCESSOR || 'du musée').split(' (')[0]} : n’y écris rien de personnel.</p>}
       <button className="linklike" type="button" onClick={() => setQuestion('Qui reçoit mes questions ?')}>Qui reçoit mes questions ?</button>
 
       <details className="chrono-settings">
