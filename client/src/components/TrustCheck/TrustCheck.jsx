@@ -4,6 +4,11 @@ import { getRawHits, postDecision } from '../../api.js'
 import { computeTop, diffRanking, simulateAggregateReloads, RULE } from '../../lib/trust.js'
 import './trust.css'
 
+const formatDay = (day) => {
+  const d = new Date(`${day}T12:00:00`)
+  return Number.isNaN(d.getTime()) ? day : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}
+
 // Défi Data Detective : depuis le Top 5 affiché, (1) voir la règle et les données sources,
 // (2) rejouer une incohérence et comparer avant/après, (3) appliquer ou laisser à vérifier, avec motif tracé.
 export default function TrustCheck({ officialTop, titleOf }) {
@@ -60,21 +65,36 @@ export default function TrustCheck({ officialTop, titleOf }) {
           {error && <p role="alert">{error}</p>}
           {rows && (
             <details>
-              <summary>Voir les {rows.length} lignes agrégées</summary>
-              <table>
-                <thead><tr><th scope="col">Quand</th><th scope="col">Fiche</th><th scope="col">Pages vues</th><th scope="col">Consultations dédupliquées</th><th scope="col">Doublons</th></tr></thead>
-                <tbody>
-                  {rows.slice(0, 100).map((r, i) => {
-                    const dup = r.duplicates > 0
-                    return (
-                      <tr key={i} className={dup ? 'is-dup' : ''}>
-                        <td>{r.day}</td><td><code>{r.path}</code></td>
-                        <td>{r.hits}</td><td>{r.views}</td><td>{r.duplicates}{dup && <span className="badge badge-warn"> doublon</span>}{r.simulated && <span className="badge"> simulé</span>}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+              <summary>Voir les données sources ({rows.length} lignes, une par fiche et par jour)</summary>
+              <p className="hint trust-legend">
+                <strong>Affichages</strong> : chaque ouverture de la fiche, rechargements compris.{' '}
+                <strong>Visites</strong> : un visiteur compte une fois par jour (la règle officielle).{' '}
+                <span className="trust-dup-key">Ligne surlignée</span> : des rechargements gonflent le compteur brut.
+              </p>
+              <div className="trust-scroll" tabIndex={0} role="region" aria-label="Données sources du classement">
+                <table className="trust-rows">
+                  <thead><tr><th scope="col">Jour</th><th scope="col">Fiche</th><th scope="col" className="num">Affichages</th><th scope="col" className="num">Visites</th><th scope="col" className="num">Rechargements</th></tr></thead>
+                  <tbody>
+                    {rows.slice(0, 100).map((r, i) => {
+                      const dup = r.duplicates > 0
+                      const id = r.path.split('/').pop()
+                      const title = titleOf(id)
+                      return (
+                        <tr key={i} className={dup ? 'is-dup' : ''}>
+                          <td className="nowrap">{formatDay(r.day)}</td>
+                          <td>
+                            {title !== id ? <Link to={`/fiche/${id}`}>{title}</Link> : <span>{id} <em className="hint">(pièce retirée)</em></span>}
+                            {r.simulated && <span className="badge trust-badge">simulé</span>}
+                          </td>
+                          <td className="num">{r.hits}</td>
+                          <td className="num">{r.views}</td>
+                          <td className="num">{dup ? <span className="trust-dup">+{r.duplicates}</span> : '—'}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </details>
           )}
 
