@@ -28,9 +28,6 @@ if ($visit) {
     $combo = in_array($b['combo'] ?? '', HAND_NAMES, true) ? $b['combo'] : 'Carte haute';
 }
 
-$raw = rate_limit('ai', 30, 300) ? llm_chat(future_messages($exhibits, $combo), 700) : null;
-$page = $raw !== null ? parse_front_page($raw) : null;
-$result = $page ?? future_fallback($exhibits, $combo);
-$result['source'] = $page !== null ? 'ai' : 'fallback';
+$result = future_page($exhibits, $combo, rate_limit('ai', 30, 300));
 if ($visit) $result['mode'] = 'visit';
 json_out($result);

@@ -16,6 +16,37 @@ Ce serveur [MCP](https://modelcontextprotocol.io) permet à un assistant IA (Cla
 | `answer_quiz` | Enregistre le choix du visiteur, explique la réponse et avance le score | joue |
 | `generate_newspaper` | Crée une Une fictive de 2046 à partir de une à cinq fiches publiques | crée |
 
+## En ligne, sans rien installer (HTTPS)
+
+Le musée publie aussi ses outils sur un point d'accès MCP **permanent, en HTTPS**, hébergé avec le site à l'UBO :
+
+```
+https://nuit-info.univ-brest.fr/~team4/api/mcp.php
+```
+
+Transport *Streamable HTTP* de la spécification MCP (versions 2025-06-18, 2025-03-26 et 2024-11-05), en mode **sans état** : chaque message JSON-RPC envoyé en POST reçoit sa réponse JSON, sans session. Mêmes sept outils, implémentés en PHP (`api/lib/mcp.php`) au-dessus des mêmes fonctions que le site. L'état d'une partie de quiz voyage dans `quiz_state`, un jeton chiffré et signé (AES-256-GCM, 1 h) à repasser à `answer_quiz`. Pas de cartes interactives sur ce point d'accès : réponses texte et `structuredContent`.
+
+VS Code (`.vscode/mcp.json`) :
+
+```json
+{
+  "servers": {
+    "musee-du-futur-en-ligne": { "type": "http", "url": "https://nuit-info.univ-brest.fr/~team4/api/mcp.php" }
+  }
+}
+```
+
+Claude Code : `claude mcp add --transport http musee-du-futur https://nuit-info.univ-brest.fr/~team4/api/mcp.php`. Claude (web ou bureau) : *Paramètres → Connecteurs → Ajouter un connecteur personnalisé*, avec la même URL.
+
+Test rapide en ligne de commande :
+
+```bash
+curl -s https://nuit-info.univ-brest.fr/~team4/api/mcp.php -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_exhibits","arguments":{"query":"Lune"}}}'
+```
+
+Sécurité du point d'accès : POST uniquement (GET → 405), requêtes de navigateur acceptées seulement depuis le site du musée ou `localhost` (protection contre le rebond DNS), 120 requêtes par minute et par visiteur, corps de 64 Kio maximum, contenu du musée renvoyé comme données et jamais comme instructions, et livre d'or protégé par l'aperçu obligatoire avant `confirm=true` (5 messages par 10 minutes, mêmes règles que le site). Aucun jeton n'est exigé : tous les outils sont publics, comme le site.
+
 ## Installation (2 minutes)
 
 Utilisez Node.js 24.

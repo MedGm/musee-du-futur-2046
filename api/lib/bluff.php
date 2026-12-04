@@ -34,15 +34,62 @@ function deal_sign(array $deal, string $secret): string {
     return b64url($iv . $tag . $cipher);
 }
 
-function deal_verify(string $token, string $secret, int $now): ?array {
+/** Ouvre un jeton scellé par deal_sign (null si falsifié, illisible ou expiré). */
+function sealed_open(string $token, string $secret, int $now): ?array {
     $raw = b64url_decode($token);
     if ($raw === false || strlen($raw) < 29) return null;
     $key = hash('sha256', $secret, true);
     $json = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
-    $deal = $json === false ? null : json_decode($json, true);
-    if (!is_array($deal) || !isset($deal['id'], $deal['bluff'], $deal['exp'])) return null;
-    if ($now > (int) $deal['exp']) return null;
-    return $deal;
+    $data = $json === false ? null : json_decode($json, true);
+    if (!is_array($data) || !isset($data['exp']) || $now > (int) $data['exp']) return null;
+    return $data;
+}
+
+function deal_verify(string $token, string $secret, int $now): ?array {
+    $deal = sealed_open($token, $secret, $now);
+    return $deal !== null && isset($deal['id'], $deal['bluff']) ? $deal : null;
+}
+
+/** Secret de chiffrement des donnes : APP_SECRET si présent, sinon dérivé de la config (jamais exposé). */
+function bluff_secret(): string {
+    return (string) (config('APP_SECRET') ?: hash('sha256', 'musee-bluff|' . config('DB_PASS', '') . '|' . config('AI_API_KEY', '')));
+}
+
+/** Le croupier distribue une carte ($e) et affirme réel/futur, en bluffant selon la série. Nécessite llm.php. */
+function bluff_deal(array $e, int $streak, bool $aiAllowed): array {
+    $streak = max(-10, min(10, $streak));
+    $bluff = random_int(1, 1000) <= (int) round(bluff_rate($streak) * 1000);
+    $claim = bluff_claim((bool) $e['real'], $bluff);
+    $line = $aiAllowed ? llm_chat(bluff_line_messages($e, $claim), 120) : null;
+    // Une date proposée par le modèle donnerait un indice avant la réponse.
+    if ($line !== null && (trim($line) === '' || bluff_hide_years($line) !== trim($line))) $line = null;
+    return [
+        'deal' => deal_sign(['id' => $e['id'], 'bluff' => $bluff, 'claim' => $claim, 'exp' => time() + DEAL_TTL_S], bluff_secret()),
+        'exhibit' => bluff_public_card($e),
+        'claim' => $claim,
+        'line' => $line ?? bluff_line_fallback($e, $claim),
+        'source' => $line !== null ? 'ai' : 'fallback',
+    ];
+}
+
+/** Révèle la donne après le choix du visiteur. Renvoie le résultat, ou un message d'erreur (string). */
+function bluff_resolve(string $token, mixed $guess, bool $aiAllowed): array|string {
+    $deal = deal_verify($token, bluff_secret(), time());
+    if ($deal === null) return 'Donne invalide ou expirée : le croupier redistribue.';
+    if (!in_array($guess, ['believe', 'bluff'], true)) return 'Choix inconnu.';
+    $e = get_public_exhibit($deal['id']);
+    if ($e === null) return 'Carte introuvable.';
+    $bluffed = (bool) $deal['bluff'];
+    $win = ($guess === 'bluff') === $bluffed;
+    $text = $aiAllowed ? llm_chat(bluff_explanation_messages($e, $bluffed, $win), 200) : null;
+    return [
+        'bluffed' => $bluffed,
+        'truth' => $e['real'] ? 'real' : 'future',
+        'win' => $win,
+        'explanation' => $text ?? bluff_explanation_fallback($e),
+        'exhibit' => ['id' => $e['id'], 'title' => $e['title'], 'year' => $e['year'], 'room' => $e['room']],
+        'source' => $text !== null ? 'ai' : 'fallback',
+    ];
 }
 
 /**

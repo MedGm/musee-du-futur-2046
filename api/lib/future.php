@@ -74,3 +74,12 @@ function future_messages(array $exhibits, ?string $combo): array {
         ['role' => 'user', 'content' => "$context :\n$lines"],
     ];
 }
+
+/** La Une du 4 décembre 2046 : générée par l'IA si permis, sinon repli rédigé. Nécessite llm.php. */
+function future_page(array $exhibits, ?string $combo, bool $aiAllowed): array {
+    $raw = $aiAllowed ? llm_chat(future_messages($exhibits, $combo), 700) : null;
+    $page = $raw !== null ? parse_front_page($raw) : null;
+    $result = $page ?? future_fallback($exhibits, $combo);
+    $result['source'] = $page !== null ? 'ai' : 'fallback';
+    return $result;
+}
