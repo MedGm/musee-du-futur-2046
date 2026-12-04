@@ -1,0 +1,21 @@
+/* Mémoire perdue, dessin et récompense sont locaux. */
+.chrono:not(.chrono-min) { max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+.chrono-head { position: sticky; top: -1rem; z-index: 1; background: var(--paper-2); padding-block: .4rem; }
+.chrono-head small { display: block; font-size: .68rem; text-transform: none; }
+.chrono-portrait { border: 0; background: transparent; padding: 0; cursor: pointer; }
+.chrono-memory { border-block: 1px solid var(--ink-2); padding-block: .6rem; margin-block: .6rem; font-size: .86rem; }
+.chrono-memory progress { width: 100%; accent-color: #916b00; }
+.chrono-memory ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+.chrono-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.chrono-reward { background: #f4ecd8; color: #242038; text-align: center; border: 3px double #916b00; padding: 1rem; margin-block: .7rem; }
+.chrono-reward .chrono-svg { width: 84px; height: 94px; }
+.chrono-ghost { opacity: .55; }
+.chrono-retro { filter: sepia(1); shape-rendering: crispEdges; }
+.chrono-halo { transform-origin: 32px 36px; animation: chrono-orbit 12s linear infinite; }
+.chrono-hand { transform-origin: 32px 24px; animation: chrono-orbit 2s linear infinite; }
+.chrono-trip { position: fixed; top: .7rem; left: 50%; transform: translateX(-50%); z-index: 60; width: min(32rem, calc(100vw - 2rem)); background: #fff6d8; color: #242038; border: 2px solid #916b00; padding: .65rem; box-shadow: 3px 3px 0 #242038; }
+.chrono-trip p { margin: 0 0 .4rem; }
+.chrono-trip button { margin: .2rem; }
+@keyframes chrono-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chrono *, .chrono.is-clippy { animation: none !important; transition: none !important; } }
+@media (max-width: 40rem) { .chrono:not(.chrono-min) { bottom: .4rem; left: .4rem; width: calc(100vw - .8rem); max-height: 65dvh; } }

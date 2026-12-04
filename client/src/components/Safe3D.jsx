@@ -4,6 +4,6 @@ import { Component } from 'react'
 export default class Safe3D extends Component {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
-  componentDidCatch(error) { console.warn('3D indisponible, repli 2D :', error?.message) }
+  componentDidCatch(error) { this.props.onFailure?.(); console.warn('3D indisponible, repli 2D :', error?.message) }
   render() { return this.state.failed ? this.props.fallback ?? null : this.props.children }
 }

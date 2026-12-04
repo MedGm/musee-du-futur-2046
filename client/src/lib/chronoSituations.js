@@ -22,11 +22,12 @@ export const ROOM_NAMES = {
 }
 
 // Réduit par défaut : le panneau ouvert masquait les boutons des pages ; Chrono parle dans une bulle courte.
-export const DEFAULT_PREFS = { muted: false, minimized: true, frequency: 'normal', clippy: false }
+export const DEFAULT_PREFS = { muted: false, minimized: true, frequency: 'normal', clippy: false, hidden: false }
 
 export function nextChronoLine(event, prefs, state, room) {
   const p = { ...DEFAULT_PREFS, ...prefs }
   const s = { seenRooms: [], said: [], ...state }
+  if (p.muted || p.hidden) return null
   if (p.clippy) {
     return { text: CLIPPY[(s.said.length + event.length) % CLIPPY.length], kind: 'clippy' }
   }

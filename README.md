@@ -62,3 +62,7 @@ Le [guide MCP](mcp/README.md) fournit la configuration du client et les commande
 - Clé d'IA (OpenAI/Groq) uniquement dans la config serveur, jamais dans le JS ni dans git.
 - Toute nouvelle donnée stockée / `localStorage` / service externe → prévenir C (documents légaux).
 - Une branche par piste (`a-musee`, `b-chrono-mcp`, `c-conforme-roulette`, `d-data-detective`), merge dans `main` souvent.
+
+## Chrono, la mémoire perdue de 2046
+
+La mascotte retrouve cinq souvenirs en explorant les collections. Guidage dans la galerie, expressions, silence prioritaire et carte souvenir locale sont décrits dans le [guide du défi CESI](docs/chrono-adventure.md).

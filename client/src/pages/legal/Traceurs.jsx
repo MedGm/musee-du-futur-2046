@@ -5,9 +5,9 @@ import StaffBox from '../../components/Dossier/StaffBox.jsx'
 // Page traceurs — article 82 de la loi Informatique et Libertés.
 // Liste exhaustive des clés localStorage utilisées par le code (grep "localStorage" client/src).
 const KEYS = [
-  { key: 'musee.tokens', what: 'Vos jetons de la roulette du temps et les fiches qui vous les ont rapportés', who: 'Roulette du temps' },
+  { key: 'musee.tokens', what: 'Vos jetons et les fiches découvertes, utilisés aussi pour restaurer les cinq souvenirs de Chrono', who: 'Roulette du temps' },
   { key: 'musee.secret', what: 'Le fait que vous avez gagné l’accès au Salon VIP', who: 'Roulette du temps' },
-  { key: 'musee.chrono', what: 'Vos réglages de Chrono : réduit, muet, fréquence, mode Clippy', who: 'Chrono' },
+  { key: 'musee.chrono', what: 'Vos réglages de Chrono, réduit, masqué, silencieux, fréquence et mode Clippy', who: 'Chrono' },
   { key: 'musee.bluff', what: 'Votre série de victoires ou de défaites à « Vrai ou Bluff » (règle la fréquence des bluffs)', who: 'Casino Chronos' },
   { key: 'musee.sound', what: 'Votre choix d’activer les sons du casino (absent = sons coupés)', who: 'Casino Chronos' },
   { key: 'musee.saveProgress', what: 'Votre acceptation ou votre refus de sauvegarder la progression', who: 'Passeport numérique' },
@@ -28,7 +28,7 @@ export default function Traceurs() {
 
       <h2>Stockage local de votre navigateur</h2>
       <p>
-        Les réglages de Chrono, l’époque et le son servent à mémoriser les réglages demandés. La série de victoires ou de défaites de Bluff est envoyée au serveur au lancement d’une manche. Le musée enregistre votre choix de sauvegarde dans musee.saveProgress.
+        Les réglages de Chrono et le son servent à mémoriser les réglages demandés. La série de victoires ou de défaites de Bluff est envoyée au serveur au lancement d’une manche. Le musée enregistre votre choix de sauvegarde dans musee.saveProgress.
       </p>
       <table>
         <thead><tr><th scope="col">Clé</th><th scope="col">Contenu</th><th scope="col">Service</th><th scope="col">Durée</th></tr></thead>

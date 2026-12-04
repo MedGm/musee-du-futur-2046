@@ -22,10 +22,10 @@ describe('chrono situations', () => {
   it('bavard: repeatable', () => {
     expect(nextChronoLine('idle', { frequency: 'bavard' }, { seenRooms: [], said: ['idle'] })).not.toBeNull()
   })
-  it('clippy mode always talks, even muted', () => {
+  it('silence takes priority over Clippy', () => {
     const l = nextChronoLine('idle', { frequency: 'rare', clippy: true, muted: true }, st)
-    expect(l).not.toBeNull()
-    expect(l.kind).toBe('clippy')
+    expect(l).toBeNull()
+    expect(nextChronoLine('idle', { clippy: true }, st).kind).toBe('clippy')
   })
   it('three distinct situations exist', () => {
     const events = ['enter-room', 'idle', 'timeline-end', 'first-roulette', 'guestbook']

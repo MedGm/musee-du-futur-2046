@@ -18,6 +18,7 @@ export default function KonamiJackpot() {
       const r = konamiStep(state, e.key)
       state = r.state
       if (!r.done) return
+      window.dispatchEvent(new Event('musee:chrono-konami'))
       const today = new Date().toISOString().slice(0, 10)
       if (claimKonami(today)) {
         addTokens(BONUS)
