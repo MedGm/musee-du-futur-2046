@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
 import { getExhibit } from '../api.js'
 import { getParcours, guidedTour, guidedTourLink, MINUTES_PER_STEP } from '../lib/parcours.js'
@@ -41,6 +41,7 @@ export default function Hall() {
   // Lien vers une pièce (#/fiche/X redirige ici avec ?piece=X) :
   // on entre dans le musée et la caméra se verrouille sur son tableau, infos sur le côté.
   const [params, setParams] = useSearchParams()
+  const counted = useLocation().state?.counted === true // arrivé par #/fiche/X : visite déjà comptée
   const qs = params.toString()
   const pieceId = params.get('piece')
   const [request, setRequest] = useState(null)
@@ -53,11 +54,11 @@ export default function Hall() {
       if (!alive) return
       setInside(true)
       guided.current = true // arrivé par un lien : pas de guide
-      // La visite est déjà comptée par la page #/fiche/X qui a redirigé ici.
-      setRequest({ exhibit: e, countHit: false, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
+      // Par #/fiche/X, la visite est déjà comptée ; une étape de visite guidée (?piece=X) est comptée par le panneau.
+      setRequest({ exhibit: e, countHit: !counted, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
     }).catch(() => setParams({}, { replace: true }))
     return () => { alive = false }
-  }, [pieceId, qs, data, setParams])
+  }, [pieceId, qs, data, setParams, counted])
   const tour = guidedTourLink(data?.exhibits)
   const tourLabel = `Visite guidée · ${guidedTour(data?.exhibits).length * MINUTES_PER_STEP} min`
   const closePiece = () => { setRequest(null); if (pieceId) setParams({}, { replace: true }) }

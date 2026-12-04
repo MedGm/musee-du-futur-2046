@@ -14,6 +14,11 @@ export function getParcours(search, exhibits, currentId) {
   return index < 0 ? null : { steps, index }
 }
 
+/** Étape suivante/précédente depuis la galerie : on reste sur l'accueil (la galerie 3D n'est pas reconstruite). */
+export function parcoursStepLink(id, steps) {
+  return `/?${new URLSearchParams({ parcours: steps.join(','), piece: id })}`
+}
+
 export function parcoursLink(id, steps) {
   const search = new URLSearchParams({ parcours: steps.join(',') })
   return `/fiche/${encodeURIComponent(id)}?${search}`

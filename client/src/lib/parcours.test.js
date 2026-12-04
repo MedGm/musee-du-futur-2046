@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getParcours, guidedTour, guidedTourLink, MAX_STEPS, parcoursLink } from './parcours.js'
+import { getParcours, guidedTour, guidedTourLink, MAX_STEPS, parcoursLink, parcoursStepLink } from './parcours.js'
 
 const exhibits = [{ id: 'a' }, { id: 'b' }, { id: 'c', secret: true }]
 
@@ -45,5 +45,15 @@ describe('visite guidée du musée (sans assistant)', () => {
     expect(guidedTourLink(pool)).toBe(parcoursLink('n1', steps))
     expect(guidedTourLink([])).toBeNull()
     expect(guidedTour(undefined)).toEqual([])
+  })
+})
+
+describe('étapes de la visite dans la galerie', () => {
+  it('reste sur l’accueil (pas de détour par #/fiche) et garde le parcours', () => {
+    const link = parcoursStepLink('b', ['a', 'b'])
+    expect(link.startsWith('/?')).toBe(true)
+    const q = new URLSearchParams(link.slice(2))
+    expect(q.get('piece')).toBe('b')
+    expect(getParcours('?' + q, [{ id: 'a' }, { id: 'b' }], 'b')).toEqual({ steps: ['a', 'b'], index: 1 })
   })
 })

@@ -6,7 +6,7 @@ import Stamp from '../Dossier/Stamp.jsx'
 import DossierNote from '../Dossier/DossierNote.jsx'
 import Polaroid from '../Dossier/Polaroid.jsx'
 import { witnessesOf } from '../../story/characters.js'
-import { MINUTES_PER_STEP, parcoursLink } from '../../lib/parcours.js'
+import { MINUTES_PER_STEP, parcoursStepLink } from '../../lib/parcours.js'
 import { note } from '../../lib/visitPrivacy.js'
 import { eraScope } from '../../lib/era.js'
 import './rotonde.css'
@@ -83,9 +83,9 @@ export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcou
         <p className="hint">{exhibit.real ? 'Événement réel' : 'Souvenir rapporté de 2046 (fiction)'} · {exhibit.credit}</p>
         {parcours && (
           <nav className="rotonde-parcours-nav" aria-label="Étapes de la visite guidée">
-            {parcours.index > 0 && <Link className="button button-ghost" to={parcoursLink(steps[parcours.index - 1], steps)}>← Étape précédente</Link>}
+            {parcours.index > 0 && <Link className="button button-ghost" to={parcoursStepLink(steps[parcours.index - 1], steps)}>← Étape précédente</Link>}
             {parcours.index < steps.length - 1
-              ? <Link className="button" to={parcoursLink(steps[parcours.index + 1], steps)}>Étape suivante →</Link>
+              ? <Link className="button" to={parcoursStepLink(steps[parcours.index + 1], steps)}>Étape suivante →</Link>
               : <Link className="button" to="/livre-or">Terminer au livre d’or →</Link>}
           </nav>
         )}

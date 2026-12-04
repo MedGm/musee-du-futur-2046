@@ -109,9 +109,18 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
   }
   const openRef = useRef(openExhibit) // lu par la boucle 3D (créée une seule fois)
   useEffect(() => { openRef.current = openExhibit })
+  const openedRef = useRef(null)
+  useEffect(() => { openedRef.current = opened })
   // Pièce demandée par un lien : ouverte tout de suite ; la caméra se verrouille dès que son tableau est accroché.
+  // Si un tableau est déjà ouvert (étape suivante d'une visite guidée), on glisse jusqu'au nouveau sans quitter la galerie.
   useEffect(() => {
-    if (request) openRef.current(request.exhibit, { countHit: request.countHit, parcours: request.parcours })
+    if (!request) return
+    const meta = { countHit: request.countHit, parcours: request.parcours }
+    if (openedRef.current && openedRef.current.exhibit.id !== request.exhibit.id) {
+      api.current.unlock?.(); lockId.current = null; locked.current = false; setOpened(null)
+      if (api.current.travel?.(request.exhibit.id, meta)) return
+    }
+    openRef.current(request.exhibit, meta)
   }, [request])
 
   useEffect(() => {
@@ -224,12 +233,12 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       return o
     }
     // Se rendre devant un tableau (glissement), puis l'ouvrir à l'arrivée. Retourne false si le tableau n'est pas accroché.
-    const goTo = (id) => {
+    const goTo = (id, meta = {}) => {
       const piece = pieces.find((p) => p.exhibit.id === id)
       if (!piece) return false
-      if (still) { player.pos = viewSpot(piece, length); player.yaw = piece.side > 0 ? -Math.PI / 2 : Math.PI / 2; openRef.current(piece.exhibit); return true }
+      if (still) { player.pos = viewSpot(piece, length); player.yaw = piece.side > 0 ? -Math.PI / 2 : Math.PI / 2; openRef.current(piece.exhibit, meta); return true }
       walkTo = null
-      approach = { exhibit: piece.exhibit, to: viewSpot(piece, length), look: { x: piece.x, z: piece.z } }
+      approach = { exhibit: piece.exhibit, meta, to: viewSpot(piece, length), look: { x: piece.x, z: piece.z } }
       return true
     }
     const onDown = (ev) => { if (locked.current) return; drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
@@ -318,7 +327,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         const d = Math.hypot(dx, dz)
         if (d < .08) {
           walkTo = null
-          if (approach) { const e = approach.exhibit; approach = null; openRef.current(e) }
+          if (approach) { const { exhibit: e, meta } = approach; approach = null; openRef.current(e, meta) }
         } else {
           // Long trajet (frise du temps) : on accélère pour arriver en une seconde et demie environ.
           const v = Math.min(d, Math.max(GALLERY.speed * 1.4, d * 1.6) * dt)
