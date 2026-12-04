@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getParcours, guidedTour, guidedTourLink, MAX_STEPS, parcoursLink } from './parcours.js'
+import { getParcours, guidedTour, guidedTourLink, hallStep, MAX_STEPS, parcoursLink } from './parcours.js'
 
 const exhibits = [{ id: 'a' }, { id: 'b' }, { id: 'c', secret: true }]
 
@@ -7,6 +7,8 @@ describe('parcours guidé', () => {
   it('conserve l’ordre du lien et retrouve la fiche courante', () => {
     const link = parcoursLink('a', ['b', 'a'])
     expect(link).toBe('/fiche/a?parcours=b%2Ca')
+    // depuis le hall, l'étape suivante reste sur la même page
+    expect(hallStep('a', ['b', 'a'])).toBe('/?piece=a&parcours=b%2Ca')
     expect(getParcours(link.split('?')[1], exhibits, 'a')).toEqual({ steps: ['b', 'a'], index: 1 })
   })
 

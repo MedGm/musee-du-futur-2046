@@ -20,6 +20,16 @@ export function parcoursLink(id, steps) {
 }
 
 /**
+ * Étape suivante ou précédente depuis le hall : on reste sur la même page (la scène 3D n'est pas reconstruite)
+ * et la caméra glisse jusqu'au tableau. À passer à <Link to=… state={STEP_STATE}> : le hall compte alors la visite,
+ * comme le ferait la page #/fiche/… (statistiques, Top 5).
+ */
+export function hallStep(id, steps) {
+  return `/?${new URLSearchParams({ piece: id, parcours: steps.join(',') })}`
+}
+export const STEP_STATE = { countHit: true }
+
+/**
  * Visite guidée proposée à tous (sans assistant) : dans chaque salle, sa première pièce réelle et son dernier
  * souvenir du futur, le tout dans l'ordre chronologique — un aller simple de 2006 à 2046. Salon VIP exclu.
  */

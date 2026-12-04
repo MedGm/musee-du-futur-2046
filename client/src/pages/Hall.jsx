@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
 import { getExhibit } from '../api.js'
 import { getParcours, guidedTour, guidedTourLink, MINUTES_PER_STEP } from '../lib/parcours.js'
@@ -49,6 +49,8 @@ export default function Hall() {
   const [params, setParams] = useSearchParams()
   const qs = params.toString()
   const pieceId = params.get('piece')
+  // Étape de visite guidée cliquée dans le hall : pas de page #/fiche/… au passage, c'est le panneau qui compte la visite.
+  const stepHit = useLocation().state?.countHit === true
   const [request, setRequest] = useState(null)
   useEffect(() => {
     if (!pieceId || !data) return
@@ -59,11 +61,11 @@ export default function Hall() {
       if (!alive) return
       setInside(true)
       guided.current = true // arrivé par un lien : pas de guide
-      // La visite est déjà comptée par la page #/fiche/X qui a redirigé ici.
-      setRequest({ exhibit: e, countHit: false, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
+      // Arrivé par #/fiche/X : la visite est déjà comptée par cette page, qui a redirigé ici.
+      setRequest({ exhibit: e, countHit: stepHit, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
     }).catch(() => setParams({}, { replace: true }))
     return () => { alive = false }
-  }, [pieceId, qs, data, setParams])
+  }, [pieceId, qs, data, setParams, stepHit])
   const tour = guidedTourLink(data?.exhibits)
   const tourLabel = `Visite guidée · ${guidedTour(data?.exhibits).length * MINUTES_PER_STEP} min`
   const closePiece = () => { setRequest(null); if (pieceId) setParams({}, { replace: true }) }

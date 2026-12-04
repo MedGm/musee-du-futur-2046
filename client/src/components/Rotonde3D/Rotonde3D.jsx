@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshStandardMaterial,
+  ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { ERAS, eraOf, eraTokens, frameStyle } from '../../lib/era.js'
@@ -37,36 +37,23 @@ function plaque(exhibit) {
   return new Mesh(new PlaneGeometry(1.3, .325), new MeshStandardMaterial({ map: tex, roughness: .5, metalness: .1 }))
 }
 
-/** Image du tableau ; vieillie (sépia) pour les années 2006–2015. Convention glTF : pas de retournement vertical. */
-function paintingTexture(src, sepia, loader) {
-  if (!sepia) {
-    const tex = loader.load(src)
-    tex.colorSpace = SRGBColorSpace
-    tex.flipY = false
-    return tex
-  }
-  const c = document.createElement('canvas')
-  c.width = 800; c.height = 480
-  const tex = new CanvasTexture(c)
-  tex.colorSpace = SRGBColorSpace
-  tex.flipY = false
-  const img = new Image()
-  img.onload = () => {
-    const g = c.getContext('2d')
-    g.filter = `sepia(${sepia}) contrast(1.06) brightness(.97)`
-    g.drawImage(img, 0, 0, c.width, c.height)
-    g.filter = 'none'
-    const v = g.createRadialGradient(400, 240, 180, 400, 240, 520) // vignette de vieille photo
-    v.addColorStop(0, 'rgba(60,40,20,0)'); v.addColorStop(1, `rgba(60,40,20,${(.45 * sepia).toFixed(2)})`)
-    g.fillStyle = v; g.fillRect(0, 0, c.width, c.height)
-    tex.needsUpdate = true
-  }
-  img.src = src
-  return tex
+/**
+ * Toile d'un tableau : l'image telle quelle, sans filtre ni éclairage ni tone mapping, pour garder les couleurs
+ * de la peinture (comme sous un éclairage de musée). onSize(largeur / hauteur) quand l'image est chargée.
+ * Convention glTF : pas de retournement vertical.
+ */
+function paintingMaterial(src, loader, anisotropy, onSize) {
+  const map = loader.load(src, (t) => onSize(t.image.width / t.image.height))
+  map.colorSpace = SRGBColorSpace
+  map.flipY = false
+  map.anisotropy = anisotropy
+  return new MeshBasicMaterial({ map, toneMapped: false })
 }
 
+const ease = (t) => t * t * (3 - 2 * t)
+
 // Galerie du temps en 3D : un couloir fixe de 2006 (entrée) à 2046 (fond, le buste). Chaque tableau porte son année :
-// cadre, cartel et image au style de son époque. ZQSD/flèches pour marcher, glisser pour regarder, clic au sol pour y aller,
+// cadre et cartel au style de son époque, cadre aux proportions de sa peinture. ZQSD/flèches pour marcher, glisser pour regarder, clic au sol pour y aller,
 // clic sur un tableau (ou sur la frise du temps sous la scène) pour s'en approcher : la caméra se cale face à lui
 // et ses infos s'affichent sur le côté.
 // request : { exhibit, countHit, parcours } pour ouvrir une pièce depuis un lien (#/fiche/…) ; onClose prévient l'accueil.
@@ -280,6 +267,9 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     let hereTick = 0
     const t0 = last
     const look = new Vector3()
+    const shownLook = new Vector3() // point regardé à l'image précédente (départ d'un glissement)
+    const glidePos = new Vector3()
+    const glideLook = new Vector3()
     const loop = () => {
       raf = requestAnimationFrame(loop)
       const now = performance.now()
@@ -300,7 +290,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         player.yaw += inp.turn * dt * 1.6
         player.pos = stepPlayer(player.pos, player.yaw, inp, dt, length)
       }
-      const goal = locked.current ? null : approach?.to ?? walkTo
+      const goal = locked.current ? null : (approach?.to ?? walkTo)
       if (goal) {
         const dx = goal.x - player.pos.x
         const dz = goal.z - player.pos.z
@@ -334,15 +324,25 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       const target = locked.current && lock ? 1 : 0
       blend = still ? target : Math.max(0, Math.min(1, blend + Math.sign(target - blend) * dt * 1.8))
       if (blend > 0 && lock) {
-        const k = blend * blend * (3 - 2 * blend)
-        camera.position.lerp(lock.posV, k)
-        look.lerp(lock.lookV, k)
+        const k = ease(blend)
+        let [lp, ll] = [lock.posV, lock.lookV]
+        if (lock.from) {
+          // D'un tableau à l'autre (visite guidée) : la caméra glisse et tourne au lieu de sauter.
+          lock.t = Math.min(1, lock.t + dt / lock.dur)
+          const e = ease(lock.t)
+          lp = glidePos.lerpVectors(lock.from.pos, lock.posV, e)
+          ll = glideLook.lerpVectors(lock.from.look, lock.lookV, e)
+          if (lock.t >= 1) lock.from = null
+        }
+        camera.position.lerp(lp, k)
+        look.lerp(ll, k)
         // Décale l'image pour garder le tableau au centre de la partie que le panneau ne couvre pas.
         const [w, h] = [el.clientWidth, el.clientHeight]
         if (narrow()) camera.setViewOffset(w, h, 0, h * .29 * k, w, h)
         else camera.setViewOffset(w, h, w * .2 * k, 0, w, h)
       } else if (camera.view?.enabled) camera.clearViewOffset()
       camera.lookAt(look)
+      shownLook.copy(look)
       if (!still) floating.children.forEach((o) => { o.rotation.y = t * .08 })
       frames.children.forEach((f) => {
         const s = f.userData.hot ? 1.05 : 1
@@ -363,7 +363,13 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         const box = new Box3().setFromObject(holder)
         const c = box.getCenter(new Vector3())
         const p = lockPose(c, holder.userData.side, box.getSize(new Vector3()).y, camera.fov, narrow() ? .36 : .78)
-        lock = { id, posV: new Vector3(p.pos.x, p.pos.y, p.pos.z), lookV: new Vector3(p.look.x, p.look.y, p.look.z) }
+        const next = { id, posV: new Vector3(p.pos.x, p.pos.y, p.pos.z), lookV: new Vector3(p.look.x, p.look.y, p.look.z) }
+        // Déjà face à un tableau : on part de la vue actuelle ; durée selon la distance (0,9 à 2,4 s).
+        if (!still && lock && blend > 0 && lock.id !== id) {
+          const d = camera.position.distanceTo(next.posV)
+          Object.assign(next, { from: { pos: camera.position.clone(), look: shownLook.clone() }, t: 0, dur: Math.min(2.4, .9 + d * .05) })
+        }
+        lock = next
         // En quittant le tableau, on reste dans le couloir, en face de lui.
         const piece = pieces.find((q) => q.exhibit.id === id)
         if (piece) { player.pos = viewSpot(piece, length); player.yaw = piece.side > 0 ? -Math.PI / 2 : Math.PI / 2; player.pitch = 0 }
@@ -388,6 +394,12 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         if (disposed || id !== build) return
         frames.clear()
         const ref = fitHeight(model, 1.5)
+        // Proportions de la toile du modèle : chaque cadre est élargi ou rétréci pour épouser son image.
+        let toile = null
+        ref.traverse((o) => { if (o.isMesh && o.material?.name?.includes('canvas')) toile = o })
+        const toileSize = toile ? new Box3().setFromObject(toile).getSize(new Vector3()) : null
+        const toileRatio = toileSize ? toileSize.x / toileSize.y : 1
+        const anisotropy = renderer.capabilities.getMaxAnisotropy()
         const frameMats = new Map() // une matière de cadre par époque, partagée
         list.forEach((piece) => {
           const e = piece.exhibit
@@ -395,13 +407,13 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
           const era = eraOf(e.year).year
           const holder = new Group()
           const frame = ref.clone(true)
+          const baseX = frame.scale.x
+          const fit = (ratio) => { if (!disposed && toileSize) frame.scale.x = baseX * ratio / toileRatio }
           frame.traverse((o) => {
             if (!o.isMesh) return
             o.castShadow = false
             if (o.material?.name?.includes('canvas')) {
-              o.material = o.material.clone()
-              o.material.map = paintingTexture(e.image, style.sepia, texLoader)
-              o.material.roughness = .55
+              o.material = paintingMaterial(e.image, texLoader, anisotropy, fit)
             } else {
               if (!frameMats.has(era)) {
                 const m = o.material.clone()
