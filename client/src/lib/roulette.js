@@ -7,8 +7,9 @@ const KEY = 'musee.tokens'
 const UNLOCK_KEY = 'musee.secret'
 
 export function spin(exhibitIds, rng = Math.random) {
+  if (!exhibitIds.length) throw new Error('Aucune œuvre disponible pour la roulette.')
   const x = rng()
-  if (x < JACKPOT_P || exhibitIds.length === 0) return { kind: 'jackpot' }
+  if (x < JACKPOT_P) return { kind: 'jackpot' }
   const t = (x - JACKPOT_P) / (1 - JACKPOT_P)
   const i = Math.min(exhibitIds.length - 1, Math.floor(t * exhibitIds.length))
   return { kind: 'exhibit', id: exhibitIds[i] }

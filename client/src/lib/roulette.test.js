@@ -8,6 +8,9 @@ globalThis.localStorage = (() => {
 })()
 
 describe('roulette', () => {
+  it('refuse un catalogue vide sans tirer de jackpot', () => {
+    expect(() => spin([], () => 0)).toThrow('Aucune œuvre')
+  })
   beforeEach(() => { localStorage.clear(); resetTokens() })
   it('jackpot when rng below JACKPOT_P', () => {
     expect(spin(['a', 'b'], () => 0)).toEqual({ kind: 'jackpot' })

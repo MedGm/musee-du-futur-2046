@@ -120,3 +120,7 @@
   .newspaper, .newspaper * { visibility: visible; }
   .newspaper { position: absolute; left: 0; top: 0; transform: none; box-shadow: none; }
 }
+
+.casino-settlement { display: grid; gap: .35rem; }
+.casino-settlement > div { display: flex; justify-content: space-between; gap: 1rem; }
+.casino-settlement dd { margin: 0; font-weight: bold; white-space: nowrap; }
