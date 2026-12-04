@@ -47,7 +47,7 @@ Si le fournisseur change, la page Confidentialité est mise à jour (règle d'é
 
 - **Aucun cookie.** Polices, images, modèles 3D et scripts sont hébergés sur le site.
 - **Aucune requête vers un autre domaine** avant un clic de partage. Le « Labo confidentialité » le vérifie en direct dans la page « Mes données ».
-- **Stockage du navigateur :** chaque clé est déclarée dans la page [Traceurs](https://nuit-info.univ-brest.fr/~team4/#/legal/traceurs). Clés `localStorage` : `musee.tokens`, `musee.secret`, `musee.chrono`, `musee.bluff`, `musee.sound`, `musee.konami`. Clé de session : `musee.ghost`. Toutes passent par un module unique (`privacyStorage`) qui respecte le refus de sauvegarde.
+- **Stockage du navigateur :** chaque clé est déclarée dans la page [Traceurs](https://nuit-info.univ-brest.fr/~team4/#/legal/traceurs). Clés `localStorage` : `musee.tokens`, `musee.secret`, `musee.chrono`, `musee.bluff`, `musee.sound`, `musee.konami`, et `musee.saveProgress` (votre choix d'activer ou non la sauvegarde). Clé de session : `musee.ghost`. Toutes passent par un module unique (`privacyStorage`) qui respecte le refus de sauvegarde.
 - **Mesure d'audience maison**, sans stockage côté navigateur. La déduplication se fait sur le serveur avec le pseudonyme du jour.
 
 ## 5. Partage
