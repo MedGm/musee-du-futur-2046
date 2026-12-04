@@ -51,8 +51,8 @@ export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcou
       </div>
       <div ref={body} className="rotonde-panel-body">
         {parcours && (
-          <section className="rotonde-parcours" aria-label="Votre visite personnalisée">
-            <p><strong>Visite personnalisée</strong> · étape {parcours.index + 1} sur {steps.length} · {steps.length * MINUTES_PER_STEP} min environ</p>
+          <section className="rotonde-parcours" aria-label="Votre visite guidée">
+            <p><strong>Visite guidée</strong> · étape {parcours.index + 1} sur {steps.length} · {steps.length * MINUTES_PER_STEP} min environ</p>
             <progress aria-label="Progression de la visite" value={parcours.index + 1} max={steps.length} />
           </section>
         )}
@@ -80,7 +80,7 @@ export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcou
         )}
         <p className="hint">{exhibit.real ? 'Événement réel' : 'Souvenir rapporté de 2046 (fiction)'} · {exhibit.credit}</p>
         {parcours && (
-          <nav className="rotonde-parcours-nav" aria-label="Étapes de la visite personnalisée">
+          <nav className="rotonde-parcours-nav" aria-label="Étapes de la visite guidée">
             {parcours.index > 0 && <Link className="button button-ghost" to={parcoursLink(steps[parcours.index - 1], steps)}>← Étape précédente</Link>}
             {parcours.index < steps.length - 1
               ? <Link className="button" to={parcoursLink(steps[parcours.index + 1], steps)}>Étape suivante →</Link>
