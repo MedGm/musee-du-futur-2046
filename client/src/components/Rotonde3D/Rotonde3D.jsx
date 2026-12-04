@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACESFilmicToneMapping, Box3, BufferAttribute, CanvasTexture, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial,
-  PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
+  PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, BoxGeometry,
 } from 'three'
 import { ERAS, eraOf, eraTokens, frameStyle } from '../../lib/era.js'
 import { decadeMarkers, makeGallery } from './scene.js'
@@ -91,7 +91,7 @@ function ribbon() {
 // clic sur un tableau (ou sur la frise du temps sous la scène) pour s'en approcher : la caméra se cale face à lui
 // et ses infos s'affichent sur le côté.
 // request : { exhibit, countHit, parcours } pour ouvrir une pièce depuis un lien (#/fiche/…) ; onClose prévient l'accueil.
-export default function Rotonde3D({ exhibits, request = null, onClose }) {
+export default function Rotonde3D({ exhibits, request = null, onClose, guidance = null, onGuidanceEnd }) {
   const host = useRef(null)
   const trail = useRef(null)
   const [opened, setOpened] = useState(null) // { exhibit, countHit, parcours } : pièce regardée, infos sur le côté
@@ -105,9 +105,18 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
   const expoIds = useRef(new Set())
   expoIds.current = new Set(expo.ids)
   const api = useRef({})
+  const guideRef = useRef(null)
+  const guideEnd = useRef(onGuidanceEnd)
+  useEffect(() => { guideEnd.current = onGuidanceEnd }, [onGuidanceEnd])
   const input = useRef({ forward: 0, strafe: 0, turn: 0 })
 
   function openExhibit(e, meta = {}) {
+    if (guideRef.current) {
+      const arrived = guideRef.current === e.id
+      guideRef.current = null
+      api.current.cancel?.()
+      guideEnd.current?.(arrived ? 'arrived' : 'cancelled')
+    }
     locked.current = true
     input.current = { forward: 0, strafe: 0, turn: 0 }
     setHover(null)
@@ -126,6 +135,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
   }
   // Frise du temps : on rejoint le tableau en glissant dans le couloir (ou directement si mouvements réduits), puis il s'ouvre.
   function travelTo(e) {
+    if (guideRef.current) { api.current.cancel?.(); guideRef.current = null; guideEnd.current?.('cancelled') }
     if (opened) { api.current.unlock?.(); lockId.current = null; locked.current = false; setOpened(null) }
     if (!api.current.travel?.(e.id)) openExhibit(e)
   }
@@ -177,6 +187,9 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     const floating = new Group() // lustres
     const chainMat = new MeshBasicMaterial({ color: '#b8923a' })
     scene.add(floating)
+    const marker = new Mesh(new BoxGeometry(1.7, 2.1, .025), new MeshBasicMaterial({ color: '#ffc928', transparent: true, opacity: .35, depthWrite: false }))
+    marker.visible = false
+    scene.add(marker)
     const frames = new Group()
     scene.add(frames)
 
@@ -263,7 +276,11 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       approach = { exhibit: piece.exhibit, meta, to: viewSpot(piece, length), look: { x: piece.x, z: piece.z } }
       return true
     }
-    const onDown = (ev) => { if (locked.current) return; drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
+    const cancelGuide = () => {
+      approach = null; walkTo = null
+      if (guideRef.current) { guideRef.current = null; marker.visible = false; guideEnd.current?.('cancelled') }
+    }
+    const onDown = (ev) => { cancelGuide(); if (locked.current) return; drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
     const onMove = (ev) => {
       if (locked.current) { renderer.domElement.style.cursor = 'default'; return }
       if (drag) {
@@ -300,9 +317,11 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     const KEYS = { z: ['forward', 1], w: ['forward', 1], s: ['forward', -1], q: ['strafe', -1], a: ['strafe', -1], d: ['strafe', 1],
       arrowup: ['forward', 1], arrowdown: ['forward', -1], arrowleft: ['turn', -1], arrowright: ['turn', 1] }
     const onKey = (down) => (e) => {
+      if (e.key === 'Escape' && down) { cancelGuide(); return }
       const k = KEYS[e.key.toLowerCase()]
       if (!k || locked.current) return
       e.preventDefault()
+      if (down) cancelGuide()
       input.current[k[0]] = down ? k[1] : 0
       walkTo = null
       approach = null
@@ -412,6 +431,15 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       },
       unlock() { /* la pose reste connue le temps du retour en douceur */ },
       travel: goTo,
+      cancel() { approach = null; walkTo = null; marker.visible = false },
+      guide(id) {
+        const piece = pieces.find(p => p.exhibit.id === id)
+        if (!piece) return false
+        marker.position.set(piece.x * .98, FRAME_Y + .7, piece.z)
+        marker.lookAt(0, FRAME_Y + .7, piece.z)
+        marker.visible = true
+        return goTo(id)
+      },
       // Construit le couloir et accroche toutes les pièces, une fois le contenu chargé.
       async setLayout(list) {
         const id = ++build
@@ -522,6 +550,17 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (layout.length) api.current.setLayout?.(layout) }, [ids])
 
+  useEffect(() => {
+    if (!guidance) { api.current.cancel?.(); guideRef.current = null; return }
+    api.current.unlock?.()
+    locked.current = false
+    lockId.current = null
+    setOpened(null)
+    guideRef.current = guidance.id
+    if (!api.current.guide?.(guidance.id)) openRef.current(guidance)
+    return () => { api.current.cancel?.(); guideRef.current = null }
+  }, [guidance, ids])
+
   // La frise suit le visiteur : le tableau le plus proche reste visible dans la bande (sans faire défiler la page).
   useEffect(() => {
     const bar = trail.current
@@ -534,7 +573,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
 
   // Boutons tactiles : maintenir pour marcher ou tourner.
   const hold = (key, value) => ({
-    onPointerDown: () => { input.current[key] = value },
+    onPointerDown: () => { api.current.cancel?.(); if (guideRef.current) { guideRef.current = null; guideEnd.current?.('cancelled') } input.current[key] = value },
     onPointerUp: () => { input.current[key] = 0 },
     onPointerLeave: () => { input.current[key] = 0 },
   })

@@ -20,9 +20,12 @@ import './rotonde.css'
 export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcours = null, variant = 'side' }) {
   const title = useRef(null)
   const body = useRef(null)
+  const visited = useRef(null)
   const { data } = useContent()
 
   useEffect(() => {
+    if (visited.current === exhibit.id) return
+    visited.current = exhibit.id
     title.current?.focus({ preventScroll: true })
     body.current?.scrollTo(0, 0)
     // Même effet qu'une visite de fiche : statistiques, jeton de roulette, Chrono informé.

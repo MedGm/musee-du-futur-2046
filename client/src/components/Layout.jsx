@@ -3,6 +3,7 @@ import './privacy.css'
 import { useEffect } from 'react'
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useHit } from '../hooks/useHit.js'
+import { ChronoAdventure } from './Chrono/ChronoAdventure.jsx'
 import Chrono from './Chrono/Chrono.jsx'
 import Roulette from './Roulette/Roulette.jsx'
 import KonamiJackpot from './Casino/KonamiJackpot.jsx'
@@ -10,7 +11,9 @@ import { loadContent } from '../hooks/useContent.js'
 
 // Squelette commun : lien d'évitement, navigation, <main id="contenu">, pied de page légal,
 // transitions de page, mesure d'audience (useHit), Chrono et Roulette sur toutes les pages.
-export default function Layout() {
+export default function Layout() { return <ChronoAdventure><LayoutContent /></ChronoAdventure> }
+
+function LayoutContent() {
   useHit()
   const ghost = useGhost()
   const { pathname } = useLocation()
@@ -67,6 +70,7 @@ export default function Layout() {
             <li><Link to="/credits">Crédits</Link></li>
           </ul>
         </nav>
+        <button type="button" className="linklike" onClick={() => window.dispatchEvent(new Event('musee:open-chrono'))}>Retrouver Chrono</button>
         <p>Équipe TryCatch — Nuit de l'Info 2026 — aucun cookie sur ce site</p>
       </footer>
       <Chrono key={ghost ? "private" : "normal"} />

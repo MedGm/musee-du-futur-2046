@@ -10,6 +10,7 @@ import { CHARACTERS } from '../story/characters.js'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { hasWebGL } from '../components/Vitrine3D/webgl.js'
 import Safe3D from '../components/Safe3D.jsx'
+import { useAdventure } from '../components/Chrono/ChronoAdventure.jsx'
 
 // La galerie du temps en 3D (three.js) est un morceau séparé, chargé seulement sur l'accueil.
 const Rotonde3D = lazy(() => import('../components/Rotonde3D/Rotonde3D.jsx'))
@@ -22,10 +23,13 @@ export default function Hall() {
   const rooms = data?.rooms.filter((r) => r.id !== 'secrete') ?? []
   const count = (id) => data?.exhibits.filter((e) => e.room === id).length ?? 0
 
-  const webgl = hasWebGL()
+  const { trip, finish } = useAdventure()
+  const [failed3D, setFailed3D] = useState(false)
+  const webgl = hasWebGL() && !failed3D
   const [inside, setInside] = useState(false) // carte de titre repliée : on se promène dans le musée
   // Guide des trois gestes : affiché à la première entrée de la page (rien n'est mémorisé dans le navigateur).
   const [guide, setGuide] = useState(false)
+  useEffect(() => { if (trip) { setInside(true); setGuide(false) } }, [trip])
   const guided = useRef(false)
   const guideTitle = useRef(null)
   const enter = () => {
@@ -45,6 +49,12 @@ export default function Hall() {
   const qs = params.toString()
   const pieceId = params.get('piece')
   const [request, setRequest] = useState(null)
+  useEffect(() => {
+    if (!webgl && trip) {
+      setRequest({ exhibit: trip, countHit: true, parcours: null })
+      finish('arrived')
+    }
+  }, [webgl, trip, finish])
   useEffect(() => {
     if (!pieceId || !data) return
     let alive = true
@@ -95,15 +105,15 @@ export default function Hall() {
               <button type="button" className="button" onClick={closeGuide}>C’est parti</button>
             </section>
           )}
-          <Safe3D fallback={<div className="rotonde-stage rotonde-fallback" />}>
+          <Safe3D onFailure={() => setFailed3D(true)} fallback={<div className="rotonde-stage rotonde-fallback" />}>
             <Suspense fallback={<div className="rotonde-stage" />}>
-              <Rotonde3D exhibits={data?.exhibits} request={request} onClose={closePiece} />
+              <Rotonde3D exhibits={data?.exhibits} request={request} onClose={closePiece} guidance={trip} onGuidanceEnd={finish} />
             </Suspense>
           </Safe3D>
         </section>
       )}
-      {!webgl && request && (
-        <ExhibitPanel variant="static" exhibit={request.exhibit} countHit={false} parcours={request.parcours} onClose={closePiece} />
+      {!webgl && request && !trip && (
+        <ExhibitPanel variant="static" exhibit={request.exhibit} countHit={request.countHit} parcours={request.parcours} onClose={closePiece} />
       )}
       {!webgl && (
       <section className="cover card-bristol" aria-labelledby="cover-title">
