@@ -6,7 +6,7 @@
 
 ## L'idée en une phrase
 
-Notre projet est le **Musée du Futur 2006–2046** (sujet national) : une **galerie du temps en 3D** où l'on marche de 2006 à 2046, devant 29 tableaux peints dans le style de leur époque. Son conservateur est **Agent Banane**, l'intelligence artificielle générale de notre histoire (fiction) ; le jour, il commente chaque pièce, le soir, il tient le **Casino Chronos**. Au casino, on ne mise pas d'argent : **on mise sur le futur**. Les mécaniques de casino servent la mission du musée : apprendre à distinguer le réel de la fiction, récompenser l'exploration et transformer la visite en récit personnel.
+Notre projet est le **Musée du Futur 2006–2046** (sujet national) : une **galerie du temps en 3D** où l'on marche de 2006 à 2046, devant 30 tableaux peints dans le style de leur époque. Son conservateur est **Agent Banane**, l'intelligence artificielle générale de notre histoire (fiction) ; le jour, il commente chaque pièce, le soir, il tient le **Casino Chronos**. Au casino, on ne mise pas d'argent : **on mise sur le futur**. Les mécaniques de casino servent la mission du musée : apprendre à distinguer le réel de la fiction, récompenser l'exploration et transformer la visite en récit personnel.
 
 ## Comment l'utiliser (2 minutes)
 
