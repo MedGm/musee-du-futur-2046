@@ -41,7 +41,7 @@ check('mcp leave_memory validates', ($call('leave_memory', ['message' => str_rep
 $q = $call('start_quiz', ['exhibit_ids' => ['crispr-2012', 'fusion-2039']]);
 $st = $q['structuredContent'] ?? [];
 check('mcp quiz starts', ($st['round'] ?? 0) === 1 && ($st['total'] ?? 0) === 2 && isset($st['quiz_state'], $st['question']['claim']));
-check('mcp quiz hides year before the bet', !preg_match('/20[0-4]\d/', json_encode($st['question'] ?? [])));
+check('mcp quiz hides year before the bet', !preg_match('/20[0-4]\d/', json_encode($st['question'] ?? [], JSON_UNESCAPED_UNICODE))); // sans échappement : « ’ » donnerait \u2019
 $a1 = $call('answer_quiz', ['quiz_state' => $st['quiz_state'] ?? '', 'guess' => 'believe'])['structuredContent'] ?? [];
 check('mcp quiz answer 1', ($a1['round'] ?? 0) === 2 && isset($a1['feedback']['truth']) && $a1['feedback']['title'] === 'CRISPR-Cas9, les ciseaux génétiques');
 $a2 = $call('answer_quiz', ['quiz_state' => $a1['quiz_state'] ?? '', 'guess' => 'bluff'])['structuredContent'] ?? [];
