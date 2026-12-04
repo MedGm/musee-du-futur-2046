@@ -146,7 +146,7 @@ export default function Hall() {
 
       <section aria-labelledby="salles-titre">
         <h2 id="salles-titre">Les collections permanentes</h2>
-        <p className="hint">Cinq salles thématiques, toujours ouvertes. La galerie du temps, elle, les traverse toutes dans l’ordre des années.</p>
+        <p className="hint">Cinq salles thématiques, toujours ouvertes. La galerie du temps les traverse toutes dans l’ordre des années, et chaque jour une exposition éphémère y met l’une d’elles à l’honneur.</p>
         <ul className="binder">
           {rooms.map((r) => (
             <li key={r.id}>

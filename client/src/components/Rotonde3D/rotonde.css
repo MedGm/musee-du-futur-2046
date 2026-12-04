@@ -108,3 +108,14 @@ html, body { overflow-x: clip; } /* la rotonde pleine largeur ne crée pas de d�
 .gallery-guide li strong { display: block; }
 .gallery-guide kbd { font-family: var(--f-type); border: 1.5px solid var(--ink); border-bottom-width: 3px; border-radius: 4px; padding: 0 .3rem; background: var(--paper); }
 .rotonde-card .rotonde-more { margin: .7rem 0 0; }
+
+/* Exposition éphémère du jour : affiche en haut à droite de la galerie, ruban sur les tableaux, losange dans la frise. */
+.expo-card { position: absolute; z-index: 2; top: 1rem; right: max(1rem, (100% - 74rem) / 2); width: min(19rem, calc(100% - 2rem)); padding: .9rem 1.1rem 1rem;
+  background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-top: 8px solid var(--stamp); border-radius: var(--radius); box-shadow: var(--shadow-b); }
+.expo-kicker { margin: 0; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stamp); }
+.expo-title { margin: .25rem 0 .35rem; font-family: var(--f-title); font-size: 1.35rem; line-height: 1.1; }
+.expo-text { margin: 0 0 .7rem; font-size: .88rem; }
+.expo-card .button { padding: .45rem .8rem; font-size: .78rem; }
+.rotonde.is-locked .expo-card { display: none; }
+.trail-list button.is-ephemeral .trail-year::after { content: ' ◆'; color: var(--stamp); }
+@media (max-width: 45rem) { .expo-card { display: none; } }
