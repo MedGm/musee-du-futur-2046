@@ -1,7 +1,7 @@
 import Polaroid from './Polaroid.jsx'
 import { CHARACTERS } from '../../story/characters.js'
 
-// Encadré d'un membre du personnel en tête des pages des défis. L'humour reste ici, jamais dans le texte juridique.
+// Encadré du conservateur (Agent Banane) en tête des pages des défis. L'humour reste ici, jamais dans le texte juridique.
 export default function StaffBox({ who, title, children }) {
   const c = CHARACTERS[who]
   return (

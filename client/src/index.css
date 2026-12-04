@@ -427,3 +427,9 @@ code { font-size: .85em; word-break: break-all; color: var(--ink); background: v
 @media (max-width: 52rem) {
   /* Machine temporelle sur une ligne : « Machine temporelle 2026 » + curseur pleine largeur. */
         }
+
+/* Accueil : le conservateur (Agent Banane, l'AGI) */
+.curator { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center; padding: 1.5rem 1.75rem; margin: 2rem 0; }
+.curator h2 { margin: .2rem 0 .6rem; }
+.curator p { margin: 0 0 .6rem; max-width: 62ch; }
+@media (max-width: 40rem) { .curator { grid-template-columns: minmax(0, 1fr); justify-items: start; } }

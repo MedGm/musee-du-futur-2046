@@ -8,7 +8,7 @@ export default function Mentions() {
     <section className="legal">
       <h1>Mentions légales</h1>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
-      <StaffBox who="walis" title="Le mot du conservateur — Walis Epilpsi">
+      <StaffBox who="banane" title="Note du conservateur — Agent Banane">
         Voici qui édite et héberge le musée, et comment nous contacter.
       </StaffBox>
 
@@ -33,8 +33,8 @@ export default function Mentions() {
         l'équipe peut retirer tout message illicite ou contraire au respect des personnes, sur simple signalement à l'adresse de contact.
       </p>
       <p>
-        Les personnages du dossier (Abdoza Whis, Walis Epilpsi, Caramel Kinnay, Agent Banane) et leurs portraits sont fictifs ;
-        les portraits ont été générés par une intelligence artificielle. Toute ressemblance avec des personnes existantes serait fortuite.
+        Le personnage d’Agent Banane et son portrait sont fictifs ; le portrait a été généré par une intelligence artificielle.
+        Les pièces datées après 2026 sont des fictions, signalées comme « souvenir du futur ».
       </p>
 
       <h2>Propriété intellectuelle</h2>

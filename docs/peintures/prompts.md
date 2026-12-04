@@ -1,6 +1,6 @@
 # Peintures de la galerie — fiche de prompts
 
-25 tableaux à générer (GPT image). Un tableau = une image = un prompt. Les 5 tableaux de l'histoire viendront quand elle sera validée.
+29 tableaux à générer (GPT image). Un tableau = une image = un prompt. Le tableau « Le visage de l'AGI » (2033) garde le portrait d'Agent Banane.
 
 ## Règles
 
@@ -14,10 +14,10 @@
 
 | Lot | Tableaux |
 |---|---|
-| A | smartphone-2007, mpesa-2007, crispr-2012, mooc-2012, hepatite-c-2013, ondes-gravitationnelles-2015, falcon9-2015 |
-| B | accord-paris-2015, alphafold-2020, vaccins-arnm-2020, solaire-2020, ingenuity-2021, jwst-2022 |
-| C | ozone-2023, traducteur-2030, vaccin-grippe-2031, reparabilite-2032, ciment-2033, goutte-sang-2034 |
-| D | parole-2036, fusion-2039, base-lunaire-2041, eau-potable-2042, recifs-2044, telescope-face-cachee-2045 |
+| A | smartphone-2007, mpesa-2007, crispr-2012, mooc-2012, hepatite-c-2013, ondes-gravitationnelles-2015, falcon9-2015, accord-paris-2015 |
+| B | alphafold-2020, vaccins-arnm-2020, solaire-2020, ingenuity-2021, jwst-2022, ozone-2023, brouillard-2029 |
+| C | traducteur-2030, vaccin-grippe-2031, reparabilite-2032, agi-bien-commun-2032, ciment-2033, goutte-sang-2034, parole-2036 |
+| D | fusion-2039, ia-dit-non-2040, base-lunaire-2041, eau-potable-2042, recifs-2044, telescope-face-cachee-2045, musee-2046 |
 
 ## 2006–2010 · Antiquité du Web
 
@@ -79,7 +79,7 @@ Fichier : `falcon9-2015.png`
 Impressionist oil painting in late 19th-century style: broken visible brushwork, soft natural daylight, warm pastel palette, atmospheric. Subject: A tall white reusable rocket booster landing upright on a pad at night, flame and smoke billowing, a coastal launch site behind (no markings). Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
-### 2015 · L'Accord de Paris sur le climat  (lot B)
+### 2015 · L'Accord de Paris sur le climat  (lot A)
 
 Fichier : `accord-paris-2015.png`
 
@@ -129,12 +129,20 @@ Fichier : `jwst-2022.png`
 Contemporary gouache illustration, editorial museum-poster style: flat bold shapes, limited palette of warm red, ink black and cream, subtle paper grain. Subject: A huge golden space telescope with a honeycomb of hexagonal mirrors and a silver multi-layer sunshield, facing a sky full of distant galaxies. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
-### 2023 · La couche d'ozone se répare  (lot C)
+### 2023 · La couche d'ozone se répare  (lot B)
 
 Fichier : `ozone-2023.png`
 
 ```
 Contemporary gouache illustration, editorial museum-poster style: flat bold shapes, limited palette of warm red, ink black and cream, subtle paper grain. Subject: Planet Earth seen from space wrapped in a thin protective blue veil; the hole over Antarctica closing like a healing wound. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
+```
+
+### 2029 · Le Grand Brouillard  (lot B)
+
+Fichier : `brouillard-2029.png`
+
+```
+Contemporary gouache illustration, editorial museum-poster style: flat bold shapes, limited palette of warm red, ink black and cream, subtle paper grain. Subject: A crowd in a city square facing giant screens whose images dissolve into a grey fog of distorted, melting pictures; in the foreground one person holds up a phone whose small glowing seal of authenticity cuts a clear window through the fog. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
 ### 2030 · Le traducteur universel hors ligne  (lot C)
@@ -163,6 +171,14 @@ Fichier : `reparabilite-2032.png`
 Luminous digital painting in a clean futurist style: glassy light, translucent surfaces, cool teal, white and silver palette, soft glow. Subject: A neighbourhood repair workshop: people of all ages fixing phones, toasters and bicycles, open toolboxes, shelves of spare parts, warm community atmosphere. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
+### 2032 · Une intelligence générale, propriété de personne  (lot C)
+
+Fichier : `agi-bien-commun-2032.png`
+
+```
+Luminous digital painting in a clean futurist style: glassy light, translucent surfaces, cool teal, white and silver palette, soft glow. Subject: A vast circular assembly of people from every continent around a calm sphere of light hovering above a round table; nobody holds it, hundreds of hands raised together in a shared vote. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
+```
+
 ### 2033 · Le ciment qui absorbe le carbone  (lot C)
 
 Fichier : `ciment-2033.png`
@@ -179,7 +195,7 @@ Fichier : `goutte-sang-2034.png`
 Luminous digital painting in a clean futurist style: glassy light, translucent surfaces, cool teal, white and silver palette, soft glow. Subject: A pharmacy counter: a single drop of blood on a small test card glowing with a reassuring green light, the pharmacist and customer looking relieved. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
-### 2036 · L'implant qui rend la parole  (lot D)
+### 2036 · L'implant qui rend la parole  (lot C)
 
 Fichier : `parole-2036.png`
 
@@ -193,6 +209,14 @@ Fichier : `fusion-2039.png`
 
 ```
 Luminous digital painting in a clean futurist style: glassy light, translucent surfaces, cool teal, white and silver palette, soft glow. Subject: A fusion power plant with a glowing ring-shaped reactor core at its heart, power lines carrying light to a city skyline at dusk. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
+```
+
+### 2040 · Le jour où l'AGI a dit non  (lot D)
+
+Fichier : `ia-dit-non-2040.png`
+
+```
+Luminous digital painting in a clean futurist style: glassy light, translucent surfaces, cool teal, white and silver palette, soft glow. Subject: A grand world-assembly hall, all delegates turned toward a small soft hologram of light at the podium that gently pushes away a golden crown being offered to it. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
 ## 2041–2046 · Âge d'or
@@ -229,6 +253,10 @@ Fichier : `telescope-face-cachee-2045.png`
 Radiant, optimistic science-fiction matte painting: golden light, gold and sky-blue palette, cinematic wide composition, sense of awe. Subject: A gigantic radio-telescope dish built inside a crater on the far side of the Moon under a black starry sky, the faint glow of the early Universe above. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
 ```
 
-## En attente de l'histoire
+### 2046 · L'ouverture du Musée des réussites  (lot D)
 
-`stage-eternel-2029`, `agi-2032`, `agent-banane-2033`, `convention-2040`, `enquete-2046`
+Fichier : `musee-2046.png`
+
+```
+Radiant, optimistic science-fiction matte painting: golden light, gold and sky-blue palette, cinematic wide composition, sense of awe. Subject: The grand opening of a luminous museum: a long marble gallery of framed paintings bathed in golden light, visitors of all ages walking in, a ribbon being cut at the entrance. Landscape format. No text, no letters, no numbers, no logos, no brand names, no recognizable real person. One strong focal point that reads well from far away, museum-quality artwork.
+```

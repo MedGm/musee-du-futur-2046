@@ -75,7 +75,7 @@ export default function Frise() {
     <section>
       <p className="kicker">Pièces du dossier, dans l'ordre</p>
       <h1>La frise <span className="holo-text">2006 → 2046</span></h1>
-      <p className="lead">Quarante ans de réussites, épinglées sur un fil rouge. Avant 2026 : l'Histoire, sources à l'appui. Après : vos souvenirs du futur… et le personnel du musée qui y traîne. Faites défiler vers la droite.</p>
+      <p className="lead">Quarante ans de réussites, épinglées sur un fil rouge. Avant 2026 : l'Histoire, sources à l'appui. Après : vos souvenirs du futur, commentés par Agent Banane, le conservateur. Faites défiler vers la droite.</p>
 
       <div className="timeline-bar">
         <p className="timeline-legend"><span className="l-real">Réel</span><span className="l-imag">Souvenir du futur</span></p>

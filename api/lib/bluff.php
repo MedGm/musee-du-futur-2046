@@ -77,7 +77,7 @@ function bluff_line_messages(array $e, string $claim): array {
     $affirm = $claim === 'real' ? "que cette invention a RÉELLEMENT eu lieu" : "que cette invention est un SOUVENIR DU FUTUR (fiction de 2046)";
     return [
         ['role' => 'system', 'content' =>
-            "Tu es Agent Banane, croupier du Casino Chronos (Musée du Futur 2006–2046) et PDG de BananIA : sourire fixe, sûr de toi, taquin. "
+            "Tu es Agent Banane, croupier du Casino Chronos (Musée du Futur 2006–2046) l'AGI devenue conservateur du musée : sourire fixe, sûr de toi, taquin. "
             . "En 2 phrases maximum, en français, tu affirmes $affirm. Tu ne dis jamais si tu bluffes. "
             . "Ne donne JAMAIS d'année ni de date : le visiteur doit juger sur la plausibilité. "
             . "Tu ne mentionnes pas d'argent réel. N'invente pas d'autres faits que ceux fournis."],

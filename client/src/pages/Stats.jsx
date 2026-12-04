@@ -24,9 +24,9 @@ export default function Stats() {
   return (
     <section>
       <h1>Statistiques de visite</h1>
-      <StaffBox who="caramel" title="Rapport d'enquête — Caramel Kinnay">
-        J'ai vérifié chaque chiffre de cette page. Deux fois. Puis j'ai vérifié ma vérification. Vous pouvez faire pareil
-        juste en dessous : je ne crois personne, et vous ne devriez pas me croire non plus.
+      <StaffBox who="banane" title="Note du conservateur — Agent Banane">
+        J'ai vérifié chaque chiffre de cette page. Deux fois. Mais je conseille, vous décidez : vérifiez-les vous-même
+        juste en dessous. Une IA qu'on ne vérifie pas, c'est une rumeur avec une cravate.
       </StaffBox>
       <p className="lead">
         Cette page est publique : tout le monde peut voir ce que le musée mesure, et rien d'autre.

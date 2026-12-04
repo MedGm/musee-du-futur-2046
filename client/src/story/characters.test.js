@@ -1,26 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import { CHARACTERS, witnessesOf, AI_PORTRAIT_NOTICE } from './characters.js'
 
-describe('personnel du Dossier 2046', () => {
-  it('compte 4 personnages', () => {
-    expect(Object.keys(CHARACTERS).sort()).toEqual(['abdoza', 'banane', 'caramel', 'walis'])
+describe('le personnage du musée', () => {
+  it('ne garde qu’Agent Banane, l’AGI', () => {
+    expect(Object.keys(CHARACTERS)).toEqual(['banane'])
+    expect(CHARACTERS.banane.alt).toMatch(/généré par IA/)
+    expect(AI_PORTRAIT_NOTICE).toMatch(/IA/)
   })
 
-  it('ignore les témoins inconnus', () => {
-    const w = witnessesOf({ witnesses: ['banane', 'zzz'] })
-    expect(w.map((c) => c.id)).toEqual(['banane'])
+  it('ignore les témoins inconnus (anciens personnages)', () => {
+    expect(witnessesOf({ witnesses: ['banane', 'walis'] }).map((c) => c.id)).toEqual(['banane'])
     expect(witnessesOf({})).toEqual([])
-  })
-
-  it('seuls Walis et Banane sont en noir et blanc pur (indice du twist)', () => {
-    expect(CHARACTERS.walis.photo).toBe('bw')
-    expect(CHARACTERS.banane.photo).toBe('bw')
-    expect(CHARACTERS.abdoza.photo).toBe('color')
-    expect(CHARACTERS.caramel.photo).toBe('sepia')
-  })
-
-  it('signale chaque portrait comme généré par IA', () => {
-    expect(AI_PORTRAIT_NOTICE).toBe('Portrait généré par IA — personnage fictif')
-    Object.values(CHARACTERS).forEach((c) => expect(c.alt).toMatch(/généré par IA/))
   })
 })
