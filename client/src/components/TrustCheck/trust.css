@@ -7,3 +7,14 @@
 tr.is-dup td { background: #fff3b0; }
 tr.is-changed td { background: #fbe1da; font-weight: 700; }
 .badge-warn { color: var(--stamp); }
+.trust-legend { margin: .6rem 0; }
+.trust-dup-key { background: #fff3b0; padding: 0 .3rem; }
+.trust-scroll { max-height: 26rem; overflow: auto; border: 1.5px solid var(--paper-edge); border-radius: var(--radius); }
+.trust-rows { width: 100%; margin: 0; border-collapse: collapse; }
+.trust-rows thead th { position: sticky; top: 0; z-index: 1; }
+.trust-rows td, .trust-rows th { padding: .45rem .7rem; vertical-align: middle; }
+.trust-rows .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trust-rows .nowrap { white-space: nowrap; }
+.trust-rows a { font-weight: 700; }
+.trust-dup { color: var(--stamp); font-weight: 700; }
+.trust-badge { margin-left: .5rem; }

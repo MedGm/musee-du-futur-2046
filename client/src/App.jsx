@@ -43,11 +43,12 @@ export default function App() {
 }
 
 // Plus de page fiche : #/fiche/X (frise, salles, roulette, liens de l'assistant MCP, visite témoin…) ouvre la pièce
-// dans le hall 3D. La visite de #/fiche/X est comptée avant la redirection (useHit dans Layout).
+// dans la galerie 3D. La visite de #/fiche/X est comptée avant la redirection (useHit dans Layout) ; les étapes d'une visite
+// guidée restent sur l'accueil (?piece=X) et sont comptées par le panneau de la pièce.
 function FicheToHall() {
   const { id } = useParams()
   const { search } = useLocation()
   const p = new URLSearchParams(search)
   p.set('piece', id)
-  return <Navigate replace to={`/?${p}`} />
+  return <Navigate replace to={`/?${p}`} state={{ counted: true }} /> // visite déjà comptée par #/fiche/X
 }

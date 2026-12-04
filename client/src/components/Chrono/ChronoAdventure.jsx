@@ -30,7 +30,7 @@ export function ChronoAdventure({ children }) {
     {trip && <section className="chrono-trip" role="status" aria-label="Guidage de Chrono">
       <p>Chrono te guide vers {trip.title}.</p>
       <button className="button" onClick={() => finish('cancelled')}>Arrêter le guidage</button>
-      <button className="button button-ghost" onClick={() => { const id = trip.id; finish('cancelled'); navigate('/?piece=' + encodeURIComponent(id), { state: { chronoDirect: true } }) }}>Rejoindre directement</button>
+      <button className="button button-ghost" onClick={() => { const id = trip.id; finish('cancelled'); navigate('/?piece=' + encodeURIComponent(id)) }}>Rejoindre directement</button>
     </section>}
     {status === 'cancelled' && <p className="sr-only" role="status">Guidage arrêté.</p>}
   </Adventure.Provider>

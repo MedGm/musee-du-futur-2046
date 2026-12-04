@@ -189,7 +189,7 @@ export default function Chrono() {
     if (progress.target && !inTour) {
       finish('cancelled')
       updatePrefs({ minimized: true })
-      navigate('/?piece=' + encodeURIComponent(progress.target.id), { state: { chronoDirect: true } })
+      navigate('/?piece=' + encodeURIComponent(progress.target.id))
     }
   }
   function tap() {

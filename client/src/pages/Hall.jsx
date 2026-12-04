@@ -1,4 +1,4 @@
-import { Link, useSearchParams, useLocation } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
 import { getExhibit } from '../api.js'
 import { getParcours, guidedTour, guidedTourLink, MINUTES_PER_STEP } from '../lib/parcours.js'
@@ -45,7 +45,7 @@ export default function Hall() {
   // Lien vers une pièce (#/fiche/X redirige ici avec ?piece=X) :
   // on entre dans le musée et la caméra se verrouille sur son tableau, infos sur le côté.
   const [params, setParams] = useSearchParams()
-  const { state: routeState } = useLocation()
+  const counted = useLocation().state?.counted === true // arrivé par #/fiche/X : visite déjà comptée
   const qs = params.toString()
   const pieceId = params.get('piece')
   const [request, setRequest] = useState(null)
@@ -64,11 +64,11 @@ export default function Hall() {
       if (!alive) return
       setInside(true)
       guided.current = true // arrivé par un lien : pas de guide
-      // Une redirection /fiche a déjà compté la visite. L’accès direct de Chrono la compte à l’ouverture.
-      setRequest({ exhibit: e, countHit: routeState?.chronoDirect === true, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
+      // Par #/fiche/X, la visite est déjà comptée ; une étape de visite guidée (?piece=X) est comptée par le panneau.
+      setRequest({ exhibit: e, countHit: !counted, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
     }).catch(() => setParams({}, { replace: true }))
     return () => { alive = false }
-  }, [pieceId, qs, data, setParams, routeState])
+  }, [pieceId, qs, data, setParams, counted])
   const tour = guidedTourLink(data?.exhibits)
   const tourLabel = `Visite guidée · ${guidedTour(data?.exhibits).length * MINUTES_PER_STEP} min`
   const closePiece = () => { setRequest(null); if (pieceId) setParams({}, { replace: true }) }
@@ -156,7 +156,7 @@ export default function Hall() {
 
       <section aria-labelledby="salles-titre">
         <h2 id="salles-titre">Les collections permanentes</h2>
-        <p className="hint">Cinq salles thématiques, toujours ouvertes. La galerie du temps, elle, les traverse toutes dans l’ordre des années.</p>
+        <p className="hint">Cinq salles thématiques, toujours ouvertes. La galerie du temps les traverse toutes dans l’ordre des années, et chaque jour une exposition éphémère y met l’une d’elles à l’honneur.</p>
         <ul className="binder">
           {rooms.map((r) => (
             <li key={r.id}>

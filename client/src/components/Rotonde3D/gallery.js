@@ -2,7 +2,7 @@
 // Les tableaux sont accrochés par ordre d'année, en alternant mur gauche (x < 0) et mur droit (x > 0).
 // Calculs purs (testés) : placement, marche bornée, pose de caméra face à un tableau, année où l'on se trouve.
 
-export const GALLERY = { width: 6.4, spacing: 2.4, start: 3, eye: 1.65, speed: 2.8, wallX: 3.2, margin: .9 }
+export const GALLERY = { width: 6.4, spacing: 2.7, start: 3, eye: 1.65, speed: 2.8, wallX: 3.2, margin: .9 }
 
 /** Pièces publiques triées par année (ordre stable), avec leur place au mur. */
 export function galleryLayout(exhibits) {
