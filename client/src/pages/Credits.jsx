@@ -38,7 +38,7 @@ export default function Credits() {
       <h2>Contenus</h2>
       <p>
         Les fiches « Réel » résument des faits publics. Les fiches « Souvenir du futur » et l'histoire du Dossier 2046 sont des fictions
-        écrites par l'équipe. Le portrait d'Agent Banane a été généré par IA.
+        écrites par l'équipe. Le portrait d'Agent Banane a été généré par IA. Les peintures de la galerie signalées « Peinture générée par IA » ont été créées par l'équipe avec un générateur d'images (GPT Image).
       </p>
     </section>
   )

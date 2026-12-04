@@ -8,7 +8,8 @@
 - Copier le prompt **en entier** (le style d'époque est dedans).
 - Refaire l'image si elle contient du texte, un logo, une marque ou le visage d'une personne réelle.
 - Nommer le fichier exactement : `<id>.png` (ex. `smartphone-2007.png`).
-- Déposer les images dans `image/peintures/` (ou les envoyer à Mohamed).
+- Déposer les images dans `image/peintures/`, puis lancer `python3 tools/peintures.py` (recadre, convertit en webp, met à jour les pièces).
+- Commiter **seulement** `client/public/img/paintings/*.webp` et `content/exhibits.json` (pas les PNG), puis pousser. Ou envoyer les images à Mohamed.
 
 ## Répartition
 
