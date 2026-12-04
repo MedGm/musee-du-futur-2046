@@ -1,6 +1,7 @@
 import { useGhost } from '../lib/visitPrivacy.js'
 import './privacy.css'
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
+import { Loading } from './Status.jsx'
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useHit } from '../hooks/useHit.js'
 import { ChronoAdventure } from './Chrono/ChronoAdventure.jsx'
@@ -57,7 +58,9 @@ function LayoutContent() {
       </header>
       <main id="contenu" tabIndex={-1}>
         <div className="page" key={pathname}>
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       <footer className="site-footer">

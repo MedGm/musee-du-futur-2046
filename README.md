@@ -21,7 +21,7 @@ Peintures et portrait générés par IA (signalés sur chaque pièce et dans les
 |---|---|---|
 | **All in sur l'expérience utilisateur** (CGI) | [Casino Chronos](https://nuit-info.univ-brest.fr/~team4/#/casino) : Vrai ou Bluff (croupier IA), Main du Futur (Une de journal écrite par l'IA), roulette, 10 références casino | [Guide du jury (PDF)](docs/cgi/guide-jury.pdf) · [source](docs/cgi/guide-jury.md) |
 | **IA qu'à demander** (Cyberg) | Serveur MCP (7 outils) : stdio, HTTP local, et **en ligne en HTTPS** sur `https://nuit-info.univ-brest.fr/~team4/api/mcp.php` | [`mcp/README.md`](mcp/README.md) |
-| **Data Detective** (BGH) | [Statistiques publiques](https://nuit-info.univ-brest.fr/~team4/#/stats) et [Confiance](https://nuit-info.univ-brest.fr/~team4/#/confiance) | `api/stats.php`, `client/src/lib/trust.js` |
+| **Data Detective** (BGH) | [Statistiques publiques](https://nuit-info.univ-brest.fr/~team4/#/stats) et [Confiance](https://nuit-info.univ-brest.fr/~team4/#/confiance) | [Fiche du défi](docs/defis/data-detective.md) · `api/stats.php`, `client/src/lib/trust.js` |
 | **Faire revenir une mascotte d'antan** (CESI) | Chrono, le guide en bas à gauche (mode Clippy dans ses réglages) | `client/src/components/Chrono/`, `client/src/lib/chronoSituations.js` |
 | **Conforme by design** (IUT Bayonne) | [Mentions](https://nuit-info.univ-brest.fr/~team4/#/legal/mentions), [Confidentialité](https://nuit-info.univ-brest.fr/~team4/#/legal/confidentialite), [Traceurs](https://nuit-info.univ-brest.fr/~team4/#/legal/traceurs), [Mes données](https://nuit-info.univ-brest.fr/~team4/#/mes-donnees) — aucun cookie | [Dossier PDF (2 pages)](docs/conforme/conformite-TryCatch.pdf) · [source](docs/conforme/rendu.md) |
 

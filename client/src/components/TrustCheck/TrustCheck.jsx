@@ -1,143 +1,240 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getRawHits, postDecision } from '../../api.js'
-import { computeTop, diffRanking, simulateAggregateReloads, RULE } from '../../lib/trust.js'
+import {
+  computeTop, describeChanges, detectAnomalies, diffRanking, moveOf, replay, today, MOTIFS, NOTE_MAX, RULE, SCENARIOS,
+} from '../../lib/trust.js'
 import './trust.css'
 
 const formatDay = (day) => {
   const d = new Date(`${day}T12:00:00`)
-  return Number.isNaN(d.getTime()) ? day : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  return Number.isNaN(d.getTime()) ? String(day) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: day > today() ? 'numeric' : undefined })
 }
 
-// Défi Data Detective : depuis le Top 5 affiché, (1) voir la règle et les données sources,
-// (2) rejouer une incohérence et comparer avant/après, (3) appliquer ou laisser à vérifier, avec motif tracé.
-export default function TrustCheck({ officialTop, titleOf }) {
-  const [open, setOpen] = useState(false)
-  const [rows, setRows] = useState(null)
-  const [error, setError] = useState(null)
-  const [replayed, setReplayed] = useState(false)
-  const [reason, setReason] = useState('')
-  const [status, setStatus] = useState('')
+// Repère de chaque mouvement : une icône ET un mot, pour ne pas reposer sur la couleur seule.
+const MOVE = {
+  up: ['▲', 'monte'], down: ['▼', 'descend'], out: ['✕', 'sort'], in: ['＋', 'entre'], count: ['≈', 'total corrigé'], same: ['=', 'inchangé'],
+}
+const ISSUE = { doublon: 'doublon', 'donnee-manquante': 'fiche inconnue', 'valeur-incoherente': 'valeur incohérente' }
 
-  async function toggle() {
-    const next = !open
-    setOpen(next)
-    if (next && !rows) {
-      try { setRows((await getRawHits()).rows) } catch (e) { setError(e.message) }
+/**
+ * Défi Data Detective, sous le Top 5 de /stats. Le bouton « Peut-on s'y fier ? » ouvre une boîte de dialogue :
+ * 1. la règle et les données sources ; 2. trois scénarios d'incohérence à rejouer (et la détection sur les vraies données) ;
+ * 3. classement initial et corrigé côte à côte ; 4. décision avec motif, tracée dans le journal (#/confiance).
+ */
+export default function TrustCheck({ officialTop, titleOf, exhibits = [] }) {
+  const dialog = useRef(null)
+  const opener = useRef(null)
+  const heading = useRef(null)
+  const motifField = useRef(null)
+  const [real, setReal] = useState(null) // lignes sources réelles
+  const [error, setError] = useState(null)
+  const [scenario, setScenario] = useState('doublon')
+  const [played, setPlayed] = useState(null) // id du scénario rejoué, ou null = données réelles
+  const [motif, setMotif] = useState('')
+  const [note, setNote] = useState('')
+  const [formError, setFormError] = useState('')
+  const [status, setStatus] = useState('')
+  const [sending, setSending] = useState(false)
+
+  const known = useMemo(() => new Set(exhibits.map((e) => e.id)), [exhibits])
+  const day = today()
+  const target = officialTop[0]?.exhibit_id ?? exhibits[0]?.id ?? 'crispr-2012'
+  const topIds = new Set(officialTop.map((t) => t.exhibit_id))
+  const other = exhibits.find((e) => !e.secret && !topIds.has(e.id))?.id ?? 'falcon9-2015'
+
+  const rows = useMemo(() => (real && played ? replay(played, real, { target, other, day }) : real ?? []), [real, played, target, other, day])
+  const realIssues = useMemo(() => detectAnomalies(real ?? [], known, day), [real, known, day])
+  const issueCount = Object.values(realIssues).reduce((n, l) => n + l.length, 0)
+  const before = computeTop(rows, { fix: false, known, day })
+  const after = computeTop(rows, { fix: true, known, day })
+  const diff = diffRanking(before, after)
+  const changes = describeChanges(diff, titleOf)
+  // Scénario tracé : celui rejoué, sinon la première anomalie réelle trouvée.
+  const traced = played ?? Object.keys(realIssues).find((k) => realIssues[k].length > 0) ?? 'doublon'
+
+  async function open() {
+    setStatus('')
+    dialog.current?.showModal()
+    heading.current?.focus()
+    if (!real) {
+      try { setReal((await getRawHits()).rows) } catch (e) { setError(e.message) }
     }
   }
-
-  const dups = rows ? rows.filter((row) => row.duplicates > 0) : []
-  function simulate() {
-    const target = officialTop[0]?.exhibit_id || rows?.[0]?.path?.split('/').pop() || 'crispr-2012'
-    setRows((r) => simulateAggregateReloads(r || [], target))
-    setReplayed(false)
-  }
-
-  const before = rows ? computeTop(rows, { dedup: false }) : []
-  const after = rows ? computeTop(rows, { dedup: true }) : []
-  const diff = diffRanking(before, after)
+  function close() { dialog.current?.close() }
 
   async function decide(action) {
     setStatus('')
+    if (!motif) { setFormError('Choisissez un motif dans la liste.'); motifField.current?.focus(); return }
+    if (motif === 'autre' && note.trim().length < 3) { setFormError('Précisez le motif « Autre » (3 caractères au moins).'); return }
+    setFormError('')
+    setSending(true)
     try {
-      await postDecision({
-        anomaly: dups.some((d) => d.simulated) ? 'doublon (rechargement simulé)' : 'doublon (rechargement)',
-        action, reason, before, after,
-      })
-      setReason('')
-      setStatus(action === 'apply' ? 'Correction appliquée et tracée dans le journal.' : 'Anomalie laissée à vérifier, décision tracée dans le journal.')
+      await postDecision({ scenario: traced, simulated: Boolean(played), action, motif, note: note.trim(), before, after })
+      setMotif(''); setNote('')
+      setStatus(action === 'apply' ? 'Correction acceptée et tracée dans le journal.' : 'Anomalie laissée à vérifier, décision tracée dans le journal.')
     } catch (e) {
       setStatus(e.message)
+    } finally {
+      setSending(false)
     }
   }
 
+  const rank = (list) => (
+    <ol className="trust-rank">
+      {list.map((t, i) => (
+        <li key={t.exhibit_id}>
+          <span className="trust-rank-n" aria-hidden="true">{i + 1}.</span>
+          <span className="trust-rank-title">{titleOf(t.exhibit_id)}</span>
+          <span className="num">{t.views}<span className="sr-only"> {t.views > 1 ? 'visites' : 'visite'}</span></span>
+        </li>
+      ))}
+      {list.length === 0 && <li className="hint">Aucune fiche.</li>}
+    </ol>
+  )
+
   return (
     <div className="trust">
-      <button type="button" className="button button-ghost" aria-expanded={open} aria-controls="trust-panel" onClick={toggle}>
-        🔍 Peut-on s'y fier ?
+      <button ref={opener} type="button" className="button button-ghost" aria-haspopup="dialog" onClick={open}>
+        <span aria-hidden="true">🔍 </span>Peut-on s'y fier ?
       </button>
-      {open && (
-        <div id="trust-panel" className="trust-panel glass">
-          <h3>1. D'où vient ce classement ?</h3>
-          <p><strong>Règle de calcul :</strong> {RULE}</p>
-          <p className="hint">Source : table <code>hits</code> (7 derniers jours, pages de fiches). Les données sont regroupées par jour et par fiche.</p>
-          {error && <p role="alert">{error}</p>}
-          {rows && (
-            <details>
-              <summary>Voir les données sources ({rows.length} lignes, une par fiche et par jour)</summary>
-              <p className="hint trust-legend">
-                <strong>Affichages</strong> : chaque ouverture de la fiche, rechargements compris.{' '}
-                <strong>Visites</strong> : un visiteur compte une fois par jour (la règle officielle).{' '}
-                <span className="trust-dup-key">Ligne surlignée</span> : des rechargements gonflent le compteur brut.
-              </p>
-              <div className="trust-scroll" tabIndex={0} role="region" aria-label="Données sources du classement">
-                <table className="trust-rows">
-                  <thead><tr><th scope="col">Jour</th><th scope="col">Fiche</th><th scope="col" className="num">Affichages</th><th scope="col" className="num">Visites</th><th scope="col" className="num">Rechargements</th></tr></thead>
-                  <tbody>
-                    {rows.slice(0, 100).map((r, i) => {
-                      const dup = r.duplicates > 0
-                      const id = r.path.split('/').pop()
-                      const title = titleOf(id)
-                      return (
-                        <tr key={i} className={dup ? 'is-dup' : ''}>
-                          <td className="nowrap">{formatDay(r.day)}</td>
-                          <td>
-                            {title !== id ? <Link to={`/fiche/${id}`}>{title}</Link> : <span>{id} <em className="hint">(pièce retirée)</em></span>}
-                            {r.simulated && <span className="badge trust-badge">simulé</span>}
-                          </td>
-                          <td className="num">{r.hits}</td>
-                          <td className="num">{r.views}</td>
-                          <td className="num">{dup ? <span className="trust-dup">+{r.duplicates}</span> : '—'}</td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </details>
-          )}
-
-          <h3>2. Rejouer une incohérence</h3>
-          <p>
-            {dups.length > 0
-              ? dups.reduce((sum, row) => sum + row.duplicates, 0) + " rechargement(s) détecté(s)."
-              : "Aucun doublon dans les données réelles pour l'instant."}
-          </p>
-          <p>
-            <button type="button" className="button button-ghost" disabled={!rows} onClick={simulate}>Simuler 3 rechargements d'une fiche</button>{' '}
-            <button type="button" className="button" disabled={!rows} onClick={() => setReplayed(true)}>Comparer avant / après correction</button>
-          </p>
-
-          {replayed && (
-            <>
-              <table className="trust-diff">
-                <caption>Comptage brut (chaque rechargement compte) vs corrigé (une visite = une fois)</caption>
-                <thead><tr><th scope="col">Fiche</th><th scope="col">Rang brut</th><th scope="col">Vues brutes</th><th scope="col">Rang corrigé</th><th scope="col">Vues corrigées</th></tr></thead>
-                <tbody>
-                  {diff.map((d) => (
-                    <tr key={d.exhibit_id} className={d.before_rank !== d.after_rank ? 'is-changed' : ''}>
-                      <td>{titleOf(d.exhibit_id)}</td>
-                      <td>{d.before_rank ?? '—'}</td><td>{d.before_views}</td>
-                      <td>{d.after_rank ?? '—'}</td><td>{d.after_views}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <h3>3. Votre décision</h3>
-              <label htmlFor="trust-reason">Motif (obligatoire, 3 à 300 caractères)</label>
-              <textarea id="trust-reason" rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-              <p>
-                <button type="button" className="button" disabled={reason.trim().length < 3} onClick={() => decide('apply')}>Appliquer la correction</button>{' '}
-                <button type="button" className="button button-ghost" disabled={reason.trim().length < 3} onClick={() => decide('defer')}>Laisser l'anomalie à vérifier</button>
-              </p>
-            </>
-          )}
-          <p role="status" className="hint">{status}</p>
-          <p><Link to="/confiance">Voir le journal des décisions</Link></p>
+      <dialog ref={dialog} className="trust-dialog card-bristol" aria-labelledby="trust-title" onClose={() => opener.current?.focus()}>
+        <div className="trust-head">
+          <h2 id="trust-title" ref={heading} tabIndex={-1}>Peut-on se fier au Top 5 ?</h2>
+          <button type="button" className="button button-ghost" onClick={close}><span aria-hidden="true">✕ </span>Fermer</button>
         </div>
-      )}
+        <div className="trust-panel">
+          <section aria-labelledby="trust-s1">
+            <h3 id="trust-s1">1. D'où vient ce classement ?</h3>
+            <p><strong>Règle de calcul :</strong> {RULE}</p>
+            <p className="hint">
+              Source : table <code>hits</code>, regroupée par jour et par fiche (l'identifiant des visiteurs ne sort jamais du serveur).{' '}
+              <a href="api/stats.php?raw=exhibits" target="_blank" rel="noopener">Ouvrir les données brutes (JSON)<span className="sr-only"> dans un nouvel onglet</span></a>
+            </p>
+            {error && <p role="alert">{error}</p>}
+            {!real && !error && <p className="hint" role="status">Chargement des données sources…</p>}
+            {real && (
+              <details>
+                <summary>Voir le tableau des données sources ({rows.length} lignes{played ? ', dont des lignes rejouées' : ''})</summary>
+                <p className="hint trust-legend">
+                  <strong>Affichages</strong> : chaque ouverture de la fiche, rechargements compris.{' '}
+                  <strong>Visites</strong> : un visiteur compte une fois par jour (la règle). La colonne <strong>Anomalie</strong> dit ce qui cloche.
+                </p>
+                <div className="trust-scroll" tabIndex={0} role="region" aria-label="Données sources du classement">
+                  <table className="trust-rows">
+                    <thead><tr>
+                      <th scope="col">Jour</th><th scope="col">Fiche</th><th scope="col" className="num">Affichages</th>
+                      <th scope="col" className="num">Visites</th><th scope="col">Anomalie</th>
+                    </tr></thead>
+                    <tbody>
+                      {rows.slice(0, 120).map((r, i) => {
+                        const id = r.path.split('/').pop()
+                        const issues = detectAnomalies([r], known, day)
+                        const found = Object.keys(issues).filter((k) => issues[k].length)
+                        return (
+                          <tr key={i} className={found.length ? 'is-dup' : ''}>
+                            <th scope="row" className="nowrap">{formatDay(r.day)}</th>
+                            <td>
+                              {known.has(id) ? <Link to={`/fiche/${id}`}>{titleOf(id)}</Link> : <code>{r.path}</code>}
+                              {r.simulated && <span className="badge trust-badge">rejoué</span>}
+                            </td>
+                            <td className="num">{r.hits}</td>
+                            <td className="num">{r.views}</td>
+                            <td>{found.length ? <span className="trust-dup">⚠ {found.map((k) => ISSUE[k]).join(', ')}{r.hits > r.views && found.includes('doublon') ? ` (+${r.hits - r.views})` : ''}</span> : '—'}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+          </section>
+
+          <section aria-labelledby="trust-s2">
+            <h3 id="trust-s2">2. Rejouer une incohérence</h3>
+            <p>
+              <strong>Sur les vraies données : </strong>
+              {!real ? '…' : issueCount === 0
+                ? 'aucune anomalie détectée.'
+                : SCENARIOS.filter((s) => realIssues[s.id].length).map((s) => `${realIssues[s.id].length} ligne${realIssues[s.id].length > 1 ? 's' : ''} « ${s.label.toLowerCase()} »`).join(', ') + ' ; le Top 5 officiel les corrige déjà.'}
+            </p>
+            <fieldset className="trust-scenarios">
+              <legend>Choisissez un scénario à rejouer</legend>
+              {SCENARIOS.map((s) => (
+                <label key={s.id} className="trust-scenario">
+                  <input type="radio" name="trust-scenario" value={s.id} checked={scenario === s.id} onChange={() => setScenario(s.id)} />
+                  <span><strong>{s.label}</strong> — {s.explain}</span>
+                </label>
+              ))}
+            </fieldset>
+            <p>
+              <button type="button" className="button" disabled={!real} onClick={() => { setPlayed(scenario); setStatus('') }}>Rejouer ce scénario</button>{' '}
+              {played && <button type="button" className="button button-ghost" onClick={() => setPlayed(null)}>Revenir aux données réelles</button>}
+            </p>
+            <p role="status" className="hint">
+              {played ? `Scénario « ${SCENARIOS.find((s) => s.id === played).label} » rejoué : lignes ajoutées, marquées « rejoué », jamais enregistrées.` : ''}
+            </p>
+          </section>
+
+          <section aria-labelledby="trust-s3">
+            <h3 id="trust-s3">3. Classement initial et classement corrigé</h3>
+            <div className="trust-compare">
+              <div>
+                <h4>Initial <span className="hint">(chaque affichage compte, aucune ligne écartée)</span></h4>
+                {rank(before)}
+              </div>
+              <div>
+                <h4>Corrigé <span className="hint">(la règle ci-dessus)</span></h4>
+                {rank(after)}
+              </div>
+            </div>
+            <table className="trust-diff">
+              <caption>Ce qui change, fiche par fiche</caption>
+              <thead><tr><th scope="col">Fiche</th><th scope="col">Rang initial</th><th scope="col">Rang corrigé</th><th scope="col">Changement</th></tr></thead>
+              <tbody>
+                {diff.map((d) => {
+                  const [icon, word] = MOVE[moveOf(d)]
+                  return (
+                    <tr key={d.exhibit_id} className={moveOf(d) === 'same' ? '' : 'is-changed'}>
+                      <th scope="row">{titleOf(d.exhibit_id)}</th>
+                      <td>{d.before_rank ?? 'hors Top 5'}</td>
+                      <td>{d.after_rank ?? 'hors Top 5'}</td>
+                      <td><span aria-hidden="true">{icon} </span>{word}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            <ul className="trust-changes">
+              {changes.length ? changes.map((c) => <li key={c}>{c}</li>) : <li>Aucun changement : le classement brut et le classement corrigé sont identiques.</li>}
+            </ul>
+          </section>
+
+          <section aria-labelledby="trust-s4">
+            <h3 id="trust-s4">4. Votre décision</h3>
+            <p className="hint">Scénario tracé : <strong>{SCENARIOS.find((s) => s.id === traced).label}</strong>{played ? ' (rejoué)' : ' (données réelles)'}.</p>
+            <form onSubmit={(e) => e.preventDefault()} noValidate>
+              <label htmlFor="trust-motif">Motif <span className="hint">(obligatoire)</span></label>
+              <select id="trust-motif" ref={motifField} value={motif} required aria-invalid={Boolean(formError && !motif)}
+                aria-describedby="trust-form-error" onChange={(e) => { setMotif(e.target.value); setFormError('') }}>
+                <option value="">— Choisir un motif —</option>
+                {MOTIFS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </select>
+              <label htmlFor="trust-note">Précision <span className="hint">({motif === 'autre' ? 'obligatoire' : 'facultative'}, {NOTE_MAX} caractères au plus)</span></label>
+              <textarea id="trust-note" rows={2} maxLength={NOTE_MAX} value={note} aria-describedby="trust-note-count" onChange={(e) => setNote(e.target.value)} />
+              <p id="trust-note-count" className="hint">{note.length} / {NOTE_MAX}</p>
+              <p id="trust-form-error" role="alert" className="trust-error">{formError}</p>
+              <p>
+                <button type="button" className="button" disabled={sending || !real} onClick={() => decide('apply')}>Accepter la correction</button>{' '}
+                <button type="button" className="button button-ghost" disabled={sending || !real} onClick={() => decide('defer')}>Laisser à vérifier</button>
+              </p>
+            </form>
+            <p role="status">{status}</p>
+            <p><Link to="/confiance">Voir le journal des décisions</Link></p>
+          </section>
+        </div>
+      </dialog>
     </div>
   )
 }

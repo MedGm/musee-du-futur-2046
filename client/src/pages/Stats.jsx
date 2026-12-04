@@ -44,7 +44,7 @@ export default function Stats() {
         {stats.top.map((t) => <li key={t.exhibit_id}><Link to={`/fiche/${t.exhibit_id}`}>{title(t.exhibit_id)}</Link> — {t.views} visite{t.views > 1 ? 's' : ''}</li>)}
         {stats.top.length === 0 && <li>Aucune fiche visitée pour l'instant.</li>}
       </ol>
-      <TrustCheck officialTop={stats.top} titleOf={title} />
+      <TrustCheck officialTop={stats.top} titleOf={title} exhibits={data?.exhibits} />
 
       {ghost ? <p>La visite témoin est suspendue en mode Fantôme. <Link to="/mes-donnees">Gérer ce mode</Link></p> : <VisiteTemoin stats={stats} />}
 

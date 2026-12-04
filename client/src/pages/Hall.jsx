@@ -14,6 +14,17 @@ import { useAdventure } from '../components/Chrono/ChronoAdventure.jsx'
 
 // La galerie du temps en 3D (three.js) est un morceau séparé, chargé seulement sur l'accueil.
 const Rotonde3D = lazy(() => import('../components/Rotonde3D/Rotonde3D.jsx'))
+
+/** Image fixe de l'entrée de la galerie (capture de la 3D), affichée tant que la 3D n'est pas chargée. */
+function Poster() {
+  return (
+    <div className="rotonde-stage rotonde-poster">
+      <img src="img/galerie-poster.webp" srcSet="img/galerie-poster-800.webp 800w, img/galerie-poster.webp 1600w" sizes="100vw"
+        width="1600" height="702" fetchPriority="high" decoding="async"
+        alt="La galerie du temps : un long couloir bordé de tableaux, de 2006 à l'entrée jusqu'à 2046 au fond." />
+    </div>
+  )
+}
 // (dossier Rotonde3D conservé : il contient désormais la galerie du temps)
 
 // Accueil : la galerie du temps en 3D, puis le conservateur (Agent Banane, l'AGI) et les collections permanentes.
@@ -42,6 +53,11 @@ export default function Hall() {
   }
   useEffect(() => { if (guide) guideTitle.current?.focus({ preventScroll: true }) }, [guide])
 
+  // Façade : tant que le visiteur n'a rien touché, une image fixe de la galerie tient lieu de 3D. three.js, les modèles,
+  // le ciel et les 25 peintures (≈ 2 Mo, plus la compilation des shaders) ne se chargent qu'au premier geste :
+  // entrer, cliquer, toucher, une touche, la souris qui bouge, un défilement, un lien vers une pièce ou la visite de Chrono.
+  const [live, setLive] = useState(false)
+
   // Lien vers une pièce (#/fiche/X redirige ici avec ?piece=X) :
   // on entre dans le musée et la caméra se verrouille sur son tableau, infos sur le côté.
   const [params, setParams] = useSearchParams()
@@ -69,6 +85,14 @@ export default function Hall() {
     }).catch(() => setParams({}, { replace: true }))
     return () => { alive = false }
   }, [pieceId, qs, data, setParams, counted])
+  useEffect(() => {
+    if (live) return
+    if (inside || pieceId || trip) { setLive(true); return }
+    const wake = () => setLive(true)
+    const events = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll']
+    events.forEach((e) => window.addEventListener(e, wake, { once: true, passive: true }))
+    return () => events.forEach((e) => window.removeEventListener(e, wake))
+  }, [live, inside, pieceId, trip])
   const tour = guidedTourLink(data?.exhibits)
   const tourLabel = `Visite guidée · ${guidedTour(data?.exhibits).length * MINUTES_PER_STEP} min`
   const closePiece = () => { setRequest(null); if (pieceId) setParams({}, { replace: true }) }
@@ -105,11 +129,15 @@ export default function Hall() {
               <button type="button" className="button" onClick={closeGuide}>C’est parti</button>
             </section>
           )}
-          <Safe3D onFailure={() => setFailed3D(true)} fallback={<div className="rotonde-stage rotonde-fallback" />}>
-            <Suspense fallback={<div className="rotonde-stage" />}>
-              <Rotonde3D exhibits={data?.exhibits} request={request} onClose={closePiece} guidance={trip} onGuidanceEnd={finish} />
-            </Suspense>
-          </Safe3D>
+          {live ? (
+            <Safe3D onFailure={() => setFailed3D(true)} fallback={<div className="rotonde-stage rotonde-fallback" />}>
+              <Suspense fallback={<Poster />}>
+                <Rotonde3D exhibits={data?.exhibits} request={request} onClose={closePiece} guidance={trip} onGuidanceEnd={finish} />
+              </Suspense>
+            </Safe3D>
+          ) : (
+            <Poster />
+          )}
         </section>
       )}
       {!webgl && request && !trip && (

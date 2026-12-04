@@ -1,19 +1,22 @@
+import { lazy } from 'react'
 import { HashRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
-import MesDonnees from './pages/MesDonnees.jsx'
 import Layout from './components/Layout.jsx'
 import Hall from './pages/Hall.jsx'
-import Frise from './pages/Frise.jsx'
-import Salle from './pages/Salle.jsx'
-import LivreOr from './pages/LivreOr.jsx'
-import SalleSecrete from './pages/SalleSecrete.jsx'
-import Stats from './pages/Stats.jsx'
-import Confiance from './pages/Confiance.jsx'
-import Credits from './pages/Credits.jsx'
-import NotFound from './pages/NotFound.jsx'
-import Mentions from './pages/legal/Mentions.jsx'
-import Confidentialite from './pages/legal/Confidentialite.jsx'
-import Traceurs from './pages/legal/Traceurs.jsx'
-import Casino from './pages/Casino.jsx'
+
+// Pages chargées à la demande (morceaux séparés) ; l'accueil reste dans le paquet principal.
+const MesDonnees = lazy(() => import('./pages/MesDonnees.jsx'))
+const Frise = lazy(() => import('./pages/Frise.jsx'))
+const Salle = lazy(() => import('./pages/Salle.jsx'))
+const LivreOr = lazy(() => import('./pages/LivreOr.jsx'))
+const SalleSecrete = lazy(() => import('./pages/SalleSecrete.jsx'))
+const Stats = lazy(() => import('./pages/Stats.jsx'))
+const Confiance = lazy(() => import('./pages/Confiance.jsx'))
+const Credits = lazy(() => import('./pages/Credits.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
+const Mentions = lazy(() => import('./pages/legal/Mentions.jsx'))
+const Confidentialite = lazy(() => import('./pages/legal/Confidentialite.jsx'))
+const Traceurs = lazy(() => import('./pages/legal/Traceurs.jsx'))
+const Casino = lazy(() => import('./pages/Casino.jsx'))
 
 // HashRouter : URLs en #/..., aucune réécriture Apache nécessaire sur le serveur UBO.
 export default function App() {

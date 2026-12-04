@@ -3,6 +3,8 @@
 .rotonde { position: relative; --stage-h: min(78vh, 46rem); }
 .rotonde-stage { width: 100%; height: min(78vh, 46rem); min-height: 26rem; cursor: grab; outline-offset: -4px; }
 .rotonde-stage:active { cursor: grabbing; }
+.rotonde-poster { position: relative; overflow: hidden; background: #efe4d0; }
+.rotonde-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
 .rotonde-stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
 .rotonde-tip {
   position: absolute; z-index: 3; transform: translate(-50%, -140%); margin: 0; pointer-events: none; white-space: nowrap; max-width: 22rem;
