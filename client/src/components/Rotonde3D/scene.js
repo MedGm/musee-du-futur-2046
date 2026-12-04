@@ -193,5 +193,7 @@ export function makeGallery(length, markers = []) {
   }
 
   g.userData.bustSpot = { x: 0, y: 1.2, z: -length + 1.6 }
+  g.userData.beams = beams // z des poutres : les lustres y sont accrochés
+  g.userData.beamBottom = H + .3 - .11
   return g
 }

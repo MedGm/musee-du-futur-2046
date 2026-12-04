@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial,
+  ACESFilmicToneMapping, Box3, CanvasTexture, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial,
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { ERAS, eraOf, eraTokens, frameStyle } from '../../lib/era.js'
@@ -12,6 +12,7 @@ import './rotonde.css'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const FRAME_Y = 1.0 // bas du cadre (le tableau est centré vers 1,75 m)
+const CHANDELIER_H = 1.25
 
 /** Cartel sous un tableau, aux couleurs et à la police de son époque. */
 function plaque(exhibit) {
@@ -143,6 +144,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     let length = galleryLength(0)
     let pieces = [] // placement courant (gallery.js)
     const floating = new Group() // lustres
+    const chainMat = new MeshBasicMaterial({ color: '#b8923a' })
     scene.add(floating)
     const frames = new Group()
     scene.add(frames)
@@ -168,10 +170,17 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       if (bust) { const s = hall.userData.bustSpot; if (s) bust.position.set(s.x, s.y, s.z) }
       floating.clear()
       if (!chandelier) return
+      // Lustres accrochés sous une poutre de la verrière (vers 20 %, 50 % et 80 % du couloir), au bout d'une chaîne.
+      const beams = hall.userData.beams ?? []
+      const top = (hall.userData.beamBottom ?? 5.6) - .25
       for (const k of [.2, .5, .8]) {
+        const z = beams.reduce((best, b) => (Math.abs(b + length * k) < Math.abs(best + length * k) ? b : best), -length * k)
         const c = chandelier.clone(true)
-        c.position.set(0, 3.4, -length * k)
+        c.position.set(0, top - CHANDELIER_H, z)
         floating.add(c)
+        const chain = new Mesh(new CylinderGeometry(.018, .018, .27, 8), chainMat)
+        chain.position.set(0, top + .12, z)
+        floating.add(chain)
       }
     }
     Promise.all([loadModel('bust'), loadModel('chandelier')]).then(([b, ch]) => {
@@ -180,7 +189,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       b.rotation.y = 0 // face à l'entrée
       bust = b
       scene.add(bust)
-      fitHeight(ch, 1.6)
+      fitHeight(ch, CHANDELIER_H)
       chandelier = ch
       placeDecor()
       setStatus('')
