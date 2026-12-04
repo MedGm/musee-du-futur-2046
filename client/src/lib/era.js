@@ -33,10 +33,10 @@ export function lerpColor(a, b, t) {
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')
 }
 
-/** L'époque la plus proche d'une année (nom, polices, matières). */
+/** L'époque la plus proche d'une année (nom, polices, matières). À mi-chemin (2011, 2021…), l'époque suivante : 2021–2030 = « Aujourd'hui ». */
 export function eraOf(year) {
   const y = clampYear(year)
-  return ERAS.reduce((best, e) => (Math.abs(e.year - y) < Math.abs(best.year - y) ? e : best))
+  return ERAS.reduce((best, e) => (Math.abs(e.year - y) <= Math.abs(best.year - y) ? e : best))
 }
 
 /** Jetons de design d'une année : couleurs interpolées entre les deux époques voisines, polices de l'époque la plus proche. */

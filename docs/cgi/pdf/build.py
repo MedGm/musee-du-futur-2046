@@ -31,6 +31,9 @@ SHOTS_PLAY = (
 SHOTS_REFS = '<div class="shots two">' + fig('casino-hero', 'Le Casino Chronos et son croupier, Agent Banane (portrait généré par IA, personnage fictif).') + fig('404', 'Référence n° 1 : la page 404 « La banque a sauté ! ».') + '</div>'
 
 
+SHOTS_GALLERY = '<div class="shots">' + fig('galerie', 'La galerie du temps (3D) : chaque tableau ouvert rapporte un jeton à miser au casino ; le panneau prend le style de son époque.', 'gallery') + '</div>'
+
+
 def after_section(html, heading_start, block):
     """Insère block juste avant le <h2> qui suit la section dont le titre commence par heading_start."""
     i = html.index(heading_start)
@@ -40,6 +43,7 @@ def after_section(html, heading_start, block):
 
 body = after_section(body, 'Comment l’utiliser', SHOTS_PLAY) if 'Comment l’utiliser' in body else after_section(body, "Comment l'utiliser", SHOTS_PLAY)
 body = after_section(body, 'Références casino', SHOTS_REFS)
+body = after_section(body, 'L’idée en une phrase', SHOTS_GALLERY) if 'L’idée en une phrase' in body else after_section(body, "L'idée en une phrase", SHOTS_GALLERY)
 
 font = lambda fam, f, w, st='normal': f"@font-face{{font-family:'{fam}';src:url('{FONTS / f}') format('woff2');font-weight:{w};font-style:{st}}}"
 css = '\n'.join([
@@ -81,6 +85,7 @@ strong { color: #1d1a16; }
 figure { margin: 0 0 4mm; break-inside: avoid; text-align: center; }
 figure img { width: 100%; border: .6mm solid #1d1a16; box-shadow: 1.2mm 1.2mm 0 #1d1a16; }
 figure.narrow img { width: 41%; }
+figure.gallery img { width: 66%; }
 figcaption { font-family: 'Elite'; font-size: 8pt; color: #5a5246; margin-top: 2mm; }
 .pair { display: grid; grid-template-columns: 1.45fr 1fr; gap: 5mm; align-items: start; break-inside: avoid; }
 .pair.even { grid-template-columns: 1fr 1fr; }
@@ -93,7 +98,7 @@ html = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Cas
   <p class="kicker">Nuit de l'Info 2026 · Défi CGI « All in sur l'expérience utilisateur »</p>
   <h1>Casino <span>Chronos</span></h1>
   <p class="sub">Guide pour le jury : on ne mise pas d'argent, on mise sur le futur. Croupier : Agent Banane.</p>
-  <p class="stamp">DOSSIER 2046</p>
+  <p class="stamp">GALERIE 2006–2046</p>
   <div class="meta">
     <div><b>Équipe</b>TryCatch, UBO Brest</div>
     <div><b>Site en ligne</b><a href="https://nuit-info.univ-brest.fr/~team4/#/casino">nuit-info.univ-brest.fr/~team4/#/casino</a></div>

@@ -7,6 +7,7 @@ describe('machine temporelle : le design suit l’année', () => {
     expect(ERAS.map((e) => e.year)).toEqual([2006, 2016, 2026, 2036, 2046])
     expect(eraOf(2006).name).toBe('Antiquité du Web')
     expect(eraOf(2046).name).toBe('Âge d’or')
+    expect([2010, 2011, 2021, 2030, 2031, 2041].map((y) => eraOf(y).year)).toEqual([2006, 2016, 2026, 2026, 2036, 2046])
   })
 
   it('borne l’année', () => {
@@ -49,7 +50,7 @@ describe('machine temporelle : le design suit l’année', () => {
 describe('style d’époque appliqué à un seul élément (tableau, panneau, carte)', () => {
   it('donne l’attribut data-era et les variables CSS de l’année', () => {
     expect(eraScope(2006)['data-era']).toBe('2006')
-    expect(eraScope(2031)['data-era']).toBe('2026')
+    expect(eraScope(2031)['data-era']).toBe('2036')
     expect(eraScope(2046).style['--paper']).toBe(ERAS[4].paper)
     expect(eraScope(2046).style['--f-title']).toBe(ERAS[4].title)
   })

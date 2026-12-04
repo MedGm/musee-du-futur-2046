@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs'
 const OUT = process.argv[2]
 const SITE = 'https://nuit-info.univ-brest.fr/~team4/'
 const PORT = 9333
-const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT}`,
+const chrome = spawn('google-chrome', ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${OUT}/profile`, '--window-size=1400,900', 'about:blank'], { stdio: 'ignore' })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -26,11 +26,14 @@ async function shot(name, selector, pad = 12) {
   const box = selector && await js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null;
     e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); const r = e.getBoundingClientRect();
     return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } })()`)
+  // Les boutons flottants (Chrono, roulette) débordent sur les captures recadrées : masqués le temps de la photo.
+  if (box) await js(`document.querySelectorAll('.roulette, .chrono').forEach((e) => { e.style.visibility = 'hidden' }); true`)
   await sleep(600)
   const params = { format: 'png' }
   if (box) Object.assign(params, { clip: { x: box.x - pad, y: box.y - pad, width: box.w + 2 * pad, height: box.h + 2 * pad, scale: 1.5 }, captureBeyondViewport: true })
   const r = await send('Page.captureScreenshot', params)
   writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64'))
+  if (box) await js(`document.querySelectorAll('.roulette, .chrono').forEach((e) => { e.style.visibility = '' }); true`)
   console.log('ok', name, box ? `${Math.round(box.w)}x${Math.round(box.h)}` : 'viewport')
 }
 const click = (sel, text) => js(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(sel)})].find((e) => e.textContent.includes(${JSON.stringify(text)})); if (b) b.click(); return !!b })()`)
@@ -41,8 +44,15 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, dev
 await send('Page.navigate', { url: SITE })
 await sleep(2500)
 const hand = ['smartphone-2007', 'crispr-2012', 'vaccins-arnm-2020', 'vaccin-grippe-2031', 'recifs-2044', 'jwst-2022', 'fusion-2039', 'accord-paris-2015']
-await js(`localStorage.setItem('musee.tokens', JSON.stringify({ count: 12, earnedFrom: ${JSON.stringify(hand)} }));
+// Progression sauvegardée (choix du visiteur, page « Mes données ») : sinon les jetons restent en mémoire de la page.
+await js(`localStorage.setItem('musee.saveProgress', 'yes'); localStorage.setItem('musee.tokens', JSON.stringify({ count: 12, earnedFrom: ${JSON.stringify(hand)} }));
   localStorage.setItem('musee.chrono', JSON.stringify({ muted: true, minimized: true, frequency: 'normal', clippy: false })); true`)
+
+// La galerie du temps : un tableau ouvert depuis la frise, son panneau d'époque et le jeton gagné.
+await send('Page.navigate', { url: SITE + '#/fiche/ingenuity-2021' })
+await waitFor(`!document.querySelector('.rotonde-status') && !!document.querySelector('.rotonde-panel')`, 60000)
+await sleep(8000) // rendu logiciel (SwiftShader) : on laisse les tableaux s'accrocher et la caméra se poser
+await shot('galerie')
 
 await send('Page.navigate', { url: SITE + '#/casino' })
 await sleep(3000)
