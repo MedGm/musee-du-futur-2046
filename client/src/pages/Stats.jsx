@@ -1,3 +1,5 @@
+import { useGhost } from '../lib/visitPrivacy.js'
+import VisiteTemoin from './VisiteTemoin.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getStats } from '../api.js'
@@ -7,6 +9,7 @@ import TrustCheck from '../components/TrustCheck/TrustCheck.jsx'
 import StaffBox from '../components/Dossier/StaffBox.jsx'
 
 export default function Stats() {
+  const ghost = useGhost()
   const [stats, setStats] = useState(null)
   const [error, setError] = useState(null)
   const { data } = useContent()
@@ -28,7 +31,7 @@ export default function Stats() {
       <p className="lead">
         Cette page est publique : tout le monde peut voir ce que le musée mesure, et rien d'autre.
         Mesure maison, <strong>sans cookie</strong>, sans outil tiers, adresse IP jamais enregistrée,
-        données effacées après 30 jours. <Link to="/legal/confidentialite">Détails</Link>.
+        statistiques sur les 30 derniers jours. <Link to="/legal/confidentialite">Détails</Link>.
       </p>
 
       <ul className="kpis">
@@ -43,13 +46,7 @@ export default function Stats() {
       </ol>
       <TrustCheck officialTop={stats.top} titleOf={title} />
 
-      <h2>Dernières pages vues</h2>
-      <p className="hint">Pour vérifier une visite témoin : ouvrez une page, puis <button type="button" className="linklike" onClick={load}>actualisez cette liste</button>.</p>
-      <div className="table-wrap glass"><table>
-        <caption className="sr-only">20 dernières pages vues</caption>
-        <thead><tr><th scope="col">Heure</th><th scope="col">Page</th></tr></thead>
-        <tbody>{stats.last.map((l, i) => <tr key={i}><td>{l.created_at}</td><td><code>{l.path}</code></td></tr>)}</tbody>
-      </table></div>
+      {ghost ? <p>La visite témoin est suspendue en mode Fantôme. <Link to="/mes-donnees">Gérer ce mode</Link></p> : <VisiteTemoin stats={stats} />}
 
       <h2>Visites par jour et par page</h2>
       <div className="table-wrap glass"><table>

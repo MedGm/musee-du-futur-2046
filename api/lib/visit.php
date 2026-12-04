@@ -46,3 +46,15 @@ function rate_limit(string $bucket, int $max, int $windowSec): bool {
     file_put_contents($file, json_encode($times), LOCK_EX);
     return true;
 }
+
+function purge_visit_files(): void {
+    $dir = private_dir();
+    $now = time();
+    foreach (glob($dir . '/rl_*') ?: [] as $file) {
+        $modified = @filemtime($file);
+        if ($modified !== false && $modified < $now - 600) @unlink($file);
+    }
+    foreach (glob($dir . '/salt_*') ?: [] as $file) {
+        if (basename($file) !== 'salt_' . date('Y-m-d', $now)) @unlink($file);
+    }
+}

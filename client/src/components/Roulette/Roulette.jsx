@@ -1,3 +1,4 @@
+import { isGhost, note } from '../../lib/visitPrivacy.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { askCroupier } from '../../api.js'
@@ -51,7 +52,14 @@ export default function Roulette() {
       const ex = drawn
       setResult({ kind: 'exhibit', exhibit: ex, line: '« Rien ne va plus… » Le croupier réfléchit…' })
       try {
-        const { line } = await askCroupier({ exhibit_id: ex.id, seen: getTokens().earnedFrom })
+        let line
+        if (isGhost()) {
+          note('offlineGame')
+          line = ex.summary
+        } else {
+          const reply = await askCroupier({ exhibit_id: ex.id, seen: getTokens().earnedFrom })
+          line = reply.line
+        }
         setResult({ kind: 'exhibit', exhibit: ex, line })
       } catch {
         setResult({ kind: 'exhibit', exhibit: ex, line: `La bille s'arrête sur « ${ex.title} » !` })

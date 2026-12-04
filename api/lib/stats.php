@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/content.php';
 
 const HIT_PATH_MAX = 200;
 const TOP_SIZE = 5;
@@ -35,4 +36,16 @@ function top_exhibits(array $rows, bool $dedup): array {
     foreach ($counts as $id => $n) $out[] = ['exhibit_id' => (string) $id, 'views' => $n];
     usort($out, fn($a, $b) => [$b['views'], $a['exhibit_id']] <=> [$a['views'], $b['exhibit_id']]);
     return array_slice($out, 0, TOP_SIZE);
+}
+
+function is_public_museum_path(string $path): bool {
+    if (in_array($path, ['#/', '#/frise', '#/livre-or', '#/casino', '#/stats', '#/confiance', '#/credits',
+                         '#/legal/mentions', '#/legal/confidentialite', '#/legal/traceurs', '#/mes-donnees'], true)) return true;
+    if (!preg_match('~^#/(fiche|salle)/([a-z0-9-]+)$~D', $path, $parts)) return false;
+    $content = load_content();
+    $entries = $parts[1] === 'fiche' ? ($content['exhibits'] ?? []) : ($content['rooms'] ?? []);
+    foreach ($entries as $entry) {
+        if ($entry['id'] === $parts[2]) return !($entry['secret'] ?? false) && $entry['id'] !== 'secrete';
+    }
+    return false;
 }

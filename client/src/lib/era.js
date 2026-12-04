@@ -1,3 +1,4 @@
+import { privacyStorage } from './privacyStorage.js'
 // Machine temporelle : le design du musée suit l'année choisie.
 // 2006 = Antiquité du Web (bronze, parchemin, police gravée) … 2046 = Âge d'or (ciel, or, formes rondes).
 // Les couleurs s'interpolent année par année ; polices et matières changent à mi-chemin entre deux époques.
@@ -56,7 +57,7 @@ export function eraTokens(year) {
 /* ---------- Navigateur : appliquer, mémoriser, prévenir les composants ---------- */
 
 export function getEraYear() {
-  try { return clampYear(localStorage.getItem(ERA_KEY) ?? ERA_DEFAULT) } catch { return ERA_DEFAULT }
+  try { return clampYear(privacyStorage.getItem(ERA_KEY) ?? ERA_DEFAULT) } catch { return ERA_DEFAULT }
 }
 
 export function applyEra(year) {
@@ -73,13 +74,14 @@ export function applyEra(year) {
   s.setProperty('--radius', `${t.radius}px`)
   s.setProperty('--f-title', t.title)
   s.setProperty('--f-type', t.type)
+  document.documentElement.dataset.year = String(t.year)
   document.documentElement.dataset.era = String(t.era)
   return t
 }
 
-export function setEraYear(year) {
+export function setEraYear(year, remember = true) {
   const y = clampYear(year)
-  try { localStorage.setItem(ERA_KEY, String(y)) } catch { /* stockage indisponible : l'époque vaut pour cette page */ }
+  if (remember) privacyStorage.setItem(ERA_KEY, String(y))
   const t = applyEra(y)
   window.dispatchEvent(new CustomEvent('musee:era', { detail: t }))
   return t

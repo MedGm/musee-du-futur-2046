@@ -9,7 +9,7 @@ export default function Mentions() {
       <h1>Mentions légales</h1>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
       <StaffBox who="walis" title="Le mot du conservateur — Walis Epilpsi">
-        Ici, tout est conforme. On refuse même les cookies au chocolat. Le texte ci-dessous, lui, est sérieux.
+        Voici qui édite et héberge le musée, et comment nous contacter.
       </StaffBox>
 
       <h2>Éditeur du site</h2>
@@ -18,7 +18,7 @@ export default function Mentions() {
         réalisé pendant la Nuit de l'Info 2026 par l'équipe {LEGAL.TEAM} : {LEGAL.MEMBERS},
         étudiants du département informatique de l'UBO (20 avenue Le Gorgeu, 29200 Brest).
       </p>
-      <p>Contact : <a href={`mailto:${LEGAL.CONTACT_EMAIL}`}>{LEGAL.CONTACT_EMAIL}</a></p>
+      <p>Contact : {LEGAL.CONTACT_EMAIL ? <a href={'mailto:' + LEGAL.CONTACT_EMAIL}>{LEGAL.CONTACT_EMAIL}</a> : 'adresse en cours de validation'}</p>
 
       <h2>Directeur de la publication</h2>
       <p>{LEGAL.DIRECTOR}</p>

@@ -1,52 +1,40 @@
-# Conforme by design — Dossier de rendu (TryCatch)
+[Site](https://nuit-info.univ-brest.fr/~team4/) · [Mentions légales](https://nuit-info.univ-brest.fr/~team4/#/legal/mentions) · [Confidentialité](https://nuit-info.univ-brest.fr/~team4/#/legal/confidentialite)
 
-> Source du PDF (4 pages max). Exporter : `pandoc docs/conforme/rendu.md -o conforme-trycatch.pdf` (ou impression navigateur).
-> TODO(C/D) avant dépôt : remplacer `~team4`, l'email de contact, ajouter les captures, vérifier la garantie du transfert vers OpenAI.
+# Conforme by design — TryCatch
 
-## 1. Accès pour le jury
+**Brouillon technique à valider avant dépôt.** Confirmer le responsable, le contact, le fournisseur IA actif, les garanties de transfert et la configuration UBO. Ajouter les preuves collectées après déploiement.
 
-- **Site** : https://nuit-info.univ-brest.fr/~team4/
-- **Statistiques (lecture publique, sans compte)** : https://nuit-info.univ-brest.fr/~team4/#/stats
-- **Page proposée pour la visite témoin** : https://nuit-info.univ-brest.fr/~team4/#/fiche/base-lunaire-2041
-  → elle apparaît dans « Dernières pages vues » de `/stats` dès la visite (bouton « actualisez cette liste »).
-- **Documents** : `#/legal/mentions`, `#/legal/confidentialite`, `#/legal/traceurs`
-- **Code source** : https://github.com/MedGm/musee-du-futur-2046 (fichiers cités entre parenthèses ci-dessous)
+## Vérification par le jury
 
-## 2. Registre des traitements (art. 30 RGPD)
+Ouvrir les [statistiques publiques](https://nuit-info.univ-brest.fr/~team4/#/stats) sans compte. Dans « Vérifier la mesure d’audience », lancer la [visite de Base lunaire 2041](https://nuit-info.univ-brest.fr/~team4/#/fiche/base-lunaire-2041), puis revenir au compteur. Chaque consultation compte, y compris les rechargements. Le compteur est collectif.
 
-Responsable : équipe TryCatch (étudiants UBO), contact : `<email équipe>`. Hébergement : UBO, Brest (France).
+## Registre des traitements
 
-| # | Traitement | Données | Finalité | Base légale | Durée | Destinataires | Code |
-|---|---|---|---|---|---|---|---|
-| 1 | Mesure d'audience | page (`#/…`), date-heure, `visit_hash` = SHA-256(IP + user-agent + sel aléatoire du jour) | Compter visites et fiches les plus vues | Intérêt légitime 6.1.f | 30 j, purge auto | Équipe ; agrégats publics | `api/hit.php`, `api/lib/visit.php` |
-| 2 | Livre d'or | pseudo facultatif, message, date, origine (web/MCP) | Exposer les messages des visiteurs | Consentement 6.1.a (publication volontaire) | 12 mois max | Public | `api/guestbook.php` |
-| 3 | Journal Data Detective | décision, motif, classements avant/après, date | Traçabilité des corrections | Intérêt légitime 6.1.f | 12 mois max | Public | `api/decisions.php` |
-| 4 | Questions IA (Chrono, croupier) | texte de la question, salle/fiche | Générer une réponse | Intérêt légitime 6.1.f | Non conservé | OpenAI (USA), sous-traitant | `api/chrono.php`, `api/croupier.php` |
-| 5 | Anti-abus | compteur de requêtes par `visit_hash` | Limiter spam / abus IA | Intérêt légitime 6.1.f | ≤ 10 min | — | `api/lib/visit.php` |
+| Traitement | Données et finalité | Base et accès | Conservation |
+|---|---|---|---|
+| Audience | Page publique, date et heure, pseudonyme quotidien dérivé de l’IP et du navigateur pour établir les compteurs | Intérêt légitime. L’équipe accède aux mesures, le public aux agrégats | Fenêtre de 30 jours, puis purge |
+| Livre d’or web/MCP | Pseudo facultatif, message, date, canal de publication | Consentement à publier. Accès public | 12 mois, puis purge, ou retrait sur demande |
+| Data Detective | Décision, motif, classements et date pour tracer la vérification | Intérêt légitime. Journal public | 12 mois, puis purge |
+| IA | Question et contexte de Chrono, contexte du croupier et des jeux Bluff et Main du futur pour générer une réponse | Intérêt légitime à documenter. Fournisseur et transfert à confirmer | Pas de conservation applicative prévue par le musée. Durée fournisseur à confirmer |
+| Anti-abus | Pseudonyme quotidien et heures de requête pour limiter le débit | Intérêt légitime. Accès technique restreint | Fenêtres de 1 à 10 minutes, puis purge des fichiers expirés |
+| Stockage navigateur | Préférences demandées, choix de sauvegarde et progression facultative | Réglages demandés et consentement pour la sauvegarde facultative | Jusqu’à effacement ou retrait |
+| Hébergement | Journaux techniques UBO, à confirmer | Sécurité et exploitation, conditions à confirmer auprès de l’UBO | À confirmer |
 
-Stockage local navigateur (art. 82, exemption « service expressément demandé ») : `musee.tokens`, `musee.secret`, `musee.chrono` — jamais envoyés au serveur, effaçables depuis `#/legal/traceurs`.
+Le musée publie les entrées confirmées du livre d’or provenant du web ou d’un client MCP. Les échanges avec un assistant sont aussi soumis à la politique du client choisi par le visiteur.
 
-## 3. Choix et justifications
+## Parcours dans le passeport
 
-### Mesure d'audience → exemptée, sans consentement
+Le [passeport numérique](https://nuit-info.univ-brest.fr/~team4/#/mes-donnees) présente les 80 dernières opérations suivies et les compteurs de la page en mémoire. Le reçu est téléchargé localement. Le mode Fantôme mémorise uniquement son activation dans le stockage de session de cet onglet (musee.ghost). Il suspend les nouvelles mesures et les appels IA. Le casino et Chrono utilisent alors des règles locales. Les demandes de contenu et les publications volontaires restent possibles.
 
-- **Rien n'est lu ni écrit sur le terminal** (aucun cookie, aucun `localStorage` pour l'audience) : l'article 82 ne s'applique pas ; on reste dans le cadre de la recommandation CNIL sur la mesure d'audience exemptée (finalité strictement limitée à la mesure, données non recoupées, pas de suivi inter-sites).
-- **L'IP n'est jamais stockée** : seul un hash salé est conservé ; le sel est aléatoire, régénéré chaque jour, et le sel de la veille est détruit → impossible de relier deux journées ou de retrouver une IP.
-- Conservation 30 jours (purge automatique), statistiques **publiques** : le visiteur voit exactement ce qui est mesuré.
+## Mesure et partage
 
-### Partage → simples liens, sans consentement
+Le compteur n’utilise aucun stockage du navigateur. Les identifiants nécessaires à la déduplication restent dans la base. Les décisions Data Detective s’appuient sur les totaux et doublons agrégés par fiche et par jour. Décrire séparément le traitement du pseudonyme au titre du RGPD.
 
-- Mastodon, Bluesky, LinkedIn : liens `<a href>` vers leurs pages de partage. **Aucun script, iframe, image ou bouton tiers** n'est chargé : aucun traceur, le réseau n'est contacté que si l'utilisateur clique. + « Copier le lien » et partage natif du système.
+Les liens Mastodon, Bluesky et LinkedIn ne chargent pas de composant du réseau avant le clic. Mastodon ouvre Mastodon Share au clic. Après confirmation, la destination reçoit le lien public sans les paramètres du parcours. Le QR code est généré localement.
 
-### Privacy by design (art. 25)
+## Preuves à ajouter après déploiement
 
-- Police, images et scripts auto-hébergés (pas de Google Fonts / CDN / YouTube).
-- Appels IA faits **depuis le serveur** : le navigateur ne contacte jamais le fournisseur d'IA ; clé API hors `public_html`.
-- Minimisation : pas de compte, pas d'email demandé, pseudo facultatif, avertissement avant toute saisie envoyée à l'IA.
-
-## 4. Preuves
-
-- **Capture 1** — onglet Réseau des DevTools sur le hall, la frise et une fiche : toutes les requêtes vers `nuit-info.univ-brest.fr` (aucun autre domaine).
-- **Capture 2** — Application → Cookies : vide. Local Storage : uniquement les 3 clés déclarées.
-- **Capture 3** — `/stats` après la visite témoin : la page apparaît dans « Dernières pages vues ».
-- **Capture 4** — table `hits` dans phpMyAdmin : colonnes `day, path, visit_hash, created_at`, aucune IP.
+- Réseau et stockage d’un profil vierge avant un clic sur un partage ou l’acceptation d’une sauvegarde.
+- Compteur avant et après une consultation réelle et réponse agrégée de l’API publique.
+- Vérification de la purge sur des données de test et preuve de la tâche planifiée si activée.
+- Capture du passeport et de ses boutons d’acceptation, de refus et d’effacement.

@@ -7,6 +7,7 @@ import DossierNote from '../Dossier/DossierNote.jsx'
 import Polaroid from '../Dossier/Polaroid.jsx'
 import { witnessesOf } from '../../story/characters.js'
 import { MINUTES_PER_STEP, parcoursLink } from '../../lib/parcours.js'
+import { note } from '../../lib/visitPrivacy.js'
 import './rotonde.css'
 
 /**
@@ -24,7 +25,9 @@ export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcou
     title.current?.focus({ preventScroll: true })
     body.current?.scrollTo(0, 0)
     // Même effet qu'une visite de fiche : statistiques, jeton de roulette, Chrono informé.
-    if (countHit) sendHit(`#/fiche/${exhibit.id}`)
+    // Le Salon VIP n'est pas mesuré (même règle que useHit) ; en mode fantôme, sendHit n'envoie rien.
+    if (countHit && !exhibit.secret) sendHit(`#/fiche/${exhibit.id}`)
+    note('visit') // reçu de visite (page « Mes données »)
     window.dispatchEvent(new CustomEvent('musee:visit', { detail: { exhibitId: exhibit.id, room: exhibit.room } }))
   }, [exhibit, countHit])
 

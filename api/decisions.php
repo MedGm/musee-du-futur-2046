@@ -3,10 +3,12 @@
 declare(strict_types=1);
 require_once __DIR__ . '/lib/bootstrap.php';
 require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/retention.php';
 require_once __DIR__ . '/lib/guestbook.php'; // clean_text()
 require_once __DIR__ . '/lib/visit.php';
 
 $method = require_method('GET', 'POST');
+maintain_retention(db());
 
 $decode = function (array $d): array {
     $d['before'] = json_decode($d['before_json'], true);
@@ -16,7 +18,7 @@ $decode = function (array $d): array {
 };
 
 if ($method === 'GET') {
-    $rows = db()->query('SELECT * FROM decisions ORDER BY id DESC LIMIT 100')->fetchAll();
+    $rows = db()->query('SELECT * FROM decisions WHERE created_at >= NOW() - INTERVAL 12 MONTH ORDER BY id DESC LIMIT 100')->fetchAll();
     json_out(['decisions' => array_map($decode, $rows)]);
 }
 

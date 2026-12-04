@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getRawHits, postDecision } from '../../api.js'
-import { computeTop, findDuplicates, diffRanking, simulateReloads, RULE } from '../../lib/trust.js'
+import { computeTop, diffRanking, simulateAggregateReloads, RULE } from '../../lib/trust.js'
 import './trust.css'
 
 // Défi Data Detective : depuis le Top 5 affiché, (1) voir la règle et les données sources,
@@ -22,10 +22,10 @@ export default function TrustCheck({ officialTop, titleOf }) {
     }
   }
 
-  const dups = rows ? findDuplicates(rows) : []
+  const dups = rows ? rows.filter((row) => row.duplicates > 0) : []
   function simulate() {
     const target = officialTop[0]?.exhibit_id || rows?.[0]?.path?.split('/').pop() || 'crispr-2012'
-    setRows((r) => simulateReloads(r || [], target, 3))
+    setRows((r) => simulateAggregateReloads(r || [], target))
     setReplayed(false)
   }
 
@@ -37,7 +37,7 @@ export default function TrustCheck({ officialTop, titleOf }) {
     setStatus('')
     try {
       await postDecision({
-        anomaly: dups.some((d) => d.visit_hash === 'simulation') ? 'doublon (rechargement simulé)' : 'doublon (rechargement)',
+        anomaly: dups.some((d) => d.simulated) ? 'doublon (rechargement simulé)' : 'doublon (rechargement)',
         action, reason, before, after,
       })
       setReason('')
@@ -56,20 +56,20 @@ export default function TrustCheck({ officialTop, titleOf }) {
         <div id="trust-panel" className="trust-panel glass">
           <h3>1. D'où vient ce classement ?</h3>
           <p><strong>Règle de calcul :</strong> {RULE}</p>
-          <p className="hint">Source : table <code>hits</code> (7 derniers jours, pages de fiches). L'identifiant de visite est tronqué : il sert seulement à repérer les doublons.</p>
+          <p className="hint">Source : table <code>hits</code> (7 derniers jours, pages de fiches). Les données sont regroupées par jour et par fiche.</p>
           {error && <p role="alert">{error}</p>}
           {rows && (
             <details>
-              <summary>Voir les {rows.length} lignes brutes</summary>
+              <summary>Voir les {rows.length} lignes agrégées</summary>
               <table>
-                <thead><tr><th scope="col">Quand</th><th scope="col">Fiche</th><th scope="col">Visite</th></tr></thead>
+                <thead><tr><th scope="col">Quand</th><th scope="col">Fiche</th><th scope="col">Pages vues</th><th scope="col">Consultations dédupliquées</th><th scope="col">Doublons</th></tr></thead>
                 <tbody>
-                  {rows.slice(0, 100).map((r) => {
-                    const dup = dups.some((d) => d.visit_hash === r.visit_hash && d.path === r.path && d.day === r.day)
+                  {rows.slice(0, 100).map((r, i) => {
+                    const dup = r.duplicates > 0
                     return (
-                      <tr key={r.id} className={dup ? 'is-dup' : ''}>
-                        <td>{r.created_at}</td><td><code>{r.path}</code></td>
-                        <td><code>{r.visit_hash}</code>{dup && <span className="badge badge-warn"> doublon</span>}{r.simulated && <span className="badge"> simulé</span>}</td>
+                      <tr key={i} className={dup ? 'is-dup' : ''}>
+                        <td>{r.day}</td><td><code>{r.path}</code></td>
+                        <td>{r.hits}</td><td>{r.views}</td><td>{r.duplicates}{dup && <span className="badge badge-warn"> doublon</span>}{r.simulated && <span className="badge"> simulé</span>}</td>
                       </tr>
                     )
                   })}
@@ -81,11 +81,11 @@ export default function TrustCheck({ officialTop, titleOf }) {
           <h3>2. Rejouer une incohérence</h3>
           <p>
             {dups.length > 0
-              ? `${dups.length} visite(s) comptée(s) plusieurs fois (rechargement de page). Exemple : ${dups[0].path}, compté ${dups[0].count} fois pour une seule visite.`
+              ? dups.reduce((sum, row) => sum + row.duplicates, 0) + " rechargement(s) détecté(s)."
               : "Aucun doublon dans les données réelles pour l'instant."}
           </p>
           <p>
-            <button type="button" className="button button-ghost" onClick={simulate}>Simuler 3 rechargements d'une fiche</button>{' '}
+            <button type="button" className="button button-ghost" disabled={!rows} onClick={simulate}>Simuler 3 rechargements d'une fiche</button>{' '}
             <button type="button" className="button" disabled={!rows} onClick={() => setReplayed(true)}>Comparer avant / après correction</button>
           </p>
 

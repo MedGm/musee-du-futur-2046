@@ -1,3 +1,5 @@
+import { useGhost } from '../lib/visitPrivacy.js'
+import './privacy.css'
 import { useEffect } from 'react'
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useHit } from '../hooks/useHit.js'
@@ -11,6 +13,7 @@ import { loadContent } from '../hooks/useContent.js'
 // transitions de page, mesure d'audience (useHit), Chrono et Roulette sur toutes les pages.
 export default function Layout() {
   useHit()
+  const ghost = useGhost()
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
@@ -46,6 +49,7 @@ export default function Layout() {
             <li><NavLink to="/casino">Casino</NavLink></li>
             <li><NavLink to="/livre-or">Livre d'or</NavLink></li>
             <li><NavLink to="/stats">Statistiques</NavLink></li>
+            <li><NavLink to="/mes-donnees" className={ghost ? 'ghost-active' : ''}>{ghost ? 'Fantôme actif' : 'Passeport'}</NavLink></li>
             <li><button type="button" className="tapis-vert" onClick={tapisVert} title="Mode aléatoire : une fiche au hasard">Tapis vert</button></li>
           </ul>
         </nav>
@@ -60,15 +64,15 @@ export default function Layout() {
           <ul>
             <li><Link to="/legal/mentions">Mentions légales</Link></li>
             <li><Link to="/legal/confidentialite">Confidentialité</Link></li>
-            <li><Link to="/legal/traceurs">Traceurs</Link></li>
+            <li><Link to="/legal/traceurs">Traceurs</Link> <Link to="/mes-donnees">Mes données</Link></li>
             <li><Link to="/confiance">Journal des décisions</Link></li>
             <li><Link to="/credits">Crédits</Link></li>
           </ul>
         </nav>
         <p>Équipe TryCatch — Nuit de l'Info 2026 — aucun cookie sur ce site</p>
       </footer>
-      <Chrono />
-      <Roulette />
+      <Chrono key={ghost ? "private" : "normal"} />
+      <Roulette key={ghost ? "private-game" : "game"} />
       <KonamiJackpot />
     </>
   )

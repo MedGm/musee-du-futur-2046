@@ -1,9 +1,19 @@
+import { isGhost, note } from './lib/visitPrivacy.js'
+import { privacyAnswer } from './lib/chronoPrivacy.js'
 // Contrat front <-> API PHP. Chemins relatifs : marche en dev (proxy Vite) et sous /~team4/.
 // Chaque fonction renvoie le JSON parsé ou lève Error(message en français).
 
 const BASE = 'api/'
 
 async function request(path, { method = 'GET', body } = {}) {
+  if (isGhost() && ['hit.php', 'chrono.php', 'bluff.php', 'future.php', 'croupier.php'].includes(path)) {
+    throw new Error('Cette opération est suspendue en mode Fantôme.')
+  }
+  if (method === 'POST') {
+    const kind = { 'chrono.php': 'question', 'croupier.php': 'game', 'future.php': 'game', 'bluff.php': 'game',
+      'guestbook.php': 'book', 'decisions.php': 'decision' }[path]
+    if (kind) note(kind)
+  }
   const res = await fetch(BASE + path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -17,6 +27,8 @@ async function request(path, { method = 'GET', body } = {}) {
     throw new Error('Réponse invalide du serveur.')
   }
   if (!res.ok) throw new Error(data?.error || `Erreur ${res.status}`)
+  if (data?.source === 'ai') note('ai')
+  if (data?.source === 'fallback') note('fallback')
   return data
 }
 
@@ -32,7 +44,13 @@ export const getExhibits = ({ q, room } = {}) => request('exhibits.php' + qs({ q
 export const getExhibit = (id) => request('exhibits.php' + qs({ id }))
 
 // Audience (Conforme by design) — 204 / { days, top, total } / { rows }
-export const sendHit = (path) => request('hit.php', { method: 'POST', body: { path } }).catch(() => null)
+export async function sendHit(path) {
+  if (isGhost()) return note('skipped')
+  try {
+    await request('hit.php', { method: 'POST', body: { path } })
+    note('audience')
+  } catch { note('failed') }
+}
 export const getStats = () => request('stats.php')
 export const getRawHits = () => request('stats.php?raw=exhibits')
 
@@ -42,7 +60,14 @@ export const postMemory = ({ author, message }) =>
   request('guestbook.php', { method: 'POST', body: { author, message } })
 
 // IA (appelée côté serveur uniquement) — { reply, source } / { line, source }
-export const askChrono = ({ room, question }) => request('chrono.php', { method: 'POST', body: { room, question } })
+export async function askChrono({ room, question }) {
+  const answer = privacyAnswer(question)
+  if (answer || isGhost()) {
+    note('local')
+    return { reply: answer || 'Je suis en mode Fantôme. Demandez-moi comment fonctionne le musée, par exemple « Qui reçoit mes questions ? » ou « Comment effacer mes données ? ».', source: 'local' }
+  }
+  return request('chrono.php', { method: 'POST', body: { room, question } })
+}
 export const askCroupier = ({ exhibit_id, seen }) =>
   request('croupier.php', { method: 'POST', body: { exhibit_id, seen } })
 

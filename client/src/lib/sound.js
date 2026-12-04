@@ -1,12 +1,13 @@
+import { privacyStorage } from './privacyStorage.js'
 // Sons de casino synthétisés (Web Audio, aucun fichier ni service externe). Coupés par défaut.
 // Préférence : localStorage['musee.sound'] = '1' (déclaré dans la page Traceurs).
 const KEY = 'musee.sound'
 let ctx = null
 
-export const isSoundOn = () => typeof localStorage !== 'undefined' && localStorage.getItem(KEY) === '1'
+export const isSoundOn = () => privacyStorage.getItem(KEY) === '1'
 export function setSound(on) {
-  if (on) localStorage.setItem(KEY, '1')
-  else localStorage.removeItem(KEY)
+  if (on) privacyStorage.setItem(KEY, '1')
+  else privacyStorage.removeItem(KEY)
 }
 
 function tone(freq, start, dur, type = 'triangle', gain = .08) {

@@ -44,7 +44,7 @@ export default function Hall() {
     const load = known ? Promise.resolve(known) : getExhibit(pieceId).then((r) => r.exhibit) // Salon VIP : hors du contenu public
     load.then((e) => {
       if (!alive) return
-      if (!e.secret) setEraYear(e.year)
+      if (!e.secret) setEraYear(e.year, false) // ouvrir une pièce règle l'époque sans la mémoriser (seul le curseur mémorise)
       setInside(true)
       // La visite est déjà comptée par la page #/fiche/X qui a redirigé ici.
       setRequest({ exhibit: e, countHit: false, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })

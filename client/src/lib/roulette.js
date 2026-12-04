@@ -1,3 +1,4 @@
+import { privacyStorage } from './privacyStorage.js'
 // Roulette du temps (défi « All in sur l'expérience utilisateur »). Aucun argent réel : des jetons gagnés en visitant.
 // Stockage : localStorage['musee.tokens'] = { count, earnedFrom: [ids] } — déclaré dans la page Traceurs.
 
@@ -15,14 +16,14 @@ export function spin(exhibitIds, rng = Math.random) {
 
 export function getTokens() {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || 'null')
+    const v = JSON.parse(privacyStorage.getItem(KEY) || 'null')
     if (v && Number.isInteger(v.count) && Array.isArray(v.earnedFrom)) return v
   } catch { /* stockage corrompu : on repart de zéro */ }
   return { count: 0, earnedFrom: [] }
 }
 
 function save(v) {
-  localStorage.setItem(KEY, JSON.stringify(v))
+  privacyStorage.setItem(KEY, JSON.stringify(v))
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('musee:tokens', { detail: v }))
 }
 
@@ -56,11 +57,11 @@ export function spendToken() {
 }
 
 export function resetTokens() {
-  localStorage.removeItem(KEY)
+  privacyStorage.removeItem(KEY)
 }
 
-export const isSecretUnlocked = () => localStorage.getItem(UNLOCK_KEY) === '1'
-export const unlockSecret = () => localStorage.setItem(UNLOCK_KEY, '1')
+export const isSecretUnlocked = () => privacyStorage.getItem(UNLOCK_KEY) === '1'
+export const unlockSecret = () => privacyStorage.setItem(UNLOCK_KEY, '1')
 
 // ---- Roue : 6 cases de 60° (2006, 2016, 2026, 2036, 2046, ★), case k centrée à k*60+30°. ----
 export const WHEEL_LABELS = ['2006', '2016', '2026', '2036', '2046', '★']
