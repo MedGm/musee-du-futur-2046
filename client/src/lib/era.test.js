@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ERAS, eraTokens, eraOf, clampYear, lerpColor } from './era.js'
+import { ERAS, eraTokens, eraOf, clampYear, lerpColor, eraScope, frameStyle } from './era.js'
 import { contrastRatio } from './contrast.js'
 
 describe('machine temporelle : le design suit l’année', () => {
@@ -43,5 +43,22 @@ describe('machine temporelle : le design suit l’année', () => {
       expect(contrastRatio(t.link, t.paper), `${y} lien/fond`).toBeGreaterThanOrEqual(4.5)
       expect(contrastRatio(t.ink, t.button), `${y} encre/bouton`).toBeGreaterThanOrEqual(4.5)
     }
+  })
+})
+
+describe('style d’époque appliqué à un seul élément (tableau, panneau, carte)', () => {
+  it('donne l’attribut data-era et les variables CSS de l’année', () => {
+    expect(eraScope(2006)['data-era']).toBe('2006')
+    expect(eraScope(2031)['data-era']).toBe('2026')
+    expect(eraScope(2046).style['--paper']).toBe(ERAS[4].paper)
+    expect(eraScope(2046).style['--f-title']).toBe(ERAS[4].title)
+  })
+
+  it('vieillit les cadres anciens et fait briller les cadres futurs', () => {
+    expect(frameStyle(2008).sepia).toBeGreaterThan(0)
+    expect(frameStyle(2030).sepia).toBe(0)
+    expect(frameStyle(2040).metalness).toBeGreaterThanOrEqual(.8)
+    expect(frameStyle(2007).roughness).toBeGreaterThan(frameStyle(2045).roughness)
+    expect(frameStyle(2020).color).toMatch(/^#[0-9a-f]{6}$/)
   })
 })

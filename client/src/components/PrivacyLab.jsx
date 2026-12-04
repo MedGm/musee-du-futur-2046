@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { getEraYear, setEraYear } from '../lib/era.js'
+import { useState } from 'react'
+import { eraScope } from '../lib/era.js'
 import { getRawHits, getStats } from '../api.js'
 import { KEYS, choice } from '../lib/privacyStorage.js'
 import { publicUrl } from '../lib/share.js'
@@ -24,26 +24,21 @@ const clues = [
 ]
 
 export function PrivacyStories() {
-  const [year, setYear] = useState(() => Number(document.documentElement.dataset.year) || getEraYear())
+  const [year, setYear] = useState(2026)
   const [answers, setAnswers] = useState([])
-  useEffect(() => {
-    const follow = (event) => setYear(event.detail.year)
-    window.addEventListener('musee:era', follow)
-    return () => window.removeEventListener('musee:era', follow)
-  }, [])
   const period = periods.filter(([start]) => year >= start).at(-1) || periods[0]
   const solved = answers.length === clues.length
   const index = Math.min(answers.length, clues.length - 1)
   const [question, options] = clues[index]
   return (
     <div className="privacy-grid">
-      <section className="glass privacy-panel">
+      <section {...eraScope(period[0])} className="glass privacy-panel era-surface">
         <h2>La vie privée à travers le temps</h2>
         <div className="privacy-years" aria-label="Époques de la démonstration">
-          {periods.map(([start]) => <button key={start} aria-pressed={start === period[0]} onClick={() => setEraYear(start, false)}>{start}</button>)}
+          {periods.map(([start]) => <button key={start} aria-pressed={start === period[0]} onClick={() => setYear(start)}>{start}</button>)}
         </div>
         <div aria-live="polite"><h3>{period[1]}</h3><p>{period[2]}</p></div>
-        <p className="hint">Ces scènes utilisent la machine temporelle du musée. Les exemples sont simulés sur votre appareil.</p>
+        <p className="hint">Chaque scène prend le style de son époque. Les exemples sont simulés sur votre appareil.</p>
       </section>
       <section className="glass privacy-panel">
         <h2>Data Detective</h2>

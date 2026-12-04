@@ -6,7 +6,6 @@ import { useHit } from '../hooks/useHit.js'
 import Chrono from './Chrono/Chrono.jsx'
 import Roulette from './Roulette/Roulette.jsx'
 import KonamiJackpot from './Casino/KonamiJackpot.jsx'
-import TimeMachine from './TimeMachine.jsx'
 import { loadContent } from '../hooks/useContent.js'
 
 // Squelette commun : lien d'évitement, navigation, <main id="contenu">, pied de page légal,
@@ -41,7 +40,6 @@ export default function Layout() {
           <small>DOSSIER N° 2046 · ARCHIVES</small>
           <strong>Musée du Futur <em>2006–2046</em></strong>
         </Link>
-        <TimeMachine />
         <nav aria-label="Navigation principale">
           <ul>
             <li><NavLink to="/frise">Frise</NavLink></li>

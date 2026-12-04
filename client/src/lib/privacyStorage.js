@@ -1,6 +1,6 @@
 import { changeMode, isGhost, note } from './visitPrivacy.js'
 
-export const KEYS = ['tokens', 'secret', 'chrono', 'bluff', 'sound', 'era', 'konami'].map((key) => 'musee.' + key)
+export const KEYS = ['tokens', 'secret', 'chrono', 'bluff', 'sound', 'konami'].map((key) => 'musee.' + key)
 export const choice = 'musee.saveProgress'
 const optional = new Set(['tokens', 'secret', 'bluff', 'konami'].map((key) => 'musee.' + key))
 const memory = new Map()

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { KEYS, choice, persistedData, privacyStorage, savesProgress, setProgressChoice, toggleGhost } from '../lib/privacyStorage.js'
 import { clearVisit, receipt, useVisit } from '../lib/visitPrivacy.js'
-import { getEraYear, setEraYear } from '../lib/era.js'
 import { PrivacyChecks, PrivacyStories } from '../components/PrivacyLab.jsx'
 import { LEGAL } from '../legal.js'
 
@@ -47,7 +46,6 @@ export default function MesDonnees() {
   function switchMode() {
     toggleGhost()
     setStatus('')
-    setEraYear(getEraYear(), false)
   }
   return <section className="passport">
     <p className="cote">Archives personnelles · TryCatch</p>

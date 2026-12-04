@@ -8,6 +8,7 @@ import Polaroid from '../Dossier/Polaroid.jsx'
 import { witnessesOf } from '../../story/characters.js'
 import { MINUTES_PER_STEP, parcoursLink } from '../../lib/parcours.js'
 import { note } from '../../lib/visitPrivacy.js'
+import { eraScope } from '../../lib/era.js'
 import './rotonde.css'
 
 /**
@@ -40,9 +41,10 @@ export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcou
   const room = exhibit.room === 'secrete' ? 'Salon VIP' : roomName(data?.rooms, exhibit.room)
   const witnesses = witnessesOf(exhibit)
   const steps = parcours?.steps
+  const era = eraScope(exhibit.year) // le panneau prend le style de l'époque du tableau
 
   return (
-    <aside className={`rotonde-panel${variant === 'static' ? ' is-static card-bristol' : ''}`} aria-labelledby="rotonde-panel-title">
+    <aside {...era} className={`rotonde-panel era-surface${variant === 'static' ? ' is-static card-bristol' : ''}`} aria-labelledby="rotonde-panel-title">
       <div className="rotonde-panel-bar">
         <p className="cote">{exhibit.year} · {room}</p>
         <button type="button" className="button button-ghost" onClick={onClose}>

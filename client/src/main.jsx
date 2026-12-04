@@ -22,10 +22,8 @@ import '@fontsource/space-mono/latin-400.css'
 import '@fontsource/space-mono/latin-700.css'
 import './index.css'
 import App from './App.jsx'
-import { applyEra, getEraYear } from './lib/era.js'
-
-// Machine temporelle : l'époque mémorisée s'applique avant le premier affichage (pas de flash).
-applyEra(getEraYear())
+// Ancienne machine temporelle : la clé musee.era n'est plus utilisée, on l'efface chez les visiteurs déjà venus.
+try { localStorage.removeItem('musee.era') } catch { /* stockage indisponible */ }
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -1,6 +1,6 @@
 /* Rotonde 3D : pleine largeur, sous l'en-tête ; la carte de couverture flotte par-dessus. */
 .rotonde-hero { position: relative; width: 100vw; margin: -2rem 0 2.5rem calc(50% - 50vw); }
-.rotonde { position: relative; }
+.rotonde { position: relative; --stage-h: min(78vh, 46rem); }
 .rotonde-stage { width: 100%; height: min(78vh, 46rem); min-height: 26rem; cursor: grab; outline-offset: -4px; }
 .rotonde-stage:active { cursor: grabbing; }
 .rotonde-stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
@@ -9,16 +9,8 @@
   overflow: hidden; text-overflow: ellipsis; background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius);
   padding: .3rem .7rem; box-shadow: var(--shadow-b-sm); font-weight: 700;
 }
-.rotonde-hint { position: absolute; left: 50%; bottom: 4.6rem; transform: translateX(-50%); margin: 0; font-size: .78rem; background: var(--paper-2);
+.rotonde-hint { position: absolute; left: 50%; top: calc(var(--stage-h) - 2.7rem); transform: translateX(-50%); margin: 0; font-size: .78rem; background: var(--paper-2);
   color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: .25rem .8rem; pointer-events: none; white-space: nowrap; }
-.rotonde-list { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem max(1rem, (100% - 74rem) / 2); background: var(--paper-2);
-  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); scrollbar-width: thin; }
-.rotonde-list a, .rotonde-list button { flex: 0 0 auto; font: inherit; cursor: pointer; text-decoration: none; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius);
-  padding: .3rem .7rem; font-size: .85rem; }
-.rotonde-expo { flex: 0 0 auto; margin: 0 .25rem 0 0; display: flex; flex-direction: column; justify-content: center; font-size: .7rem; line-height: 1.2;
-  text-transform: uppercase; letter-spacing: .06em; color: var(--stamp); }
-.rotonde-expo strong { color: var(--ink); font-size: .85rem; letter-spacing: 0; text-transform: none; }
-.rotonde-list a:hover, .rotonde-list a:focus-visible, .rotonde-list button:hover, .rotonde-list button:focus-visible { background: var(--banana); }
 .rotonde-card {
   position: absolute; z-index: 2; top: 1.5rem; left: max(1rem, (100% - 74rem) / 2); width: min(30rem, calc(100% - 2rem)); padding: 1.25rem 1.5rem;
   background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-b);
@@ -32,12 +24,12 @@
   .rotonde-hero { margin-top: -2rem; }
   .rotonde-card { position: relative; top: 0; left: 0; width: auto; margin: 0 1rem 1rem; }
   .rotonde-stage { height: 62vh; }
-  .rotonde-hint { bottom: 4.2rem; }
+  .rotonde { --stage-h: 62vh; }
 }
 html, body { overflow-x: clip; } /* la rotonde pleine largeur ne crée pas de défilement horizontal */
 .rotonde-status { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); margin: 0; background: var(--paper-2); color: var(--ink);
   border: 2px solid var(--ink); border-radius: var(--radius); padding: .5rem 1rem; box-shadow: var(--shadow-b-sm); }
-.rotonde-pad { position: absolute; right: 1.25rem; bottom: 4.6rem; display: grid; grid-template-columns: repeat(3, 2.8rem); gap: .3rem; }
+.rotonde-pad { position: absolute; right: 1.25rem; top: calc(var(--stage-h) - 7.4rem); display: grid; grid-template-columns: repeat(3, 2.8rem); gap: .3rem; }
 .rotonde-pad button { width: 2.8rem; height: 2.8rem; font-size: 1.15rem; font-weight: 700; color: var(--ink); background: var(--paper-2); border: 2px solid var(--ink);
   border-radius: var(--radius); box-shadow: var(--shadow-b-sm); cursor: pointer; touch-action: none; user-select: none; }
 .rotonde-pad button:active { background: var(--banana); }
@@ -81,5 +73,38 @@ html, body { overflow-x: clip; } /* la rotonde pleine largeur ne crée pas de d�
 .rotonde-panel.is-static .rotonde-panel-body { overflow: visible; }
 .rotonde-panel-img { display: block; width: 100%; max-width: 40rem; height: auto; margin: 1rem 0; border: 2px solid var(--ink); border-radius: var(--radius); }
 
-/* Les pastilles commencent après Chrono (en bas à gauche) et finissent avant la roulette (en bas à droite). */
-@media (min-width: 52.01rem) { .rotonde-list { padding-left: max(7rem, (100% - 74rem) / 2); padding-right: 17rem; } }
+/* Frise du temps sous la scène : « Vous êtes en … » + un bouton par tableau, séparés par décennie. */
+.trail { display: flex; align-items: stretch; gap: .75rem; background: var(--paper-2); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  padding: .6rem max(1rem, (100% - 74rem) / 2); }
+.trail-here { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; margin: 0; min-width: 8.5rem; line-height: 1.1; font-size: .7rem;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); padding-right: .75rem; border-right: 2px dashed var(--paper-edge); }
+.trail-here strong { font-family: var(--f-title); font-size: 1.7rem; letter-spacing: 0; color: var(--stamp); }
+.trail-list { flex: 1; display: flex; align-items: flex-end; gap: .35rem; list-style: none; margin: 0; padding: 1.1rem 0 .2rem; overflow-x: auto; scrollbar-width: thin; }
+.trail-item { position: relative; flex: 0 0 auto; }
+.trail-item.new-decade { margin-left: .9rem; padding-left: .9rem; border-left: 2px solid var(--ink); }
+.trail-item.new-decade::before { content: attr(data-decade); position: absolute; top: -1.15rem; left: .4rem; font-family: var(--f-type); font-size: .72rem; color: var(--ink-2); }
+.trail-item:first-child { margin-left: 0; }
+.trail-list button { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; max-width: 11rem; min-height: 2.75rem; padding: .3rem .6rem;
+  font: inherit; font-size: .78rem; text-align: left; cursor: pointer; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink);
+  border-radius: var(--radius); border-top-width: 4px; }
+.trail-list button.is-real { border-top-color: var(--ink); }
+.trail-list button.is-imagined { border-top-color: var(--blue); border-top-style: dashed; }
+.trail-list button:hover, .trail-list button:focus-visible { background: var(--banana); }
+.trail-list button[aria-current='true'] { background: var(--ink); color: var(--paper-2); }
+.trail-year { font-family: var(--f-type); font-weight: 700; }
+.trail-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 10rem; }
+/* La frise commence après Chrono (en bas à gauche) et finit avant la roulette (en bas à droite). */
+@media (min-width: 52.01rem) { .trail { padding-left: max(7rem, (100% - 74rem) / 2); padding-right: 17rem; } }
+@media (max-width: 45rem) { .trail { flex-direction: column; gap: .3rem; } .trail-here { flex-direction: row; align-items: baseline; gap: .5rem; border-right: 0; } .trail-here strong { font-size: 1.2rem; } }
+
+/* Accueil d'un premier visiteur : trois gestes, puis on entre. */
+.gallery-guide { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -55%); width: min(34rem, calc(100% - 2rem));
+  background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-b); padding: 1.4rem 1.6rem; }
+.gallery-guide h2 { margin: 0 0 .3rem; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+.gallery-guide ol { margin: .8rem 0 1.1rem; padding: 0; list-style: none; display: grid; gap: .7rem; counter-reset: step; }
+.gallery-guide li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .7rem; align-items: start; counter-increment: step; }
+.gallery-guide li::before { content: counter(step); display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 2px solid var(--ink);
+  border-radius: 50%; font-family: var(--f-pop); background: var(--banana); }
+.gallery-guide li strong { display: block; }
+.gallery-guide kbd { font-family: var(--f-type); border: 1.5px solid var(--ink); border-bottom-width: 3px; border-radius: 4px; padding: 0 .3rem; background: var(--paper); }
+.rotonde-card .rotonde-more { margin: .7rem 0 0; }

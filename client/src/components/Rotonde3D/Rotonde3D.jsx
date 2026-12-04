@@ -1,53 +1,85 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshStandardMaterial,
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
-import { eraOf, getEraYear } from '../../lib/era.js'
-import { makeHall, piecesFor, skyOf } from './scene.js'
+import { ERAS, eraOf, eraTokens, frameStyle } from '../../lib/era.js'
+import { decadeMarkers, makeGallery } from './scene.js'
 import { fitHeight, loadModel, loadSky } from './assets.js'
-import { HALL, clampToHall, lockPose, stepPlayer } from './roam.js'
+import { GALLERY, clampToGallery, galleryLayout, galleryLength, lockPose, pieceAt, stepPlayer, viewSpot } from './gallery.js'
 import ExhibitPanel from './ExhibitPanel.jsx'
 import './rotonde.css'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const FRAME_RING = 6.4
+const FRAME_Y = 1.0 // bas du cadre (le tableau est centré vers 1,75 m)
 
-/** Cartel sous un tableau : année + titre, dessinés dans une texture. */
+/** Cartel sous un tableau, aux couleurs et à la police de son époque. */
 function plaque(exhibit) {
+  const t = eraTokens(exhibit.year)
   const c = document.createElement('canvas')
   c.width = 512; c.height = 128
   const g = c.getContext('2d')
-  g.fillStyle = '#1d1a16'; g.fillRect(0, 0, 512, 128)
-  g.strokeStyle = '#c9a24a'; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116)
-  g.fillStyle = '#e9c46a'; g.font = 'bold 30px Georgia, serif'; g.fillText(String(exhibit.year), 26, 50)
-  g.fillStyle = '#fffaf0'; g.font = '26px Georgia, serif'
+  g.fillStyle = t.paper2; g.fillRect(0, 0, 512, 128)
+  g.strokeStyle = t.accent; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116)
+  g.fillStyle = t.accent; g.font = `bold 30px ${t.title}`; g.fillText(String(exhibit.year), 26, 48)
+  const after = 26 + g.measureText(String(exhibit.year)).width + 16
+  g.fillStyle = t.ink2; g.font = `16px ${t.type}`; g.fillText(t.name.toUpperCase(), after, 46)
+  g.fillStyle = t.ink; g.font = `24px ${t.title}`
   const words = exhibit.title.split(' ')
-  let line = ''; let y = 92
+  let line = ''; let y = 88
   for (const w of words) {
-    if (g.measureText(line + w).width > 460 && line) { g.fillText(line.trim(), 26, y); line = ''; y += 30; if (y > 122) break }
+    if (g.measureText(line + w).width > 460 && line) { g.fillText(line.trim(), 26, y); line = ''; y += 28; if (y > 118) break }
     line += w + ' '
   }
-  if (y <= 122) g.fillText(line.trim(), 26, y)
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  return new Mesh(new PlaneGeometry(1.3, .325), new MeshStandardMaterial({ map: t, roughness: .5, metalness: .2 }))
+  if (y <= 118) g.fillText(line.trim(), 26, y)
+  const tex = new CanvasTexture(c)
+  tex.colorSpace = SRGBColorSpace
+  return new Mesh(new PlaneGeometry(1.3, .325), new MeshStandardMaterial({ map: tex, roughness: .5, metalness: .1 }))
 }
 
-// Le musée en 3D, en promenade libre : ZQSD/flèches pour marcher, glisser pour regarder, clic au sol pour y aller,
-// clic sur un tableau pour s'en approcher : la caméra se verrouille face à lui et ses infos s'affichent sur le côté
-// (sans changer de page).
-// Pièces exposées et lumière suivent la machine temporelle.
-// request : { exhibit, countHit, parcours } pour ouvrir une pièce depuis un lien (#/fiche/…) ; onClose prévient le hall.
+/** Image du tableau ; vieillie (sépia) pour les années 2006–2015. Convention glTF : pas de retournement vertical. */
+function paintingTexture(src, sepia, loader) {
+  if (!sepia) {
+    const tex = loader.load(src)
+    tex.colorSpace = SRGBColorSpace
+    tex.flipY = false
+    return tex
+  }
+  const c = document.createElement('canvas')
+  c.width = 800; c.height = 480
+  const tex = new CanvasTexture(c)
+  tex.colorSpace = SRGBColorSpace
+  tex.flipY = false
+  const img = new Image()
+  img.onload = () => {
+    const g = c.getContext('2d')
+    g.filter = `sepia(${sepia}) contrast(1.06) brightness(.97)`
+    g.drawImage(img, 0, 0, c.width, c.height)
+    g.filter = 'none'
+    const v = g.createRadialGradient(400, 240, 180, 400, 240, 520) // vignette de vieille photo
+    v.addColorStop(0, 'rgba(60,40,20,0)'); v.addColorStop(1, `rgba(60,40,20,${(.45 * sepia).toFixed(2)})`)
+    g.fillStyle = v; g.fillRect(0, 0, c.width, c.height)
+    tex.needsUpdate = true
+  }
+  img.src = src
+  return tex
+}
+
+// Galerie du temps en 3D : un couloir fixe de 2006 (entrée) à 2046 (fond, le buste). Chaque tableau porte son année :
+// cadre, cartel et image au style de son époque. ZQSD/flèches pour marcher, glisser pour regarder, clic au sol pour y aller,
+// clic sur un tableau (ou sur la frise du temps sous la scène) pour s'en approcher : la caméra se cale face à lui
+// et ses infos s'affichent sur le côté.
+// request : { exhibit, countHit, parcours } pour ouvrir une pièce depuis un lien (#/fiche/…) ; onClose prévient l'accueil.
 export default function Rotonde3D({ exhibits, request = null, onClose }) {
   const host = useRef(null)
+  const trail = useRef(null)
   const [opened, setOpened] = useState(null) // { exhibit, countHit, parcours } : pièce regardée, infos sur le côté
   const locked = useRef(false)
   const lockId = useRef(null) // tableau à cadrer : la scène le lit quand ses tableaux sont accrochés
-  const [year, setYear] = useState(getEraYear)
   const [hover, setHover] = useState(null)
+  const [here, setHere] = useState(null) // id du tableau le plus proche du visiteur
   const [status, setStatus] = useState('Ouverture du musée…')
-  const pieces = piecesFor(exhibits, year)
+  const layout = useMemo(() => galleryLayout(exhibits), [exhibits])
   const api = useRef({})
   const input = useRef({ forward: 0, strafe: 0, turn: 0 })
 
@@ -68,6 +100,11 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     host.current?.focus({ preventScroll: true })
     onClose?.()
   }
+  // Frise du temps : on rejoint le tableau en glissant dans le couloir (ou directement si mouvements réduits), puis il s'ouvre.
+  function travelTo(e) {
+    if (opened) { api.current.unlock?.(); lockId.current = null; locked.current = false; setOpened(null) }
+    if (!api.current.travel?.(e.id)) openExhibit(e)
+  }
   const openRef = useRef(openExhibit) // lu par la boucle 3D (créée une seule fois)
   useEffect(() => { openRef.current = openExhibit })
   // Pièce demandée par un lien : ouverte tout de suite ; la caméra se verrouille dès que son tableau est accroché.
@@ -76,18 +113,12 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
   }, [request])
 
   useEffect(() => {
-    const onEra = (e) => setYear(e.detail.year)
-    window.addEventListener('musee:era', onEra)
-    return () => window.removeEventListener('musee:era', onEra)
-  }, [])
-
-  useEffect(() => {
     const el = host.current
     if (!el) return
     const still = reducedMotion()
     let disposed = false
     const scene = new Scene()
-    scene.fog = new Fog('#f6d3a2', 35, 160)
+    scene.fog = new Fog('#efe4d0', 18, 70)
     const camera = new PerspectiveCamera(62, 1, .05, 400)
     const renderer = new WebGLRenderer({ antialias: true })
     // Résolution adaptative : on part de 1 et on ajuste selon la fluidité mesurée (cartes graphiques modestes).
@@ -96,50 +127,60 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     renderer.setPixelRatio(ratio)
     renderer.outputColorSpace = SRGBColorSpace
     renderer.toneMapping = ACESFilmicToneMapping
-    // Pas d'ombres calculées : trop lourdes pour les cartes graphiques intégrées (mesuré : ×3 sur le temps d'image).
-    // Les ombres sont peintes au sol (voir blobShadow dans scene.js).
-    const refreshShadows = () => {}
+    renderer.toneMappingExposure = .95
+    // Pas d'ombres calculées (trop lourdes pour les cartes graphiques intégrées) : ombres peintes au sol (scene.js).
     el.appendChild(renderer.domElement)
 
-    scene.add(new HemisphereLight('#fff1d6', '#6b5a45', .6))
-    const sun = new DirectionalLight('#ffd9a8', 2.4)
-    sun.position.set(-14, 11, -10)
+    scene.add(new HemisphereLight('#fff4e0', '#6b5a45', .75))
+    const sun = new DirectionalLight('#ffe2b8', 2.2) // lumière de la verrière
+    sun.position.set(4, 14, -6)
     scene.add(sun)
     if (import.meta.env.DEV) window.__rotonde = { renderer, scene, sun, camera } // outil de mesure en développement
-    const hall = makeHall()
+    let hall = new Group()
     scene.add(hall)
-    const floating = new Group() // horloges et chandelier qui flottent
+    let length = galleryLength(0)
+    let pieces = [] // placement courant (gallery.js)
+    const floating = new Group() // lustres
     scene.add(floating)
     const frames = new Group()
     scene.add(frames)
 
-    // Joueur : position au sol + regard (yaw/pitch). On entre face au buste.
-    const player = { pos: { x: 0, z: 5.2 }, yaw: 0, pitch: .1 }
+    // Visiteur : position au sol + regard (yaw/pitch). On entre en 2006, face au couloir.
+    const player = { pos: { x: 0, z: .8 }, yaw: 0, pitch: .04 }
     let walkTo = null
     let approach = null
     let lock = null // pose verrouillée face au tableau regardé
     let blend = 0 // 0 = regard du visiteur, 1 = verrouillé sur le tableau
     const narrow = () => el.clientWidth < 720 // panneau en bas sur petit écran, sur le côté sinon
 
-    // Ciel HDRI + modèles (Poly Haven, CC0). En cas d'échec, la rotonde reste visitable sans eux.
+    // Ciel HDRI + modèles (Poly Haven, CC0). En cas d'échec, la galerie reste visitable sans eux.
     loadSky(renderer).then(({ background, env }) => {
       if (disposed) return
       scene.background = background
       scene.environment = env
-      refreshShadows()
-      api.current.setYear?.(getEraYear())
+      scene.backgroundIntensity = .95
     }).catch(() => {})
-    Promise.all([loadModel('bust'), loadModel('chandelier')]).then(([bust, chandelier]) => {
+    let bust = null
+    let chandelier = null
+    const placeDecor = () => {
+      if (bust) { const s = hall.userData.bustSpot; if (s) bust.position.set(s.x, s.y, s.z) }
+      floating.clear()
+      if (!chandelier) return
+      for (const k of [.2, .5, .8]) {
+        const c = chandelier.clone(true)
+        c.position.set(0, 3.4, -length * k)
+        floating.add(c)
+      }
+    }
+    Promise.all([loadModel('bust'), loadModel('chandelier')]).then(([b, ch]) => {
       if (disposed) return
-      fitHeight(bust, 3.6)
-      bust.position.y = 1.3
-      bust.rotation.y = 0 // face à l'entrée
+      fitHeight(b, 2.2)
+      b.rotation.y = 0 // face à l'entrée
+      bust = b
       scene.add(bust)
-      fitHeight(chandelier, 2.2)
-      chandelier.position.y = 6.2
-      floating.add(chandelier)
-      floating.traverse((o) => { o.castShadow = false }) // ce qui flotte ne projette pas d'ombre (ombres figées)
-      refreshShadows()
+      fitHeight(ch, 1.6)
+      chandelier = ch
+      placeDecor()
       setStatus('')
     }).catch(() => setStatus(''))
 
@@ -171,6 +212,15 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       while (o && !o.userData.exhibit) o = o.parent
       return o
     }
+    // Se rendre devant un tableau (glissement), puis l'ouvrir à l'arrivée. Retourne false si le tableau n'est pas accroché.
+    const goTo = (id) => {
+      const piece = pieces.find((p) => p.exhibit.id === id)
+      if (!piece) return false
+      if (still) { player.pos = viewSpot(piece, length); player.yaw = piece.side > 0 ? -Math.PI / 2 : Math.PI / 2; openRef.current(piece.exhibit); return true }
+      walkTo = null
+      approach = { exhibit: piece.exhibit, to: viewSpot(piece, length), look: { x: piece.x, z: piece.z } }
+      return true
+    }
     const onDown = (ev) => { if (locked.current) return; drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; renderer.domElement.setPointerCapture?.(ev.pointerId) }
     const onMove = (ev) => {
       if (locked.current) { renderer.domElement.style.cursor = 'default'; return }
@@ -195,16 +245,9 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       if (!wasClick) return
       toNdc(ev)
       const hit = frameHit()
-      if (hit) {
-        const e = hit.userData.exhibit
-        if (still) { openRef.current(e); return }
-        const fp = hit.position
-        const d = Math.hypot(fp.x, fp.z)
-        approach = { exhibit: e, to: clampToHall({ x: fp.x - (fp.x / d) * 1.9, z: fp.z - (fp.z / d) * 1.9 }), look: fp }
-        return
-      }
+      if (hit) { goTo(hit.userData.exhibit.id); return }
       const floorHit = ray.intersectObject(hall, true).find((h) => h.point.y > -.05 && h.point.y < .1)
-      if (floorHit) walkTo = clampToHall({ x: floorHit.point.x, z: floorHit.point.z })
+      if (floorHit) { approach = null; walkTo = clampToGallery({ x: floorHit.point.x, z: floorHit.point.z }, length) }
     }
     renderer.domElement.addEventListener('pointerdown', onDown)
     renderer.domElement.addEventListener('pointermove', onMove)
@@ -220,6 +263,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       e.preventDefault()
       input.current[k[0]] = down ? k[1] : 0
       walkTo = null
+      approach = null
     }
     const kd = onKey(true)
     const ku = onKey(false)
@@ -232,6 +276,8 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     let frames60 = 0
     let tick = performance.now()
     let last = performance.now()
+    let lastHere = null
+    let hereTick = 0
     const t0 = last
     const look = new Vector3()
     const loop = () => {
@@ -240,7 +286,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       const dt = Math.min(.05, (now - last) / 1000)
       last = now
       if (!visible) return
-      // Toutes les 1,5 s : sous 25 images/s on baisse la résolution, au-dessus de 45 on la remonte (30 images/s suffisent pour marcher).
+      // Toutes les 1,5 s : sous 25 images/s on baisse la résolution, au-dessus de 45 on la remonte.
       frames60++
       if (now - tick > 1500) {
         const fps = frames60 / ((now - tick) / 1000)
@@ -252,7 +298,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
       const inp = input.current
       if (!locked.current) {
         player.yaw += inp.turn * dt * 1.6
-        player.pos = stepPlayer(player.pos, player.yaw, inp, dt)
+        player.pos = stepPlayer(player.pos, player.yaw, inp, dt, length)
       }
       const goal = locked.current ? null : approach?.to ?? walkTo
       if (goal) {
@@ -263,19 +309,27 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
           walkTo = null
           if (approach) { const e = approach.exhibit; approach = null; openRef.current(e) }
         } else {
-          const v = Math.min(d, HALL.speed * 1.4 * dt)
-          player.pos = clampToHall({ x: player.pos.x + (dx / d) * v, z: player.pos.z + (dz / d) * v })
-          if (approach) {
-            const want = Math.atan2(-(approach.look.x - player.pos.x), -(approach.look.z - player.pos.z))
+          // Long trajet (frise du temps) : on accélère pour arriver en une seconde et demie environ.
+          const v = Math.min(d, Math.max(GALLERY.speed * 1.4, d * 1.6) * dt)
+          player.pos = clampToGallery({ x: player.pos.x + (dx / d) * v, z: player.pos.z + (dz / d) * v }, length)
+          const target = approach ? approach.look : (d > .5 ? goal : null)
+          if (target) {
+            const want = Math.atan2(-(target.x - player.pos.x), -(target.z - player.pos.z))
             let diff = want - player.yaw
             diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-            player.yaw += diff * Math.min(1, dt * 5)
+            player.yaw += diff * Math.min(1, dt * (approach && d < 3 ? 5 : 3))
             player.pitch += (0 - player.pitch) * Math.min(1, dt * 4)
           }
         }
       }
-      camera.position.set(player.pos.x, HALL.eye, player.pos.z)
-      look.set(player.pos.x - Math.sin(player.yaw) * Math.cos(player.pitch), HALL.eye + Math.sin(player.pitch), player.pos.z - Math.cos(player.yaw) * Math.cos(player.pitch))
+      // « Vous êtes en … » : année du tableau le plus proche, mise à jour quatre fois par seconde au plus.
+      if (now - hereTick > 250) {
+        hereTick = now
+        const id = pieceAt(player.pos.z, pieces)?.exhibit.id ?? null
+        if (id !== lastHere) { lastHere = id; setHere(id) }
+      }
+      camera.position.set(player.pos.x, GALLERY.eye, player.pos.z)
+      look.set(player.pos.x - Math.sin(player.yaw) * Math.cos(player.pitch), GALLERY.eye + Math.sin(player.pitch), player.pos.z - Math.cos(player.yaw) * Math.cos(player.pitch))
       // Verrouillage : glissement en douceur vers la pose face au tableau (et retour à la fermeture).
       const target = locked.current && lock ? 1 : 0
       blend = still ? target : Math.max(0, Math.min(1, blend + Math.sign(target - blend) * dt * 1.8))
@@ -289,15 +343,9 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         else camera.setViewOffset(w, h, w * .2 * k, 0, w, h)
       } else if (camera.view?.enabled) camera.clearViewOffset()
       camera.lookAt(look)
-      if (!still) {
-        floating.children.forEach((o, i) => {
-          if (o.userData.baseY !== undefined) { o.position.y = o.userData.baseY + Math.sin(t * .8 + i) * .25; o.rotation.y += dt * .3 }
-          else o.rotation.y = t * .08
-        })
-        frames.children.forEach((f, i) => { if (!(blend > 0 && f.userData.exhibit?.id === lock?.id)) f.position.y = f.userData.baseY + Math.sin(t * .7 + i * 1.3) * .06 })
-      }
+      if (!still) floating.children.forEach((o) => { o.rotation.y = t * .08 })
       frames.children.forEach((f) => {
-        const s = f.userData.hot ? 1.06 : 1
+        const s = f.userData.hot ? 1.05 : 1
         f.scale.setScalar(f.scale.x + (s - f.scale.x) * .2)
       })
       renderer.render(scene, camera)
@@ -305,59 +353,73 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     loop()
 
     const texLoader = new TextureLoader()
+    let build = 0
     api.current = {
       lock(id) {
         const holder = frames.children.find((f) => f.userData.exhibit?.id === id)
-        if (!holder) return // pas encore accroché (changement d'époque) : repris à la fin de setPieces
+        if (!holder) return // pas encore accroché, ou pièce du Salon VIP (hors galerie) : infos seules
         approach = null
         walkTo = null
-        holder.position.y = holder.userData.baseY // le cadre cesse de flotter pendant qu'on le regarde
         const box = new Box3().setFromObject(holder)
         const c = box.getCenter(new Vector3())
-        const p = lockPose(c, box.getSize(new Vector3()).y, camera.fov, narrow() ? .36 : .78)
+        const p = lockPose(c, holder.userData.side, box.getSize(new Vector3()).y, camera.fov, narrow() ? .36 : .78)
         lock = { id, posV: new Vector3(p.pos.x, p.pos.y, p.pos.z), lookV: new Vector3(p.look.x, p.look.y, p.look.z) }
+        // En quittant le tableau, on reste dans le couloir, en face de lui.
+        const piece = pieces.find((q) => q.exhibit.id === id)
+        if (piece) { player.pos = viewSpot(piece, length); player.yaw = piece.side > 0 ? -Math.PI / 2 : Math.PI / 2; player.pitch = 0 }
       },
       unlock() { /* la pose reste connue le temps du retour en douceur */ },
-      setYear(y) {
-        const s = skyOf(y)
-        hall.userData.recolor(s)
-        scene.fog.color.set(s.horizon)
-        renderer.toneMappingExposure = s.exposure
-        scene.backgroundIntensity = .55 + s.exposure * .45
-        renderer.domElement.style.filter = s.sepia > .01 ? `sepia(${s.sepia.toFixed(2)}) contrast(${(1 + s.sepia * .15).toFixed(2)})` : ''
-      },
-      // Les pièces de l'époque, encadrées et accrochées en cercle face au buste, à hauteur d'yeux.
-      async setPieces(list) {
+      travel: goTo,
+      // Construit le couloir et accroche toutes les pièces, une fois le contenu chargé.
+      async setLayout(list) {
+        const id = ++build
+        length = galleryLength(list.length)
+        pieces = list
+        scene.remove(hall)
+        hall = makeGallery(length, decadeMarkers(list))
+        scene.add(hall)
+        placeDecor()
         let model
-        try { model = await loadModel('frame') } catch { return }
-        if (disposed) return
+        try {
+          // Polices des cartels (chargées à la demande par le navigateur) avant de les dessiner.
+          await Promise.all(ERAS.flatMap((e) => [`bold 30px ${e.title}`, `16px ${e.type}`]).map((f) => document.fonts?.load(f).catch(() => {})))
+          model = await loadModel('frame')
+        } catch { return }
+        if (disposed || id !== build) return
         frames.clear()
         const ref = fitHeight(model, 1.5)
-        list.forEach((e, i) => {
-          const a = (i / list.length) * Math.PI * 2 + Math.PI / 2 + .32
+        const frameMats = new Map() // une matière de cadre par époque, partagée
+        list.forEach((piece) => {
+          const e = piece.exhibit
+          const style = frameStyle(e.year)
+          const era = eraOf(e.year).year
           const holder = new Group()
           const frame = ref.clone(true)
           frame.traverse((o) => {
-            if (o.isMesh && o.material?.name?.includes('canvas')) {
+            if (!o.isMesh) return
+            o.castShadow = false
+            if (o.material?.name?.includes('canvas')) {
               o.material = o.material.clone()
-              const tex = texLoader.load(e.image)
-              tex.colorSpace = SRGBColorSpace
-              tex.flipY = false // convention des UV glTF
-              o.material.map = tex
+              o.material.map = paintingTexture(e.image, style.sepia, texLoader)
               o.material.roughness = .55
+            } else {
+              if (!frameMats.has(era)) {
+                const m = o.material.clone()
+                m.color.set(style.color); m.metalness = style.metalness; m.roughness = style.roughness
+                frameMats.set(era, m)
+              }
+              o.material = frameMats.get(era)
             }
           })
-          frame.traverse((o) => { o.castShadow = false })
           holder.add(frame)
           const p = plaque(e)
           p.position.set(0, -.28, .03)
           holder.add(p)
-          holder.position.set(Math.cos(a) * FRAME_RING, 1.05, Math.sin(a) * FRAME_RING)
-          holder.lookAt(0, 1.05, 0)
-          Object.assign(holder.userData, { exhibit: e, baseY: 1.05 })
+          holder.position.set(piece.x * .985, FRAME_Y, piece.z)
+          holder.lookAt(0, FRAME_Y, piece.z) // face au couloir
+          Object.assign(holder.userData, { exhibit: e, side: piece.side })
           frames.add(holder)
         })
-        refreshShadows()
         if (lockId.current) api.current.lock(lockId.current)
       },
     }
@@ -380,10 +442,19 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     }
   }, [])
 
-  const ids = pieces.map((p) => p.id).join(',')
-  useEffect(() => { api.current.setYear?.(year) }, [year])
+  const ids = layout.map((p) => p.exhibit.id).join(',')
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { api.current.setPieces?.(pieces) }, [ids])
+  useEffect(() => { if (layout.length) api.current.setLayout?.(layout) }, [ids])
+
+  // La frise suit le visiteur : le tableau le plus proche reste visible dans la bande (sans faire défiler la page).
+  useEffect(() => {
+    const bar = trail.current
+    const cur = bar?.querySelector('[aria-current="true"]')
+    if (!cur) return
+    const [r, b] = [cur.getBoundingClientRect(), bar.getBoundingClientRect()]
+    const left = bar.scrollLeft + (r.left - b.left) - bar.clientWidth / 2 + r.width / 2
+    bar.scrollTo({ left, behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }, [here, opened])
 
   // Boutons tactiles : maintenir pour marcher ou tourner.
   const hold = (key, value) => ({
@@ -392,10 +463,13 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     onPointerLeave: () => { input.current[key] = 0 },
   })
 
+  const current = opened?.exhibit ?? layout.find((p) => p.exhibit.id === here)?.exhibit ?? layout[0]?.exhibit
+  const year = current?.year ?? 2006
+  let lastDecade = null
   return (
     <div className={opened ? 'rotonde is-locked' : 'rotonde'}>
       <div ref={host} className="rotonde-stage" tabIndex={0} role="application"
-        aria-label={`Musée en 3D, année ${year}. Cliquez dans la scène puis marchez avec Z Q S D ou les flèches ; glissez pour regarder ; les pièces sont aussi listées sous la scène.`} />
+        aria-label="Galerie du temps en 3D, de 2006 à 2046. Cliquez dans la scène puis marchez avec Z Q S D ou les flèches ; glissez pour regarder ; la frise du temps sous la scène mène directement à chaque tableau." />
       {status && <p className="rotonde-status type" role="status">{status}</p>}
       {hover && (
         <p className="rotonde-tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">
@@ -408,12 +482,30 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
         <button type="button" tabIndex={-1} {...hold('turn', 1)}>↻</button>
         <button type="button" tabIndex={-1} className="pad-back" {...hold('forward', -1)}>▼</button>
       </div>
-      <p className="rotonde-hint type" aria-hidden="true">Z Q S D / flèches pour marcher · glisser pour regarder · clic au sol pour y aller · clic sur un tableau pour le découvrir</p>
-      <nav className="rotonde-list" aria-label={`Exposition temporaire : pièces exposées dans la rotonde autour de ${year}`}>
-        <p className="rotonde-expo type" aria-hidden="true">Exposition temporaire<strong>{eraOf(year).name} · {year}</strong></p>
-        {pieces.map((p) => (
-          <button key={p.id} type="button" onClick={() => openExhibit(p)}><span className="type">{p.year}</span> {p.title}</button>
-        ))}
+      <p className="rotonde-hint type" aria-hidden="true">Z Q S D ou flèches pour avancer dans le temps · clic sur un tableau pour le découvrir</p>
+      <nav className="trail" aria-label="Frise du temps : aller directement à un tableau">
+        <p className="trail-here type" aria-live="polite">
+          <span>Vous êtes en</span>
+          <strong>{year}</strong>
+          <span>{eraOf(year).name}</span>
+        </p>
+        <ol ref={trail} className="trail-list">
+          {layout.map(({ exhibit: e }) => {
+            const decade = Math.floor(e.year / 10) * 10
+            const showDecade = decade !== lastDecade
+            lastDecade = decade
+            const active = current?.id === e.id
+            return (
+              <li key={e.id} className={showDecade ? 'trail-item new-decade' : 'trail-item'} data-decade={showDecade ? `${decade}s` : undefined}>
+                <button type="button" aria-current={active ? 'true' : undefined} onClick={() => travelTo(e)}
+                  className={e.real ? 'is-real' : 'is-imagined'} title={`${e.year} · ${e.title}`}>
+                  <span className="trail-year">{e.year}</span>
+                  <span className="trail-title">{e.title}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
       </nav>
       {opened && <ExhibitPanel exhibit={opened.exhibit} countHit={opened.countHit} parcours={opened.parcours} onClose={closeExhibit} />}
     </div>

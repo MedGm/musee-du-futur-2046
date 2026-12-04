@@ -1,19 +1,19 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useContent } from '../hooks/useContent.js'
 import { getExhibit } from '../api.js'
-import { setEraYear } from '../lib/era.js'
 import { getParcours, guidedTour, guidedTourLink, MINUTES_PER_STEP } from '../lib/parcours.js'
 import ExhibitPanel from '../components/Rotonde3D/ExhibitPanel.jsx'
 import ShareButtons from '../components/ShareButtons.jsx'
 import Polaroid from '../components/Dossier/Polaroid.jsx'
 import Stamp from '../components/Dossier/Stamp.jsx'
 import { CHARACTERS } from '../story/characters.js'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { hasWebGL } from '../components/Vitrine3D/webgl.js'
 import Safe3D from '../components/Safe3D.jsx'
 
-// La rotonde 3D (three.js) est un morceau séparé, chargé seulement sur l'accueil.
+// La galerie du temps en 3D (three.js) est un morceau séparé, chargé seulement sur l'accueil.
 const Rotonde3D = lazy(() => import('../components/Rotonde3D/Rotonde3D.jsx'))
+// (dossier Rotonde3D conservé : il contient désormais la galerie du temps)
 
 // Accueil = couverture du « Dossier 2046 » : la prémisse, le personnel (douteux) du musée, les salles en intercalaires.
 const STAFF = [
@@ -30,8 +30,21 @@ export default function Hall() {
 
   const webgl = hasWebGL()
   const [inside, setInside] = useState(false) // carte de titre repliée : on se promène dans le musée
+  // Guide des trois gestes : affiché à la première entrée de la page (rien n'est mémorisé dans le navigateur).
+  const [guide, setGuide] = useState(false)
+  const guided = useRef(false)
+  const guideTitle = useRef(null)
+  const enter = () => {
+    setInside(true)
+    if (!guided.current) { guided.current = true; setGuide(true) }
+  }
+  const closeGuide = () => {
+    setGuide(false)
+    document.querySelector('.rotonde-stage')?.focus({ preventScroll: true }) // prêt à marcher au clavier
+  }
+  useEffect(() => { if (guide) guideTitle.current?.focus({ preventScroll: true }) }, [guide])
 
-  // Lien vers une pièce (#/fiche/X redirige ici avec ?piece=X) : la machine temporelle se règle sur son année,
+  // Lien vers une pièce (#/fiche/X redirige ici avec ?piece=X) :
   // on entre dans le musée et la caméra se verrouille sur son tableau, infos sur le côté.
   const [params, setParams] = useSearchParams()
   const qs = params.toString()
@@ -44,8 +57,8 @@ export default function Hall() {
     const load = known ? Promise.resolve(known) : getExhibit(pieceId).then((r) => r.exhibit) // Salon VIP : hors du contenu public
     load.then((e) => {
       if (!alive) return
-      if (!e.secret) setEraYear(e.year, false) // ouvrir une pièce règle l'époque sans la mémoriser (seul le curseur mémorise)
       setInside(true)
+      guided.current = true // arrivé par un lien : pas de guide
       // La visite est déjà comptée par la page #/fiche/X qui a redirigé ici.
       setRequest({ exhibit: e, countHit: false, parcours: getParcours(`?${qs}`, data.exhibits, e.id) })
     }).catch(() => setParams({}, { replace: true }))
@@ -65,16 +78,27 @@ export default function Hall() {
             <p className="kicker">Nuit de l'Info 2026 · Musée du Futur 2006–2046</p>
             <h1 id="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
             <p className="lead">
-              Vous avez tapé n'importe quoi dans le prompt de « l'AGI » de Walis Epilpsi… et vous voilà dans la rotonde du musée,
-              le 4 décembre 2046. Réglez la machine temporelle, regardez autour de vous, approchez-vous des pièces.
+              Une galerie, quarante ans : on entre en 2006, on ressort en 2046. Chaque tableau raconte une réussite
+              de son année, dans le style de son époque.
             </p>
             <p className="cta">
-              <button type="button" className="button" onClick={() => setInside(true)}>Entrer dans le musée</button>
-              {tour && <Link className="button button-blue" to={tour}>{tourLabel}</Link>}
-              <Link className="button button-ghost" to="/frise">Ouvrir le dossier</Link>
-              <Link className="button button-ghost" to="/casino">Casino Chronos</Link>
+              <button type="button" className="button" onClick={enter}>Entrer dans le musée</button>
+              {tour && <Link className="button button-ghost" to={tour}>{tourLabel}</Link>}
             </p>
+            <p className="hint rotonde-more"><Link to="/frise">Frise</Link> · <Link to="/casino">Casino Chronos</Link> · <Link to="/livre-or">Livre d'or</Link></p>
           </div>
+          )}
+          {guide && (
+            <section className="gallery-guide" role="dialog" aria-modal="false" aria-labelledby="guide-title" onKeyDown={(e) => { if (e.key === 'Escape') closeGuide() }}>
+              <h2 id="guide-title" ref={guideTitle} tabIndex={-1}>Bienvenue dans la galerie du temps</h2>
+              <p>Vous êtes en 2006. Au fond du couloir : 2046.</p>
+              <ol>
+                <li><span><strong>Avancez dans le temps</strong>Touches <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> ou flèches, ou cliquez sur le sol. Glissez pour regarder autour.</span></li>
+                <li><span><strong>Cliquez sur un tableau</strong>Vous vous en approchez et son histoire s’affiche. Échap pour revenir.</span></li>
+                <li><span><strong>Ou sautez à une année</strong>La frise du temps, sous la galerie, mène directement à chaque tableau.</span></li>
+              </ol>
+              <button type="button" className="button" onClick={closeGuide}>C’est parti</button>
+            </section>
           )}
           <Safe3D fallback={<div className="rotonde-stage rotonde-fallback" />}>
             <Suspense fallback={<div className="rotonde-stage" />}>
@@ -130,7 +154,7 @@ export default function Hall() {
 
       <section aria-labelledby="salles-titre">
         <h2 id="salles-titre">Les collections permanentes</h2>
-        <p className="hint">Cinq salles thématiques, toujours ouvertes. Dans la rotonde, l’exposition temporaire change avec la machine temporelle.</p>
+        <p className="hint">Cinq salles thématiques, toujours ouvertes. La galerie du temps, elle, les traverse toutes dans l’ordre des années.</p>
         <ul className="binder">
           {rooms.map((r) => (
             <li key={r.id}>

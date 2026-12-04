@@ -388,16 +388,14 @@ code { font-size: .85em; word-break: break-all; color: var(--ink); background: v
 .fiche-parcours progress { display: block; width: min(100%, 24rem); accent-color: var(--blue); margin: .5rem 0; }
 
 /* ==========================================================================
-   Machine temporelle : matières et formes de chaque époque (couleurs et polices : src/lib/era.js)
+   Époques : matières et formes, appliquées à un élément (tableau, panneau, carte de frise) via eraScope() de src/lib/era.js
    ========================================================================== */
-body, .site-header, .site-footer, .card-bristol, .glass, .button, .btn { transition: background-color .5s, color .5s, border-color .5s, box-shadow .5s, border-radius .5s; }
-.time-machine { display: flex; align-items: center; gap: .6rem; padding: 0 0 .55rem; font-family: var(--f-type); font-size: .78rem; }
-.time-machine label { display: flex; flex-direction: column; line-height: 1.15; }
-.time-machine strong { font-family: var(--f-title); font-size: 1.05rem; }
-.time-machine input[type='range'] { width: 9rem; height: 1.75rem; accent-color: var(--stamp); padding: 0; border: none; background: none; cursor: pointer; } /* cible ≥ 24 px */
+[data-era] { color: var(--ink); }
+.era-surface { background-color: var(--paper-2); }
+.card-bristol, .glass, .button, .btn { transition: background-color .5s, color .5s, border-color .5s, box-shadow .5s, border-radius .5s; }
 
 /* 2006 · Antiquité du Web : bronze, parchemin vieilli, boutons biseautés, titres gravés */
-[data-era='2006'] body { background-image: radial-gradient(ellipse at 50% 30%, transparent 40%, rgba(80, 50, 15, .28)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-attachment: fixed; }
+.era-surface[data-era='2006'] { background-image: radial-gradient(ellipse at 50% 30%, transparent 40%, rgba(80, 50, 15, .28)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 [data-era='2006'] h1, [data-era='2006'] h2, [data-era='2006'] h3 { font-weight: 400; text-shadow: 0 1px 0 rgba(255, 245, 220, .6); }
 [data-era='2006'] .site-header { background: linear-gradient(#ead9b0, #cdb381); }
 [data-era='2006'] .button, [data-era='2006'] .btn { background: linear-gradient(#e2b56b, #a8732d); border: 2px solid #5a3c18; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 0 #5a3c18, 0 4px 8px rgba(60, 35, 10, .35); }
@@ -411,14 +409,14 @@ body, .site-header, .site-footer, .card-bristol, .glass, .button, .btn { transit
 
 /* 2036 · Âge du verre : surfaces translucides, contours fins, ombres diffuses */
 [data-era='2036'] { --shadow-b: 0 10px 30px rgba(19, 32, 42, .16); --shadow-b-sm: 0 4px 14px rgba(19, 32, 42, .14); --shadow-paper: 0 10px 30px rgba(19, 32, 42, .1); }
-[data-era='2036'] body { background-image: linear-gradient(160deg, #f3f8fa, var(--paper) 60%); background-attachment: fixed; }
+.era-surface[data-era='2036'] { background-image: linear-gradient(160deg, #f3f8fa, var(--paper) 60%); }
 [data-era='2036'] .card-bristol, [data-era='2036'] .glass { background: rgba(255, 255, 255, .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-width: 1px; }
 [data-era='2036'] .button, [data-era='2036'] .btn { border-width: 1.5px; }
 [data-era='2036'] .site-header { background: rgba(255, 255, 255, .75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom-width: 1px; }
 
 /* 2046 · Âge d'or : ciel et or, formes rondes, titres larges */
 [data-era='2046'] { --shadow-b: 0 10px 24px rgba(138, 90, 0, .22); --shadow-b-sm: 0 4px 12px rgba(138, 90, 0, .2); --shadow-paper: 0 12px 30px rgba(15, 23, 38, .1); }
-[data-era='2046'] body { background-image: linear-gradient(180deg, #c9dff5, var(--paper) 35%, #f7efdc); background-attachment: fixed; }
+.era-surface[data-era='2046'] { background-image: linear-gradient(180deg, #c9dff5, var(--paper) 35%, #f7efdc); }
 [data-era='2046'] .button, [data-era='2046'] .btn { background: linear-gradient(135deg, #fbe08a, #e3ac22); border: 2px solid #8a5a00; }
 [data-era='2046'] .card-bristol, [data-era='2046'] .glass { border: 1.5px solid var(--paper-edge); }
 [data-era='2046'] h1 { letter-spacing: -.02em; }
@@ -428,8 +426,4 @@ body, .site-header, .site-footer, .card-bristol, .glass, .button, .btn { transit
 
 @media (max-width: 52rem) {
   /* Machine temporelle sur une ligne : « Machine temporelle 2026 » + curseur pleine largeur. */
-  .time-machine { width: 100%; padding-bottom: .2rem; }
-  .time-machine label { flex-direction: row; align-items: baseline; gap: .4rem; white-space: nowrap; }
-  .time-machine input[type='range'] { flex: 1; width: auto; min-width: 6rem; }
-  .time-machine > span { white-space: nowrap; }
-}
+        }

@@ -1,10 +1,7 @@
-import { privacyStorage } from './privacyStorage.js'
-// Machine temporelle : le design du musée suit l'année choisie.
+// Époques du musée : chaque tableau (et son panneau) prend le style de son année.
 // 2006 = Antiquité du Web (bronze, parchemin, police gravée) … 2046 = Âge d'or (ciel, or, formes rondes).
 // Les couleurs s'interpolent année par année ; polices et matières changent à mi-chemin entre deux époques.
-// Année mémorisée dans localStorage['musee.era'] (déclaré dans la page Traceurs).
 
-export const ERA_KEY = 'musee.era'
 export const ERA_MIN = 2006
 export const ERA_MAX = 2046
 export const ERA_DEFAULT = 2026
@@ -54,35 +51,34 @@ export function eraTokens(year) {
   return out
 }
 
-/* ---------- Navigateur : appliquer, mémoriser, prévenir les composants ---------- */
+/* ---------- Style d'époque sur un seul élément ---------- */
 
-export function getEraYear() {
-  try { return clampYear(privacyStorage.getItem(ERA_KEY) ?? ERA_DEFAULT) } catch { return ERA_DEFAULT }
+const FRAMES = {
+  2006: { color: '#6e4a26', metalness: .55, roughness: .7, sepia: .6 },
+  2016: { color: '#a8823c', metalness: .7, roughness: .5, sepia: .25 },
+  2026: { color: '#c9a24a', metalness: .8, roughness: .38, sepia: 0 },
+  2036: { color: '#c3ccd3', metalness: .9, roughness: .25, sepia: 0 },
+  2046: { color: '#e9b72a', metalness: .95, roughness: .18, sepia: 0 },
 }
 
-export function applyEra(year) {
+/**
+ * Le site reste fixe ; seuls un tableau, son panneau d'infos ou une carte de la frise prennent le style de leur année.
+ * À étaler sur l'élément : <div {...eraScope(e.year)}>. Les règles CSS [data-era='…'] .x s'appliquent dessous.
+ */
+export function eraScope(year) {
   const t = eraTokens(year)
-  const s = document.documentElement.style
-  s.setProperty('--paper', t.paper)
-  s.setProperty('--paper-2', t.paper2)
-  s.setProperty('--ink', t.ink)
-  s.setProperty('--ink-2', t.ink2)
-  s.setProperty('--stamp', t.accent)
-  s.setProperty('--blue', t.link)
-  s.setProperty('--paper-edge', t.edge)
-  s.setProperty('--banana', t.button)
-  s.setProperty('--radius', `${t.radius}px`)
-  s.setProperty('--f-title', t.title)
-  s.setProperty('--f-type', t.type)
-  document.documentElement.dataset.year = String(t.year)
-  document.documentElement.dataset.era = String(t.era)
-  return t
+  return {
+    'data-era': String(t.era),
+    style: {
+      '--paper': t.paper, '--paper-2': t.paper2, '--ink': t.ink, '--ink-2': t.ink2, '--stamp': t.accent, '--blue': t.link,
+      '--paper-edge': t.edge, '--banana': t.button, '--radius': `${t.radius}px`, '--f-title': t.title, '--f-type': t.type,
+    },
+  }
 }
 
-export function setEraYear(year, remember = true) {
+/** Matière du cadre d'un tableau : bronze terni (2006) … or brillant (2046). sepia > 0 seulement avant 2016. */
+export function frameStyle(year) {
   const y = clampYear(year)
-  if (remember) privacyStorage.setItem(ERA_KEY, String(y))
-  const t = applyEra(y)
-  window.dispatchEvent(new CustomEvent('musee:era', { detail: t }))
-  return t
+  const f = FRAMES[eraOf(y).year]
+  return { ...f, sepia: y < 2016 ? f.sepia || .25 : 0 }
 }
