@@ -12,7 +12,7 @@ export default function Confiance() {
   return (
     <section>
       <h1>Journal des décisions</h1>
-      <StaffBox who="caramel" title="Note de l'enquêteur — Caramel Kinnay">
+      <StaffBox who="banane" title="Note du conservateur — Agent Banane">
         Chaque correction est consignée, avec son motif. Même les miennes. Surtout les miennes.
       </StaffBox>
       <p className="lead">

@@ -15,13 +15,7 @@ import Safe3D from '../components/Safe3D.jsx'
 const Rotonde3D = lazy(() => import('../components/Rotonde3D/Rotonde3D.jsx'))
 // (dossier Rotonde3D conservé : il contient désormais la galerie du temps)
 
-// Accueil = couverture du « Dossier 2046 » : la prémisse, le personnel (douteux) du musée, les salles en intercalaires.
-const STAFF = [
-  { id: 'abdoza', tilt: -3, line: 'Arrivé pour six mois en 2029. Toujours là. Toujours pas payé.' },
-  { id: 'walis', tilt: 2, line: 'A annoncé l’AGI au monde en 2032. Refuse même les cookies au chocolat.' },
-  { id: 'caramel', tilt: -2, line: 'Ne croit aucun chiffre sans source. Pas même les siens.' },
-  { id: 'banane', tilt: 3, line: 'Corps officiel de l’AGI depuis 2033. Sourit. Beaucoup trop.' },
-]
+// Accueil : la galerie du temps en 3D, puis le conservateur (Agent Banane, l'AGI) et les collections permanentes.
 
 export default function Hall() {
   const { data } = useContent()
@@ -78,7 +72,7 @@ export default function Hall() {
           ) : (
           <div className="rotonde-card">
             <p className="kicker">Nuit de l'Info 2026 · Musée du Futur 2006–2046</p>
-            <h1 id="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
+            <h1 id="cover-title">40 ans de réussites. <em>Commentées par une banane.</em></h1>
             <p className="lead">
               Une galerie, quarante ans : on entre en 2006, on ressort en 2046. Chaque tableau raconte une réussite
               de son année, dans le style de son époque.
@@ -118,11 +112,10 @@ export default function Hall() {
         <div className="cover-grid">
           <div>
             <p className="kicker">Nuit de l'Info 2026 · 20ᵉ édition</p>
-            <h1 id="cover-title" className="cover-title">40 ans de réussites. <em>Quelques témoins douteux.</em></h1>
+            <h1 id="cover-title" className="cover-title">40 ans de réussites. <em>Commentées par une banane.</em></h1>
             <p className="lead">
-              Vous avez tapé n'importe quoi dans le prompt de « l'AGI » de Walis Epilpsi… et vous voilà le 4 décembre 2046.
-              Vos souvenirs du futur s'effacent déjà : ce dossier les garde pour vous. Quarante ans de réussites de l'Humanité,
-              celles qu'on a vécues, celles qui nous attendent, et les gens un peu bizarres qui étaient là.
+              Quarante ans de réussites de l'Humanité, de 2006 à 2046 : celles qu'on a vécues, celles qui nous attendent.
+              Leur conservateur est une intelligence artificielle. Elle a choisi d'avoir l'air d'une banane.
             </p>
             <p className="cta">
               <Link className="button" to="/frise">Ouvrir le dossier →</Link>
@@ -131,27 +124,25 @@ export default function Hall() {
             </p>
           </div>
           <div className="cover-pins" aria-hidden="true">
-            <Polaroid character={CHARACTERS.walis} size="md" tilt={-6} caption="W. EPILPSI, 2032" />
-            <Polaroid character={CHARACTERS.banane} size="md" tilt={7} caption="« L'AGI », 2033 ?" />
+            <Polaroid character={CHARACTERS.banane} size="md" tilt={5} caption="AGENT BANANE · 2033" />
             <Stamp className="cover-stamp" tilt={-12}>Classé 2046</Stamp>
           </div>
         </div>
       </section>
       )}
 
-      <section aria-labelledby="staff-title">
-        <h2 id="staff-title">Le personnel du dossier</h2>
-        <p className="hint">Personnages fictifs, portraits générés par IA. Toute ressemblance avec une banane existante serait fortuite.</p>
-        <ul className="staff">
-          {STAFF.map(({ id, tilt, line }) => (
-            <li key={id}>
-              <Polaroid character={CHARACTERS[id]} size="md" tilt={tilt} caption={id === 'banane' ? '?' : undefined} />
-              <h3>{CHARACTERS[id].name}</h3>
-              <p className="type">{CHARACTERS[id].role}</p>
-              <p>{line}</p>
-            </li>
-          ))}
-        </ul>
+      <section aria-labelledby="staff-title" className="curator card-bristol">
+        <Polaroid character={CHARACTERS.banane} size="md" tilt={-3} caption="AGENT BANANE" />
+        <div>
+          <p className="cote">Le conservateur du musée</p>
+          <h2 id="staff-title">Agent Banane, l’AGI</h2>
+          <p>
+            Intelligence artificielle générale annoncée en 2032, déclarée bien commun de l’Humanité. En 2033, 4,1 milliards de votants
+            lui ont choisi un visage : celui-ci. Il conseille, vous décidez. Le jour, il tient le musée et signe une note sous chaque pièce.
+            Le soir, il tient le Casino Chronos, et là, il bluffe.
+          </p>
+          <p className="hint">Personnage fictif, portrait généré par IA.</p>
+        </div>
       </section>
 
       <section aria-labelledby="salles-titre">
@@ -180,11 +171,11 @@ export default function Hall() {
       <section aria-labelledby="visite-titre" className="howto card-bristol">
         <h2 id="visite-titre">Comment lire ce dossier</h2>
         <ul>
-          <li><strong>Chrono</strong>, votre guide venu de 2046 (en bas à gauche), répond à vos questions sur chaque salle. Il connaît tout le personnel. Vous pouvez le faire taire à tout moment.</li>
+          <li><strong>Chrono</strong>, votre guide venu de 2046 (en bas à gauche), répond à vos questions sur chaque salle. Il connaît chaque pièce. Vous pouvez le faire taire à tout moment.</li>
           <li>Chaque fiche visitée est une <strong>pièce à conviction</strong> : elle vous rapporte un <strong>jeton</strong> et devient une <strong>carte</strong> de votre collection.</li>
           <li>Misez vos jetons au <Link to="/casino"><strong>Casino Chronos</strong></Link>, tenu par Agent Banane : démasquez ses bluffs, abattez une main de cartes-inventions et recevez la Une de votre 2046. Aucun argent réel.</li>
           <li>La <strong>roulette du temps</strong> (en bas à droite) tire une invention au hasard ; son jackpot ouvre le Salon VIP… et le dossier final.</li>
-          <li>Ce musée ne dépose aucun cookie et ne vous piste pas : <Link to="/stats">ses statistiques sont publiques</Link>, vérifiées par Caramel Kinnay.</li>
+          <li>Ce musée ne dépose aucun cookie et ne vous piste pas : <Link to="/stats">ses statistiques sont publiques</Link>, et vous pouvez les vérifier vous-même.</li>
         </ul>
       </section>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial,
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { ERAS, eraOf, eraTokens, frameStyle } from '../../lib/era.js'
@@ -34,7 +34,8 @@ function plaque(exhibit) {
   if (y <= 118) g.fillText(line.trim(), 26, y)
   const tex = new CanvasTexture(c)
   tex.colorSpace = SRGBColorSpace
-  return new Mesh(new PlaneGeometry(1.3, .325), new MeshStandardMaterial({ map: tex, roughness: .5, metalness: .1 }))
+  // Comme la toile : couleurs exactes, lisibles quel que soit l'éclairage du couloir.
+  return new Mesh(new PlaneGeometry(1.3, .325), new MeshBasicMaterial({ map: tex, toneMapped: false }))
 }
 
 /**
@@ -119,8 +120,9 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
     el.appendChild(renderer.domElement)
 
     scene.add(new HemisphereLight('#fff4e0', '#6b5a45', .75))
-    const sun = new DirectionalLight('#ffe2b8', 2.2) // lumière de la verrière
-    sun.position.set(4, 14, -6)
+    // Lumière de la verrière, venue d'en haut : les deux murs sont éclairés pareil (plus de côté délavé).
+    const sun = new DirectionalLight('#ffe9cc', 1.6)
+    sun.position.set(0, 14, -3)
     scene.add(sun)
     if (import.meta.env.DEV) window.__rotonde = { renderer, scene, sun, camera } // outil de mesure en développement
     let hall = new Group()
@@ -413,7 +415,11 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
             if (!o.isMesh) return
             o.castShadow = false
             if (o.material?.name?.includes('canvas')) {
-              o.material = paintingMaterial(e.image, texLoader, anisotropy, fit)
+              // Toile « éclairée par le musée » : couleurs exactes de la peinture, sans reflet du ciel ni éblouissement
+              // selon le mur où elle est accrochée.
+              // Les peintures portent déjà le style de leur époque : le vieillissement sépia ne s'applique qu'aux illustrations.
+              const sepia = e.image.endsWith('.svg') ? style.sepia : 0
+              o.material = new MeshBasicMaterial({ map: paintingTexture(e.image, sepia, texLoader), toneMapped: false })
             } else {
               if (!frameMats.has(era)) {
                 const m = o.material.clone()

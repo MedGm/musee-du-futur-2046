@@ -20,8 +20,4 @@ if (is_string($valid)) json_out(['error' => $valid], 422);
 $source = ($body['source'] ?? 'web') === 'mcp' ? 'mcp' : 'web';
 if (!rate_limit('guestbook', 5, 600)) json_out(['error' => 'Trop de messages, réessayez dans quelques minutes.'], 429);
 
-$stmt = db()->prepare('INSERT INTO guestbook (author, message, source, created_at) VALUES (?, ?, ?, NOW())');
-$stmt->execute([$valid['author'], $valid['message'], $source]);
-$id = (int) db()->lastInsertId();
-$entry = db()->query('SELECT id, author, message, source, created_at FROM guestbook WHERE id = ' . $id)->fetch();
-json_out(['entry' => $entry], 201);
+json_out(['entry' => guestbook_insert($valid, $source)], 201);

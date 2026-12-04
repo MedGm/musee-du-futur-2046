@@ -1,10 +1,19 @@
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 const client = new Client({ name: 'musee-demo', version: '1.0.0' })
-const transport = new StdioClientTransport({
+const http = process.argv.includes('--http')
+const endpoint = new URL((http && process.env.MCP_URL) || 'http://127.0.0.1:3001/mcp')
+if (endpoint.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(endpoint.hostname)) {
+  throw new Error('Utilisez HTTPS pour joindre un serveur MCP distant.')
+}
+const token = process.env.MCP_HTTP_TOKEN
+const transport = http ? new StreamableHTTPClientTransport(endpoint, {
+  requestInit: token ? { headers: { Authorization: 'Bearer ' + token } } : undefined,
+}) : new StdioClientTransport({
   command: process.execPath,
   args: [fileURLToPath(new URL('../dist/index.js', import.meta.url))],
   env: process.env.MUSEE_API ? { MUSEE_API: process.env.MUSEE_API } : undefined,
@@ -88,5 +97,9 @@ try {
   console.error(`Échec de la démonstration — ${error.message}`)
   process.exitCode = 1
 } finally {
-  await client.close()
+  try {
+    if (http && transport.sessionId) await transport.terminateSession()
+  } finally {
+    await client.close()
+  }
 }

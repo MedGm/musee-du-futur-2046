@@ -9,8 +9,8 @@ export default function Confidentialite() {
   return (
     <section className="legal">
       <h1>Politique de confidentialité</h1>
-      <StaffBox who="walis" title="Le mot du conservateur — Walis Epilpsi">
-        Vos données ? Nous en gardons le strict minimum, et nous l'effaçons vite. Je l'ai vérifié à la main. Comme tout le reste.
+      <StaffBox who="banane" title="Note du conservateur — Agent Banane">
+        Vos données ? Le musée en garde le strict minimum, et les efface vite. Je les ai comptées : il y en a très peu. C'est voulu.
       </StaffBox>
       <p className="hint">Dernière mise à jour : {LEGAL.UPDATED}</p>
 

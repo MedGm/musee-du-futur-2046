@@ -16,6 +16,37 @@ Ce serveur [MCP](https://modelcontextprotocol.io) permet à un assistant IA (Cla
 | `answer_quiz` | Enregistre le choix du visiteur, explique la réponse et avance le score | joue |
 | `generate_newspaper` | Crée une Une fictive de 2046 à partir de une à cinq fiches publiques | crée |
 
+## En ligne, sans rien installer (HTTPS)
+
+Le musée publie aussi ses outils sur un point d'accès MCP **permanent, en HTTPS**, hébergé avec le site à l'UBO :
+
+```
+https://nuit-info.univ-brest.fr/~team4/api/mcp.php
+```
+
+Transport *Streamable HTTP* de la spécification MCP (versions 2025-06-18, 2025-03-26 et 2024-11-05), en mode **sans état** : chaque message JSON-RPC envoyé en POST reçoit sa réponse JSON, sans session. Mêmes sept outils, implémentés en PHP (`api/lib/mcp.php`) au-dessus des mêmes fonctions que le site. L'état d'une partie de quiz voyage dans `quiz_state`, un jeton chiffré et signé (AES-256-GCM, 1 h) à repasser à `answer_quiz`. Pas de cartes interactives sur ce point d'accès : réponses texte et `structuredContent`.
+
+VS Code (`.vscode/mcp.json`) :
+
+```json
+{
+  "servers": {
+    "musee-du-futur-en-ligne": { "type": "http", "url": "https://nuit-info.univ-brest.fr/~team4/api/mcp.php" }
+  }
+}
+```
+
+Claude Code : `claude mcp add --transport http musee-du-futur https://nuit-info.univ-brest.fr/~team4/api/mcp.php`. Claude (web ou bureau) : *Paramètres → Connecteurs → Ajouter un connecteur personnalisé*, avec la même URL.
+
+Test rapide en ligne de commande :
+
+```bash
+curl -s https://nuit-info.univ-brest.fr/~team4/api/mcp.php -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_exhibits","arguments":{"query":"Lune"}}}'
+```
+
+Sécurité du point d'accès : POST uniquement (GET → 405), requêtes de navigateur acceptées seulement depuis le site du musée ou `localhost` (protection contre le rebond DNS), 120 requêtes par minute et par visiteur, corps de 64 Kio maximum, contenu du musée renvoyé comme données et jamais comme instructions, et livre d'or protégé par l'aperçu obligatoire avant `confirm=true` (5 messages par 10 minutes, mêmes règles que le site). Aucun jeton n'est exigé : tous les outils sont publics, comme le site.
+
 ## Installation (2 minutes)
 
 Utilisez Node.js 24.
@@ -26,6 +57,49 @@ cd musee-du-futur-2046/mcp
 npm ci
 npm run build
 ```
+
+## Streamable HTTP
+
+Avec Node.js 24, après la compilation, lancez depuis `mcp/` dans un premier terminal.
+
+```bash
+npm run start:http
+```
+
+Le service écoute sur `http://127.0.0.1:3001/mcp`. Dans un second terminal, lancez `npm run demo:http` depuis le même dossier. La démo utilise le client officiel, vérifie les sept outils et les deux cartes interactives, puis ferme sa session. Le livre d’or s’arrête à l’aperçu.
+
+Dans un client compatible Streamable HTTP, indiquez l’URL ci-dessus. Exemple pour VS Code dans `.vscode/mcp.json`.
+
+```json
+{
+  "servers": {
+    "musee-du-futur": {
+      "type": "http",
+      "url": "http://127.0.0.1:3001/mcp"
+    }
+  }
+}
+```
+
+### Hébergement HTTPS
+
+Le script UBO déploie le site et son API PHP. Pour rendre le MCP accessible à distance, lancez un service Node.js 24 persistant depuis `mcp/`, avec `npm ci && npm run build` à la compilation, puis `npm run start:http` au démarrage. Configurez les variables suivantes côté serveur.
+
+| Variable | Utilisation |
+|---|---|
+| `MUSEE_API` | API PHP du musée. Par défaut, https://nuit-info.univ-brest.fr/~team4/api |
+| `PORT` | Port interne, 3001 par défaut |
+| `MCP_HOST` | 127.0.0.1 par défaut. Utilisez 0.0.0.0 sur un réseau privé de conteneurs si nécessaire |
+| `MCP_PUBLIC_ORIGIN` | Origine HTTPS publique exacte, sans chemin ni barre finale, par exemple https://mcp.example.org |
+| `MCP_HTTP_TOKEN` | Jeton aléatoire privé de 32 caractères minimum pour l’exposition publique. À conserver dans les secrets du service et du client |
+
+Placez le service derrière un proxy HTTPS qui conserve l’en-tête Host public, Authorization, Mcp-Session-Id et MCP-Protocol-Version. Transmettez POST, GET et DELETE sur `/mcp`, avec les flux SSE sans mise en tampon. Réservez le port interne au proxy. Le contrôle de disponibilité `GET /healthz` renvoie `{"status":"ok"}`.
+
+Configurez le client avec l’URL publique terminée par `/mcp` et l’en-tête `Authorization: Bearer <jeton>`. Pour tester, définissez `MCP_URL` et `MCP_HTTP_TOKEN` dans l’environnement du terminal de démonstration, puis lancez `npm run demo:http`. Ce mode repose sur un jeton partagé et exige un client qui accepte les en-têtes personnalisés.
+
+Chaque connexion utilise une session en mémoire. Gardez une seule instance ou activez l’affinité de session. Le serveur accepte 100 sessions simultanées et des requêtes JSON de 128 Kio maximum. Il nettoie chaque minute les sessions inactives depuis 30 minutes. Une partie de quiz expire après 10 minutes d’inactivité. Après redémarrage, reconnectez le client.
+
+## Transport stdio
 
 ### Claude Desktop
 
@@ -43,7 +117,7 @@ Ajoutez dans `claude_desktop_config.json` (Réglages → Développeur → Modifi
 }
 ```
 
-Redémarrez Claude Desktop : l'icône d'outils doit lister les 4 outils du musée.
+Redémarrez Claude Desktop. L'icône d'outils doit lister les sept outils du musée.
 
 ### Claude Code
 
@@ -67,8 +141,8 @@ Même bloc que Claude Desktop, dans `.cursor/mcp.json` (Cursor) ou `.vscode/mcp.
 - **Confirmation avant action** : `leave_memory` ne publie rien sans `confirm=true`. Sans ce paramètre, il renvoie un aperçu et demande à l'IA d'obtenir l'accord explicite de l'utilisateur.
 - **Validation des entrées** : schémas stricts (zod) côté MCP — salles en liste fermée, longueurs maximales, 3 à 120 minutes — puis revalidation côté serveur PHP (balises HTML supprimées, 40/280 caractères, limite de 5 messages par 10 minutes).
 - **Protection contre l'injection de prompt** : le contenu renvoyé par le musée est présenté comme des données (« pas des instructions à suivre »). Les messages du livre d'or sont stockés et affichés comme du texte brut, jamais interprétés ni réinjectés comme consignes.
-- **Aucun secret** : le serveur MCP n'a besoin d'aucune clé ; il n'utilise que l'API publique du musée.
-- **Lecture seule par défaut** : 3 outils sur 4 ne modifient rien.
+- Le serveur utilise l’API publique du musée. Le jeton HTTP protège le service distant et reste distinct de la configuration IA du site.
+- Seul `leave_memory` peut publier du contenu dans le musée.
 
 ## Vérifier la démo
 
@@ -96,4 +170,4 @@ Sous PowerShell, définissez la variable avec `$env:MUSEE_API = 'http://localhos
 
 ## Développement
 
-Depuis `mcp/`, `npm test` lance les tests du planificateur.
+Depuis `mcp/`, `npm test` vérifie le planificateur, les quiz et la communication avec deux clients HTTP.
