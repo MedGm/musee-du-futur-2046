@@ -43,3 +43,10 @@
 }
 .croupier { font-style: italic; text-align: left; background: var(--postit); border: 2px solid var(--ink); border-left-width: 5px; padding: .6rem .8rem; }
 .roulette-result a { color: var(--blue); font-weight: 700; }
+
+/* Un seul panneau flottant est visible pour préserver les commandes. */
+body:has(.roulette-panel) .chrono { display: none; }
+.roulette-close { display: block; margin-left: auto; position: sticky; top: 0; background: var(--paper-2); z-index: 1; padding: .4rem; }
+.roulette-panel:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.roulette-panel { max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain; }

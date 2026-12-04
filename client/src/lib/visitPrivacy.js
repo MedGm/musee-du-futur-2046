@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 const FLAG = 'musee.ghost'
 const listeners = new Set()
-const subscribe = (notify) => {
+export const subscribeVisit = (notify) => {
   listeners.add(notify)
   return () => listeners.delete(notify)
 }
@@ -36,8 +36,8 @@ const events = {
 let state = { ghost: loadFlag(), journal: [], counts: {}, sessionAvailable: true }
 const snapshot = () => state
 export const isGhost = () => state.ghost
-export const useGhost = () => useSyncExternalStore(subscribe, isGhost)
-export const useVisit = () => useSyncExternalStore(subscribe, snapshot)
+export const useGhost = () => useSyncExternalStore(subscribeVisit, isGhost)
+export const useVisit = () => useSyncExternalStore(subscribeVisit, snapshot)
 
 function publish(next) {
   state = next

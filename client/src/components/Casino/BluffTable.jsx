@@ -2,10 +2,11 @@ import { isGhost, note } from '../../lib/visitPrivacy.js'
 import { loadContent } from '../../hooks/useContent.js'
 import { localDeal, resolveLocal } from '../../lib/privateGames.js'
 import { privacyStorage } from '../../lib/privacyStorage.js'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { bluffDeal, bluffResolve } from '../../api.js'
 import { getTokens, spendTokens, addTokens } from '../../lib/roulette.js'
+import Settlement from './Settlement.jsx'
 import { play } from '../../lib/sound.js'
 
 // Table « Vrai ou Bluff ? » : le croupier IA affirme qu'une invention est réelle ou un souvenir de 2046,
@@ -16,6 +17,8 @@ const getStreak = () => Number.parseInt(privacyStorage.getItem(STREAK_KEY) || '0
 const CLAIM_TEXT = { real: 'C’est arrivé pour de vrai.', future: 'C’est un souvenir de 2046.' }
 
 export default function BluffTable({ tokens }) {
+  const pending = useRef(false)
+  const [refund, setRefund] = useState(null)
   const [round, setRound] = useState(null)
   const [bet, setBet] = useState(1)
   const [result, setResult] = useState(null)
@@ -24,6 +27,9 @@ export default function BluffTable({ tokens }) {
   const [streak, setStreak] = useState(getStreak)
 
   async function deal() {
+    if (pending.current || getTokens().count < 1) return
+    pending.current = true
+    setRefund(null)
     setBusy(true); setError(''); setResult(null)
     try {
       if (isGhost()) {
@@ -32,11 +38,13 @@ export default function BluffTable({ tokens }) {
         note('offlineGame')
       } else setRound(await bluffDeal(streak))
       play('card')
-    } catch (e) { setError(e.message) } finally { setBusy(false) }
+    } catch (e) { setError(e.message) } finally { pending.current = false; setBusy(false) }
   }
 
   async function answer(guess) {
-    if (!round || !spendTokens(stake)) return
+    if (pending.current || !round || !spendTokens(stake)) return
+    pending.current = true
+    setRefund(null)
     play('chip')
     setBusy(true); setError('')
     try {
@@ -45,13 +53,14 @@ export default function BluffTable({ tokens }) {
       const next = r.win ? Math.max(1, streak + 1) : Math.min(-1, streak - 1)
       privacyStorage.setItem(STREAK_KEY, String(next))
       setStreak(next)
-      setResult({ ...r, bet: stake })
+      setResult({ ...r, bet: stake, balance: getTokens().count })
       play(r.win ? 'win' : 'lose')
       setRound(null)
     } catch (e) {
       addTokens(stake) // donne invalide : mise rendue
+      setRefund({ stake, payout: stake, balance: getTokens().count })
       setError(e.message)
-    } finally { setBusy(false) }
+    } finally { pending.current = false; setBusy(false) }
   }
 
   const balance = tokens ?? getTokens().count
@@ -63,8 +72,9 @@ export default function BluffTable({ tokens }) {
         <p className="hint">Agent Banane affirme qu’une invention est réelle… ou un souvenir de 2046. Parfois il bluffe. Plus vous gagnez, plus il ment. L’année reste cachée jusqu’à votre mise : fiez-vous à votre jugement.</p>
       </header>
 
+      {balance < 1 && <p>Plus de jetons. <Link to="/frise">Visitez une nouvelle fiche pour en gagner.</Link></p>}
       {!round && (
-        <button type="button" className="button" onClick={deal} disabled={busy}>
+        <button type="button" className="button" onClick={deal} disabled={busy || balance < 1}>
           {busy ? 'Agent Banane mélange…' : result ? 'Nouvelle donne' : 'Distribuer une carte'}
         </button>
       )}
@@ -99,9 +109,11 @@ export default function BluffTable({ tokens }) {
 
       <div aria-live="polite">
         {error && <p role="alert">{error}</p>}
+        {refund && <Settlement {...refund} refunded />}
         {result && (
           <div className={`bluff-result ${result.win ? 'is-win' : 'is-lose'}`}>
-            <p className="result-title">{result.win ? `Gagné ! +${result.bet * 2} jetons` : `Perdu… −${result.bet} jeton${result.bet > 1 ? 's' : ''}`}</p>
+            <p className="result-title">{result.win ? 'Gagné !' : 'Perdu…'}</p>
+            <Settlement stake={result.bet} payout={result.win ? result.bet * 2 : 0} balance={result.balance} />
             <p>{result.bluffed ? 'Agent Banane bluffait.' : 'Agent Banane disait vrai.'} « {result.exhibit.title} » ({result.exhibit.year}) est {result.truth === 'real' ? 'une réussite réelle' : 'un souvenir du futur (fiction)'}.</p>
             <p className="croupier-line">🍌 {result.explanation}</p>
             <Link to={`/fiche/${result.exhibit.id}`}>Voir la fiche</Link>
