@@ -475,6 +475,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose, guidance 
           canvasAspect = w / h
         })
         const frameMats = new Map() // une matière de cadre par époque, partagée
+        const sharp = Math.min(8, renderer.capabilities.getMaxAnisotropy())
         list.forEach((piece) => {
           const e = piece.exhibit
           const style = frameStyle(e.year)
@@ -500,7 +501,9 @@ export default function Rotonde3D({ exhibits, request = null, onClose, guidance 
               // selon le mur où elle est accrochée.
               // Les peintures portent déjà le style de leur époque : le vieillissement sépia ne s'applique qu'aux illustrations.
               const sepia = e.image.endsWith('.svg') ? style.sepia : 0
-              o.material = new MeshBasicMaterial({ map: paintingTexture(e.image, sepia, texLoader, fit), toneMapped: false })
+              const map = paintingTexture(e.image, sepia, texLoader, fit)
+              map.anisotropy = sharp // nettes même vues de biais, le long du couloir (idée d'Ismail L.)
+              o.material = new MeshBasicMaterial({ map, toneMapped: false })
             } else {
               if (!frameMats.has(era)) {
                 const m = o.material.clone()

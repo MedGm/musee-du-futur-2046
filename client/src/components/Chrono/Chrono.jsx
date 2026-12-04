@@ -201,6 +201,7 @@ export default function Chrono() {
     emotion={thinking ? 'thinking' : emotion} talking={peek && !prefs.muted && !travelling} />
   const currentStory = progress.level ? MEMORIES[progress.level - 1] : GREETING
   const manual = ['local', 'answer', 'fallback'].includes(bubble?.kind)
+  const bubbleText = prefs.muted && !manual ? 'Je me tais. Je réponds uniquement à tes demandes.' : bubble?.text || GREETING
   if (prefs.hidden) return null
   if (prefs.minimized) return <div className="chrono chrono-min">
     <button ref={fab} type="button" className="chrono-fab" onClick={() => updatePrefs({ minimized: false })} aria-label="Ouvrir Chrono, le guide">{svg}</button>
@@ -217,12 +218,12 @@ export default function Chrono() {
     </div>
     <button className="linklike" aria-pressed={prefs.muted} onClick={() => updatePrefs({ muted: !prefs.muted })}>{prefs.muted ? 'Réactiver les interventions' : 'Chut, Chrono'}</button>
     <div className="chrono-bubble" aria-live="polite">
-      <p>{prefs.muted && !manual ? 'Je me tais. Je réponds uniquement à tes demandes.' : bubble?.text || GREETING}</p>
+      <p>{bubbleText}</p>
     </div>
     <section className="chrono-memory" aria-label="Les cinq souvenirs">
       <progress value={progress.level} max="5" aria-label="Souvenirs retrouvés" />
       <ul>{MEMORY_ROOMS.map(id => <li key={id}>{progress.rooms.includes(id) ? '◆' : '◇'} {ROOM_NAMES[id]}</li>)}</ul>
-      <p>{currentStory}</p>
+      {currentStory !== bubbleText && <p>{currentStory}</p>}
       {error && <p>Les collections sont indisponibles. <Link to="/frise">Réessayer depuis la frise</Link></p>}
       {progress.target && <div className="chrono-actions">
         <button className="button" disabled={inTour} onClick={startGuide}>Guide-moi</button>

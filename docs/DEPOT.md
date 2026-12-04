@@ -40,7 +40,7 @@ Liens communs :
 
 - **Lien :** n'importe quelle page du site, Chrono en bas à gauche.
 
-> Chrono, guide venu de 2046 : il réagit à la visite (entrée dans une salle, tableau ouvert, fin de frise, première mise, livre d'or), répond aux questions grâce à l'IA (sur le tableau ou tout le musée), répond lui-même aux questions de confidentialité, et se règle (réduire, faire taire, fréquence, réglages mémorisés). Un « mode Clippy » volontairement insistant permet de comparer. Accessible au clavier, sans son obligatoire, animations réduites respectées.
+> Chrono, montre de 2006 retrouvée en 2046, a perdu cinq souvenirs, un par salle : « Guide-moi » emmène le visiteur jusqu'à une œuvre d'une salle qu'il n'a pas encore vue, avec indice ou accès direct, et la montre se transforme à chaque souvenir retrouvé (carte souvenir finale à télécharger). Il réagit à la visite (salle, tableau ouvert, roulette, livre d'or), répond aux questions grâce à l'IA, répond lui-même aux questions de confidentialité, et se règle : réduire, masquer, silence prioritaire, fréquence, « mode Clippy » volontairement insistant pour comparer. Accessible au clavier, sans son automatique, animations réduites respectées, aucune donnée stockée en plus.
 
 ## 6. IA qu'à demander (Cyberg)
 
