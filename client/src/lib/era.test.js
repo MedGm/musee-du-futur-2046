@@ -55,6 +55,8 @@ describe('style d’époque appliqué à un seul élément (tableau, panneau, ca
   })
 
   it('vieillit les cadres anciens et fait briller les cadres futurs', () => {
+    expect(frameStyle(2008).sepia).toBeGreaterThan(0)
+    expect(frameStyle(2030).sepia).toBe(0)
     expect(frameStyle(2040).metalness).toBeGreaterThanOrEqual(.8)
     expect(frameStyle(2007).roughness).toBeGreaterThan(frameStyle(2045).roughness)
     expect(frameStyle(2020).color).toMatch(/^#[0-9a-f]{6}$/)

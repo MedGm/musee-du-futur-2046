@@ -54,11 +54,11 @@ export function eraTokens(year) {
 /* ---------- Style d'époque sur un seul élément ---------- */
 
 const FRAMES = {
-  2006: { color: '#6e4a26', metalness: .55, roughness: .7 },
-  2016: { color: '#a8823c', metalness: .7, roughness: .5 },
-  2026: { color: '#c9a24a', metalness: .8, roughness: .38 },
-  2036: { color: '#c3ccd3', metalness: .9, roughness: .25 },
-  2046: { color: '#e9b72a', metalness: .95, roughness: .18 },
+  2006: { color: '#6e4a26', metalness: .55, roughness: .7, sepia: .6 },
+  2016: { color: '#a8823c', metalness: .7, roughness: .5, sepia: .25 },
+  2026: { color: '#c9a24a', metalness: .8, roughness: .38, sepia: 0 },
+  2036: { color: '#c3ccd3', metalness: .9, roughness: .25, sepia: 0 },
+  2046: { color: '#e9b72a', metalness: .95, roughness: .18, sepia: 0 },
 }
 
 /**
@@ -76,9 +76,9 @@ export function eraScope(year) {
   }
 }
 
-/** Matière du cadre d'un tableau : bronze terni (2006) … or brillant (2046). */
+/** Matière du cadre d'un tableau : bronze terni (2006) … or brillant (2046). sepia > 0 seulement avant 2016. */
 export function frameStyle(year) {
   const y = clampYear(year)
   const f = FRAMES[eraOf(y).year]
-  return { ...f }
+  return { ...f, sepia: y < 2016 ? f.sepia || .25 : 0 }
 }

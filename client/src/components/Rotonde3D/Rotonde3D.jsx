@@ -39,16 +39,36 @@ function plaque(exhibit) {
 }
 
 /**
- * Toile d'un tableau : l'image telle quelle, sans filtre ni éclairage ni tone mapping, pour garder les couleurs
- * de la peinture (comme sous un éclairage de musée). onSize(largeur / hauteur) quand l'image est chargée.
- * Convention glTF : pas de retournement vertical.
+ * Image du tableau ; les illustrations (.svg) des années 2006–2015 sont vieillies (sépia). Convention glTF : pas de
+ * retournement vertical. onSize(largeur / hauteur) quand l'image est chargée, pour ajuster le cadre.
  */
-function paintingMaterial(src, loader, anisotropy, onSize) {
-  const map = loader.load(src, (t) => onSize(t.image.width / t.image.height))
-  map.colorSpace = SRGBColorSpace
-  map.flipY = false
-  map.anisotropy = anisotropy
-  return new MeshBasicMaterial({ map, toneMapped: false })
+function paintingTexture(src, sepia, loader, anisotropy, onSize) {
+  if (!sepia) {
+    const tex = loader.load(src, (t) => onSize(t.image.width / t.image.height))
+    tex.colorSpace = SRGBColorSpace
+    tex.flipY = false
+    tex.anisotropy = anisotropy
+    return tex
+  }
+  const c = document.createElement('canvas')
+  c.width = 800; c.height = 480
+  const tex = new CanvasTexture(c)
+  tex.colorSpace = SRGBColorSpace
+  tex.flipY = false
+  const img = new Image()
+  img.onload = () => {
+    const g = c.getContext('2d')
+    g.filter = `sepia(${sepia}) contrast(1.06) brightness(.97)`
+    g.drawImage(img, 0, 0, c.width, c.height)
+    g.filter = 'none'
+    const v = g.createRadialGradient(400, 240, 180, 400, 240, 520) // vignette de vieille photo
+    v.addColorStop(0, 'rgba(60,40,20,0)'); v.addColorStop(1, `rgba(60,40,20,${(.45 * sepia).toFixed(2)})`)
+    g.fillStyle = v; g.fillRect(0, 0, c.width, c.height)
+    tex.needsUpdate = true
+    onSize(img.width / img.height)
+  }
+  img.src = src
+  return tex
 }
 
 const ease = (t) => t * t * (3 - 2 * t)
@@ -419,7 +439,7 @@ export default function Rotonde3D({ exhibits, request = null, onClose }) {
               // selon le mur où elle est accrochée.
               // Les peintures portent déjà le style de leur époque : le vieillissement sépia ne s'applique qu'aux illustrations.
               const sepia = e.image.endsWith('.svg') ? style.sepia : 0
-              o.material = new MeshBasicMaterial({ map: paintingTexture(e.image, sepia, texLoader), toneMapped: false })
+              o.material = new MeshBasicMaterial({ map: paintingTexture(e.image, sepia, texLoader, anisotropy, fit), toneMapped: false })
             } else {
               if (!frameMats.has(era)) {
                 const m = o.material.clone()

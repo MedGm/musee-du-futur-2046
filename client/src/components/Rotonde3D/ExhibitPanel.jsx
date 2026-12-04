@@ -62,7 +62,7 @@ export default function ExhibitPanel({ exhibit, onClose, countHit = true, parcou
         <Stamp tone={exhibit.real ? 'ink' : 'red'} tilt={exhibit.real ? -4 : -8}>
           {exhibit.real ? 'Réel — source vérifiée' : 'Souvenir du futur'}
         </Stamp>
-        {variant === 'static' && <img className="rotonde-panel-img" src={exhibit.image} alt={exhibit.alt} width="1200" height="800" />}
+        {variant === 'static' && <img className="rotonde-panel-img" src={exhibit.image} alt={exhibit.alt} width="800" height="480" />}
         <p className="lead">{exhibit.summary}</p>
         <h3>Pourquoi c'est une réussite</h3>
         <p>{exhibit.why}</p>
