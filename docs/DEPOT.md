@@ -33,8 +33,9 @@ Liens communs :
 ## 4. Data Detective (BGH)
 
 - **Lien :** https://nuit-info.univ-brest.fr/~team4/#/stats → « Peut-on s'y fier ? » · journal : https://nuit-info.univ-brest.fr/~team4/#/confiance
+- **Document :** [`docs/defis/data-detective.md`](defis/data-detective.md)
 
-> Depuis le Top 5 des pièces les plus visitées : voir la règle de calcul et les données sources, rejouer une incohérence (rechargements) et comparer le classement avant/après, appliquer la correction ou la laisser à vérifier avec un motif obligatoire ; chaque décision est tracée dans un journal public.
+> Résultat contrôlé : le Top 5 des pièces les plus visitées. Le bouton « Peut-on s'y fier ? » ouvre une boîte de dialogue accessible : la règle de calcul, les données sources (tableau et JSON brut, sans identifiant de visiteur), trois incohérences à rejouer (doublon, donnée manquante, valeur incohérente) avec la détection sur les vraies données, la comparaison du classement initial et corrigé expliquée en clair (« passe de 5e à 2e »), puis la décision : accepter la correction ou la laisser à vérifier, avec un motif obligatoire choisi dans une liste. Chaque décision est validée par le serveur et tracée dans un journal public.
 
 ## 5. Faire revenir une mascotte d'antan (CESI)
 

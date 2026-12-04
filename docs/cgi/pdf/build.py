@@ -85,10 +85,11 @@ strong { color: #1d1a16; }
 figure { margin: 0 0 4mm; break-inside: avoid; text-align: center; }
 figure img { width: 100%; border: .6mm solid #1d1a16; box-shadow: 1.2mm 1.2mm 0 #1d1a16; }
 figure.narrow img { width: 41%; }
-figure.gallery img { width: 66%; }
+figure.gallery img { width: 52%; }
 figcaption { font-family: 'Elite'; font-size: 8pt; color: #5a5246; margin-top: 2mm; }
 .pair { display: grid; grid-template-columns: 1.45fr 1fr; gap: 5mm; align-items: start; break-inside: avoid; }
 .pair.even { grid-template-columns: 1fr 1fr; }
+.shots.two img { height: 46mm; object-fit: cover; object-position: top; }
 .shots.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
 ol li::marker { font-family: 'Elite'; color: #b3261e; font-weight: 700; }
 """

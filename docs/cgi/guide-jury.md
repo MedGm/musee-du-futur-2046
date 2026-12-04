@@ -60,7 +60,8 @@ Aucun argent réel : rien n'est à vendre, les jetons ne s'achètent pas.
 
 ## Qualité de l'expérience et accessibilité
 
-- Tout est jouable **au clavier** ; résultats annoncés aux lecteurs d'écran (`aria-live`) ; cartes sélectionnables comme boutons (`aria-pressed`).
+- **Relevé clair après chaque manche** : mise, versement, bilan net et solde ; table des gains de la Main du Futur affichée ; une même main ne peut être misée qu'une fois par visite ; aucun jeton débité si le catalogue est indisponible.
+- Tout est jouable **au clavier**, roulette comprise (Échap la ferme et rend le focus) et **sur mobile** ; résultats annoncés aux lecteurs d'écran (`aria-live`) ; cartes sélectionnables comme boutons (`aria-pressed`).
 - Animations coupées si `prefers-reduced-motion` ; sons coupés par défaut.
 - Mêmes jetons, même design et même navigation que le reste du musée : le casino **fait partie du projet**, il n'est pas posé à côté. Les jetons naissent dans la galerie, se misent au casino, et le jackpot rouvre une salle du musée.
 - Accueil pensé pour un premier visiteur : un seul bouton principal, un guide en trois gestes à l'entrée de la galerie, une visite guidée de 30 minutes, et Chrono pour répondre aux questions.
